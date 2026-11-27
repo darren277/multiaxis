@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "kind": "layered3d",
+ "title": "Lifecycle of a stored agent note",
+ "alt": "A state diagram: an agent proposes a note, which lands as staged. A reviewer or eval promotes it to active or rejects it. Active semantic notes are also ingested into the ontology graph. An active note used in three or more failed tasks and no passed ones is retired. No row is deleted.",
+ "camera": {"position": [0, 0, 11.5], "target": [0, 0, 0], "fov": 40},
+ "theme": {
+  "light": {"surface": "#ffffff", "text": "#191919", "muted": "#666666", "grid": "#e3e3e3", "neutral": "#9c9c9c", "series": ["#257de0", "#f47230", "#00b894"], "good": "#0aac23", "critical": "#dc3c3d"},
+  "dark": {"surface": "#ffffff", "text": "#191919", "muted": "#666666", "grid": "#e3e3e3", "neutral": "#9c9c9c", "series": ["#257de0", "#f47230", "#00b894"], "good": "#0aac23", "critical": "#dc3c3d"}
+ },
+ "svg": "note-lifecycle.svg",
+ "width": 12,
+ "layerSpacing": 0.4
+}
