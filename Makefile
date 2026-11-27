@@ -125,3 +125,9 @@ convert-svg:
 
 py-svg:
 	source .venv/Scripts/activate && python utils.py $(SVG_NAME)
+
+# Article figures (embed.html + <slug>/<id>.scene.json/.svg/.png), public via scripts/threejs/*.
+s3-figures:
+	aws s3 sync figures/ s3://$(BUCKET_NAME)/scripts/threejs/figures/ --exclude "*.spec.json" --exclude "*.py" --exclude ".bundle-preview.tgz" --cache-control "max-age=300"
+
+deploy-figures: deploy s3-figures

@@ -80,6 +80,8 @@ const THREEJS_DRAWINGS = {
         ),
     anatomy: () =>
         import('./drawing/drawAnatomy.js').then((m) => m.anatomyDrawing),
+    figure: () =>
+        import('./drawing/figure/drawFigure.js').then((m) => m.figureDrawing),
 }
 
 export { THREEJS_DRAWINGS }
