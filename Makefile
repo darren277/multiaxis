@@ -11,9 +11,9 @@ s3-bundle:
 	aws s3 sync dist/ s3://$(BUCKET_NAME)/scripts/bundled/
 
 deploy:
-	tsc
-	npx vitest
-	yarn build
+	npx tsc
+	npx vitest run
+	npm run build
 	aws s3 sync dist/ s3://$(BUCKET_NAME)/scripts/bundled/
 
 s3-data:
