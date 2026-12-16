@@ -121,6 +121,7 @@ export function presentChart(
     const offset = (p: number) => -p * z.spacing
     const column = (c: number) => (c - (x.values.length - 1) / 2) * x.spacing
     const level = (r: number) => ((high + low) / 2 - r) * y.spacing
+    const rowLabel = (i: Item) => y.labels?.[i.row] ?? String(i.value)
     const position = (i: Item) =>
         new T.Vector3(column(i.col), level(i.row), offset(i.plane))
     const cards = new Map<Item, T.Sprite>()
@@ -148,7 +149,7 @@ export function presentChart(
         })
         for (const row of [...new Set(items.map((i) => i.row))]) {
             const year = label(
-                String(y.origin + row * y.step),
+                y.labels?.[row] ?? String(y.origin + row * y.step),
                 '#a5bed2',
                 3.7,
                 1.2,
@@ -173,7 +174,7 @@ export function presentChart(
             z.colors[i.plane],
             cardW,
             cardH,
-            String(i.value),
+            rowLabel(i),
         )
         card.position.copy(position(i))
         card.renderOrder = 2
@@ -305,7 +306,7 @@ export function presentChart(
             element(
                 bottom,
                 'strong',
-                [item.value, x.values[item.col], z.values[item.plane]].join(
+                [rowLabel(item), x.values[item.col], z.values[item.plane]].join(
                     '   ·   ',
                 ),
                 'color:' + z.colors[item.plane],
@@ -480,7 +481,7 @@ export function presentChart(
             element(
                 hint,
                 'strong',
-                i.value + ' · ' + i.title,
+                rowLabel(i) + ' · ' + i.title,
                 'color:' + z.colors[i.plane],
             )
             element(hint, 'div', x.values[i.col] + ' · ' + z.values[i.plane])
