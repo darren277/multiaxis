@@ -2,6 +2,8 @@ import * as THREE from 'three'
 import { Group, Tween, Easing } from '@tweenjs/tween.js'
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
+import { slideLinks } from './slideLinks'
+type Pitch = { x: number; y: number }
 export type Selection = {
     row: number
     column: number
@@ -19,32 +21,42 @@ export function navigate(
     lengths: number[],
     current: Selection,
     key: string,
+    slots?: number[][],
 ): Selection {
     let { row, column, preferred } = current
     if (key === 'Escape') return { ...current, overview: true }
     if (key === 'ArrowUp' || key === 'ArrowDown') {
         row += key === 'ArrowUp' ? -1 : 1
         if (!lengths[row]) return current
-        column = Math.min(preferred, lengths[row] - 1)
+        column = slots
+            ? slots[row].reduce(
+                  (best, x, i) =>
+                      Math.abs(x - preferred) <
+                      Math.abs(slots[row][best] - preferred)
+                          ? i
+                          : best,
+                  0,
+              )
+            : Math.min(preferred, lengths[row] - 1)
     } else {
         if (key === 'ArrowLeft' || key === 'ArrowRight')
             column += key === 'ArrowLeft' ? -1 : 1
         else if (/^[1-9]$/.test(key)) column = Number(key) - 1
         else return current
         if (column < 0 || column >= lengths[row]) return current
-        preferred = column
+        preferred = slots?.[row][column] ?? column
     }
     return { row, column, preferred, overview: false }
 }
 
 // Each slide owns its local coordinates. A wrapper translates its measured center.
-export function layoutSlides(rows: THREE.Object3D[][], gap = 1) {
+export function layoutSlides(rows: THREE.Object3D[][], gap = 1, pitch?: Pitch) {
     if (!rows.length || rows.some((row) => !row.length))
         throw Error('Expected nonempty slide rows')
     const root = new THREE.Group()
     const labels = new THREE.Group()
     let top = 0
-    const slides = rows.map((row) => {
+    const slides = rows.map((row, rowIndex) => {
         const items = row.map((object) => {
             const group = new THREE.Group()
             group.add(object)
@@ -55,7 +67,7 @@ export function layoutSlides(rows: THREE.Object3D[][], gap = 1) {
             const label: THREE.Sprite | undefined =
                 object.userData.overviewLabel
             if (label) size.x = Math.max(size.x, label.scale.x)
-            return { group, bounds, size, label }
+            return { group, bounds, size, label, slot: object.userData.slot }
         })
         const height = Math.max(...items.map((i) => i.size.y))
         let left =
@@ -63,9 +75,13 @@ export function layoutSlides(rows: THREE.Object3D[][], gap = 1) {
                 items.reduce((sum, i) => sum + i.size.x, 0) +
                 gap * (row.length - 1)
             ) / 2
-        for (const { group, bounds, size, label } of items) {
+        for (const { group, bounds, size, label, slot } of items) {
             group.position
-                .set(left + size.x / 2, top - height / 2, 0)
+                .set(
+                    pitch ? slot * pitch.x : left + size.x / 2,
+                    pitch ? -rowIndex * pitch.y : top - height / 2,
+                    0,
+                )
                 .sub(bounds.getCenter(new THREE.Vector3()))
             bounds.translate(group.position)
             if (label) {
@@ -78,6 +94,10 @@ export function layoutSlides(rows: THREE.Object3D[][], gap = 1) {
         top -= height + gap + (items.some((i) => i.label) ? 0.8 : 0)
         return items
     })
+    if (pitch) {
+        root.updateMatrixWorld(true)
+        labels.add(slideLinks(rows, pitch))
+    }
     return {
         root,
         labels,
@@ -111,12 +131,16 @@ export function presentSlides(
     camera: THREE.PerspectiveCamera,
     controls: OrbitControls,
     tweens: Group,
+    pitch?: Pitch,
 ) {
-    const { root, labels, slides, overview } = layoutSlides(rows)
+    const { root, labels, slides, overview } = layoutSlides(rows, 1, pitch)
     scene.add(root, labels)
     controls.enableRotate = true
     const lengths = rows.map((row) => row.length)
-    let selection = initial
+    const slots = pitch
+        ? rows.map((row) => row.map((item) => Number(item.userData.slot)))
+        : undefined
+    let selection = { ...initial, preferred: slots?.[0][0] ?? 0 }
     let flight: Tween<{ t: number }> | undefined
     const status = document.createElement('output')
     status.style.cssText =
@@ -139,15 +163,17 @@ export function presentSlides(
         const selected = rows[row][column]
         status.textContent =
             (all
-                ? 'Overview · Click a diagram or title'
+                ? pitch
+                    ? 'Overview · Click a name'
+                    : 'Overview · Click a diagram or title'
                 : 'Row ' +
                   (row + 1) +
                   ' / ' +
                   rows.length +
                   ' · ' +
                   rows[row][column].name) +
-            '   |   ← → Slide   ·   ↑ ↓ Row   ·   1–' +
-            lengths[row] +
+            '   |   ← → Slide   ·   ↑ ↓ Row   ·   ' +
+            (lengths[row] === 1 ? '1' : '1–' + lengths[row]) +
             ' Select   ·   Esc Overview   ·   Drag to orbit'
         if (!all && selected.userData.legend) {
             const legend = document.createElement('div')
@@ -164,6 +190,39 @@ export function presentSlides(
                 legend.append(entry)
             }
             status.append(legend)
+        }
+        if (!all && pitch) {
+            const related = document.createElement('div')
+            rows.forEach((items, r) =>
+                items.forEach((other, c) => {
+                    const incoming = other.userData.links?.includes(
+                        selected.name,
+                    )
+                    if (
+                        !incoming &&
+                        !selected.userData.links?.includes(other.name)
+                    )
+                        return
+                    const button = document.createElement('button')
+                    button.style.cssText =
+                        'pointer-events:auto;background:none;color:#81eee0;border:0;padding:4px;cursor:pointer;font:inherit'
+                    button.textContent = (incoming ? '← ' : '→ ') + other.name
+                    button.title = incoming
+                        ? 'Incoming connection'
+                        : 'Outgoing connection'
+                    button.onclick = () => {
+                        selection = {
+                            row: r,
+                            column: c,
+                            preferred: other.userData.slot,
+                            overview: false,
+                        }
+                        focus(true)
+                    }
+                    related.append(button)
+                }),
+            )
+            status.append(related)
         }
         function move({ t }: { t: number }) {
             controls.target.lerpVectors(from, target, t)
@@ -229,7 +288,12 @@ export function presentSlides(
             )
             if (distance < closest) {
                 closest = distance
-                hit = { row, column, preferred: column, overview: false }
+                hit = {
+                    row,
+                    column,
+                    preferred: slots?.[row][column] ?? column,
+                    overview: false,
+                }
             }
         }
         return hit
@@ -286,7 +350,7 @@ export function presentSlides(
             if (!/^(Arrow(Up|Down|Left|Right)|[1-9]|Escape)$/.test(e.key))
                 return
             e.preventDefault()
-            const next = navigate(lengths, selection, e.key)
+            const next = navigate(lengths, selection, e.key, slots)
             if (next !== selection) {
                 selection = next
                 focus(true)
