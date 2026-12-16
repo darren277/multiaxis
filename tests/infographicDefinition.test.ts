@@ -1,3 +1,4 @@
+import anatomy from '../data/infographics/computer-anatomy.json'
 import { describe, expect, it } from 'vitest'
 import data from '../data/infographics/history-of-computing.json'
 import {
@@ -121,5 +122,52 @@ describe('JSON 3D charts', () => {
         expect(move('unix', 'Escape', 'PageDown').kind).toBe('plane')
         expect(move('unix', 'Escape', 'Escape').kind).toBe('overview')
         expect(move('unix', 'Home', 'Enter', 'Enter')).toEqual(at('unix'))
+    })
+})
+
+describe('computer anatomy', () => {
+    const model = compileDefinition(anatomy, anatomy.id)
+    it('keeps the same operation and stage across five layers', () => {
+        expect(model.items).toHaveLength(40)
+        expect(model.definition.links).toHaveLength(47)
+        let v = select(model.items.find((e) => e.id === 'compute')!)
+        for (const id of ['assemble', 'addi', 'alu', 'carry']) {
+            v = navigate3D(model, v, 'PageDown')
+            expect(v.item.id).toBe(id)
+            expect(v.item.col).toBe(1)
+            expect(v.item.row).toBe(2)
+        }
+        expect(navigate3D(model, v, 'PageUp').item.id).toBe('alu')
+    })
+    it('has a direct cache hit and a device path, with every entry reachable from Start', () => {
+        const links = anatomy.links
+        expect(
+            links
+                .filter((l) => l.from === 'page')
+                .map((l) => l.to)
+                .sort(),
+        ).toEqual(['copy', 'device'])
+        const visited = new Set([anatomy.intro.start])
+        for (const id of visited)
+            for (const l of links) {
+                if (l.from === id) visited.add(l.to)
+                if (l.to === id) visited.add(l.from)
+            }
+        expect(visited.size).toBe(model.items.length)
+    })
+    it('rejects absent stage names and broken starting points', () => {
+        const axes = {
+            ...anatomy.axes,
+            y: { ...anatomy.axes.y, labels: ['Input'] },
+        }
+        expect(() =>
+            compileDefinition({ ...anatomy, axes }, anatomy.id),
+        ).toThrow(/row label/)
+        expect(() =>
+            compileDefinition(
+                { ...anatomy, intro: { text: 'Start', start: 'unknown' } },
+                anatomy.id,
+            ),
+        ).toThrow(/introduction/)
     })
 })
