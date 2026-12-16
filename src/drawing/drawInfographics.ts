@@ -10,6 +10,7 @@ import { drawGraphV2 } from './drawGraph'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
 
 import { philosophySlides } from './educational/philosophy'
+import { loadInfographic } from './infographics/viewer'
 import chart from '../../data/infographics.json'
 import { readDataSelected } from '../utils/queries'
 import { presentSlides } from './slideGrid'
@@ -541,6 +542,25 @@ function drawInfographics(
 const infographicsDrawing = {
     sceneElements: [],
     get drawFuncs() {
+        const id = new URLSearchParams(location.search).get('id')
+        if (id !== null) {
+            return [
+                {
+                    func: async (
+                        scene: THREE.Scene,
+                        drawing: ThreeJSDrawing,
+                    ) => {
+                        drawing.data.viewer = await loadInfographic(
+                            id,
+                            scene,
+                            drawing.data as Parameters<
+                                typeof loadInfographic
+                            >[2],
+                        )
+                    },
+                },
+            ]
+        }
         // The site keeps legacy infographics and mlchooser JSON separately.
         if (readDataSelected() === 'philosophy') {
             return [
