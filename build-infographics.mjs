@@ -2,9 +2,14 @@
 import { rollup } from 'rollup'
 import { nodeResolve } from '@rollup/plugin-node-resolve'
 import ts from 'typescript'
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 
 const chart = readFileSync('data/infographics.json', 'utf8')
+const definitions = readdirSync('data/infographics')
+    .filter((file) => /^[a-z][a-z0-9-]{0,63}\.json$/.test(file))
+    .map((file) =>
+        JSON.parse(readFileSync('data/infographics/' + file, 'utf8')),
+    )
 const bundle = await rollup({
     input: 'preview',
     plugins: [
@@ -21,6 +26,8 @@ const bundle = await rollup({
  import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
  import {networkSlide,lightNetworks} from './src/drawing/educational/networkChart.ts'
  import {philosophySlides} from './src/drawing/educational/philosophy.ts'
+ import {compileDefinition} from './src/drawing/infographics/definition.ts'
+ import {presentChart} from './src/drawing/infographics/viewer.ts'
  import {presentSlides} from './src/drawing/slideGrid.ts'
  const container=document.querySelector('#c')
  const scene=new THREE.Scene()
@@ -38,8 +45,12 @@ const bundle = await rollup({
  }
  size()
  const philosophy=location.hash==="#philosophy"
+ const id=new URLSearchParams(location.search).get('id')
+ const viewer=id!==null?presentChart(compileDefinition((${JSON.stringify(definitions)}).find(entry=>entry.id===id),id),scene,{camera,controls,tweenGroup:group}):legacy()
+ function legacy(){
  const rows=philosophy?philosophySlides():(${chart}).rows.map(row=>row.map((id,i)=>networkSlide(id,i+1)))
- const viewer=presentSlides(scene,rows,camera,controls,group,philosophy?{x:7.6,y:2.65}:undefined)
+ return presentSlides(scene,rows,camera,controls,group,philosophy?{x:7.6,y:2.65}:undefined)
+ }
  window.addEventListener('keydown',viewer.keydown)
  window.addEventListener('resize',()=>{size();viewer.resize()})
  renderer.setAnimationLoop(t=>{group.update(t);renderer.render(scene,camera)})

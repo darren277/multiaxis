@@ -8,19 +8,22 @@
     <title>Neural Networks · Multiaxis</title>
     <style>
         body { margin: 0; background: #0c1524; color: #eef6ff; font: 16px system-ui; }
-        h1 { margin: 0; font-size: 22px; line-height: 48px; text-align: center; }
+        h1 { margin: 0; font-size: clamp(12px, 2.5vw, 20px); line-height: 48px; text-align: center; }
         a {color:inherit; text-decoration:none} a:hover {text-decoration:underline} a[aria-current] {color:#69e3d4}
-        #c { position: relative; height: calc(100dvh - 116px); overflow: hidden; }
+        #c { position: relative; height: calc(100dvh - var(--reserved, 116px)); overflow: hidden; }
     </style>
     <script type="module" src="./dist/main.js"></script>
 </head>
 <body>
-    <h1><a href="#neuralnetworks">Neural Networks</a> · <a href="#philosophy">Philosophy</a></h1>
+    <h1><a href="?#neuralnetworks">Neural Networks</a> · <a href="?#philosophy">Philosophy</a> · <a href="?id=history-of-computing">History of Computing</a></h1>
     <script>
+        const id = new URLSearchParams(location.search).get('id')
+        if (id !== null) document.body.style.setProperty('--reserved','48px')
         const topic = location.hash === '#philosophy' ? 'philosophy' : 'neuralnetworks'
         document.querySelector('meta[name="data_selected"]').content = topic
-        document.querySelector('a[href="#'+topic+'"]').setAttribute('aria-current','page')
-        document.title = document.querySelector('a[href="#'+topic+'"]').textContent + ' · Multiaxis'
+        const active = Array.from(document.links).find(a => id === null ? a.hash === '#' + topic : new URL(a.href).searchParams.get('id') === id)
+        active?.setAttribute('aria-current','page')
+        document.title = (active?.textContent || 'Infographic') + ' · Multiaxis'
         window.addEventListener('hashchange', () => location.reload())
     </script>
     <main id="c"></main>

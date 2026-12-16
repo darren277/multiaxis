@@ -5,12 +5,13 @@ from http.client import HTTPConnection
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import re
+from urllib.parse import urlsplit
 from threading import Thread
 
 
 class Preview(SimpleHTTPRequestHandler):
     def send_head(self):
-        if not re.fullmatch(r"/(infographics\.html|dist/(chunks/)?[\w.-]+\.js|data/infographics\.json)", self.path):
+        if not re.fullmatch(r"/(infographics\.html|dist/(chunks/)?[\w.-]+\.js|data/infographics\.json|data/infographics/[a-z][a-z0-9-]{0,63}\.json)", urlsplit(self.path).path):
             self.send_error(404)
             return None
         return super().send_head()
