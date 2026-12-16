@@ -20,7 +20,7 @@ PORT = 8000
 THREEJS_VERSION = '0.169.0'
 # "0.175.0"
 
-from flask import Flask, Response, send_file, abort, render_template, request
+from flask import Flask, Response, send_file, send_from_directory, abort, render_template, request
 import os
 
 
@@ -108,10 +108,23 @@ def serve_threejs(animation):
         threejs_drawings=viz,
         grouped_nav_items=ordered_grouped_nav_items,
         #main_js_path='./src/main.js',
-        main_js_path = '/src/main.js',
+        main_js_path = '/scripts/bundled/main.js' if animation == 'infographics' else '/src/main.js',
         data_selected=data_selected,
         importmap=json.dumps(importmap, indent=4),
     )
+
+# Local preview of article figures with the same relative layout as S3:
+#   /scripts/threejs/figures/embed.html?fig=<slug>/<id>  ->  figures/
+#   /scripts/bundled/main.js                              ->  dist/
+@app.route('/scripts/threejs/figures/<path:filename>')
+def serve_figure(filename):
+    return send_from_directory(os.path.join(os.path.dirname(__file__), 'figures'), filename)
+
+
+@app.route('/scripts/bundled/<path:filename>')
+def serve_bundled(filename):
+    return send_from_directory(os.path.join(os.path.dirname(__file__), 'dist'), filename)
+
 
 @app.route('/style.css')
 def serve_style():

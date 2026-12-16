@@ -417,6 +417,13 @@ ANIMATIONS_DICT = {
             'custom_meta': dict(),
             'category': 'Educational',
         },
+    'infographics': {
+        'name': 'Infographics',
+        'custom_css': 'main.threejs { min-height: 0; margin-bottom: 64px; } .threejs-container { height: 100%; overflow: hidden; }',
+        'data_sources': ['neuralnetworks', 'philosophy'],
+        'custom_meta': dict(),
+        'category': 'Educational',
+    },
     'force3d':
         {
             'name': 'Force3D',

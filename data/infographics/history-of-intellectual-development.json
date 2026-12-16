@@ -1,0 +1,818 @@
+{
+  "version": 1,
+  "id": "history-of-intellectual-development",
+  "layout": "timeline",
+  "title": "History of Intellectual Development",
+  "intro": {
+    "text": "Follow ideas across four centuries. Gold marks influence. Violet invites comparison.",
+    "start": "malthus"
+  },
+  "axes": {
+    "x": {
+      "field": "discipline",
+      "label": "Discipline",
+      "spacing": 9,
+      "values": [
+        "Ideas & society",
+        "Mathematics",
+        "Physical science",
+        "Life science",
+        "Technology"
+      ]
+    },
+    "y": {
+      "field": "year",
+      "label": "Year",
+      "origin": 1600,
+      "step": 10,
+      "spacing": 3.5
+    },
+    "z": {
+      "field": "period",
+      "label": "Century",
+      "spacing": 60,
+      "starts": [
+        1600,
+        1700,
+        1800,
+        1900
+      ],
+      "values": [
+        "1600s",
+        "1700s",
+        "1800s",
+        "1900s"
+      ],
+      "colors": [
+        "#67dfcc",
+        "#8dcaff",
+        "#fca990",
+        "#a2e396"
+      ]
+    }
+  },
+  "sources": {
+    "galileo": "https://collection.sciencemuseumgroup.org.uk/objects/co481521/siderius-nuncius-magna-and-dissertatis-cum-sideris-nuncio-book",
+    "bacon": "https://plato.stanford.edu/archives/spr2023/entries/francis-bacon/",
+    "harvey": "https://history.rcp.ac.uk/exhibitions/past-exhibitions/ceaseless-motion-experimentations-circulation",
+    "descartes": "https://plato.stanford.edu/archives/fall2022/entries/descartes-mathematics/",
+    "song": "https://brill.com/previewpdf/book/edcoll/9789047422655/Bej.9789004160637.i-772_017.xml#page=1",
+    "pascaline": "https://www.computerhistory.org/revolution/calculators/1/47/196",
+    "pascal": "https://www.aps.org/apsnews/2009/07/pascal-letters-fermat-points",
+    "hooke": "https://pictures.royalsociety.org/image-rs-6108",
+    "seki": "https://mathshistory.st-andrews.ac.uk//Biographies/Seki/",
+    "newton": "https://www.cam.ac.uk/research/news/sir-isaac-newtons-cambridge-papers-added-to-unescos-memory-of-the-world-register",
+    "locke": "https://iep.utm.edu/locke/",
+    "leibniz": "https://kastalia.medienhaus.udk-berlin.de/odl/Leibniz.pdf#page=1",
+    "linnaeus": "https://www.linnean.org/news/2026/05/12/the-living-world-in-eleven-pages-systema-naturae-1735",
+    "euler": "https://mathshistory.st-andrews.ac.uk/Strick/euler.pdf#page=7",
+    "hume": "https://plato.stanford.edu/archives/spr2024/entries/hume/",
+    "bayes": "https://probabilityandfinance.com/pulskamp/Bayes/bayesessay-rjp.pdf#page=1",
+    "watt": "https://collection.sciencemuseumgroup.org.uk/people/ap24508/watt-james",
+    "sugita": "https://www.med.nagoya-u.ac.jp/medlib/history_en/contents.html?id=1774kaitai&page=detail",
+    "kant": "https://plato.stanford.edu/archives/spr2015/entries/kant-hume-causality/",
+    "lavoisier": "https://axial.acs.org/multidisciplinary/celebrate-iypt-2019-with-the-history-of-the-periodic-table-of-chemical-elements",
+    "malthus": "https://www.darwinproject.ac.uk/sites/default/files/DARWIN%20IN%20CONVERSATION%20Exhibition%20Guide_v6s.pdf#page=22",
+    "fourier": "https://mathshistory.st-andrews.ac.uk/Chronology/20/",
+    "babbage": "https://collection.sciencemuseumgroup.org.uk/people/cp36993",
+    "carnot": "https://mathshistory.st-andrews.ac.uk/SH/carnot_sadi_sh.pdf#page=2",
+    "faraday": "https://www.rigb.org/index.php/explore-science/explore/collection/michael-faradays-ring-coil-apparatus",
+    "lovelace": "https://blog.sciencemuseum.org.uk/ada-lovelace-visionary-of-the-computer-age/",
+    "boole": "https://plato.stanford.edu/entries/boole/",
+    "darwin": "https://www.darwinproject.ac.uk/letters/darwins-works-letters/origin",
+    "maxwell": "https://catalogues.royalsociety.org/CalmView/Record.aspx?id=PT%2F72%2F7&src=CalmView.Catalog",
+    "mendel": "https://openstax.org/books/biology/pages/12-1-mendels-experiments-and-the-laws-of-probability",
+    "frege": "https://plato.stanford.edu/entries/frege/index.html",
+    "james": "https://plato.stanford.edu/entries/james/?level=1",
+    "hollerith": "https://www.census.gov/about/history/bureau-history/census-innovations/faq.html",
+    "einstein": "https://www.einstein-online.info/en/about-einstein-online/about-albert-einstein/",
+    "russell": "https://plato.stanford.edu/entries/principia-mathematica/",
+    "ramanujan": "https://mathshistory.st-andrews.ac.uk/Biographies/Ramanujan/",
+    "godel": "https://plato.stanford.edu/entries/proof-theory/index.html",
+    "turing": "https://plato.stanford.edu/entries/turing-machine/",
+    "switch": "https://fab.cba.mit.edu/classes/862.16/notes/computation/Shannon-1937.pdf#page=1",
+    "synthesis": "https://www.nlm.nih.gov/exhibition/darwin/modernbiologycont.html",
+    "shannon": "https://www.computerhistory.org/timeline/1948/",
+    "test": "https://plato.stanford.edu/entries/turing/",
+    "franklin": "https://www.kcl.ac.uk/people/rosalind-franklin",
+    "watson": "https://www.genome.gov/25520493/online-education-kit-2003-fiftieth-anniversary-of-watson-and-cricks-description-of-the-double-helix",
+    "kuhn": "https://plato.stanford.edu/entries/thomas-kuhn/",
+    "web": "https://home.cern/science/computing/the-birth-of-the-web/where-web-was-born"
+  },
+  "entities": [
+    {
+      "id": "galileo",
+      "title": "Galileo · Jupiter",
+      "coordinates": {
+        "discipline": "Physical science",
+        "year": 1610
+      },
+      "description": "In Sidereus Nuncius, Galileo reported four bodies circling Jupiter. A telescope had revealed a system of motion with a center other than Earth.",
+      "source": "galileo"
+    },
+    {
+      "id": "bacon",
+      "title": "Bacon · Induction",
+      "coordinates": {
+        "discipline": "Ideas & society",
+        "year": 1620
+      },
+      "description": "In Novum Organum, Francis Bacon proposed comparing instances where a phenomenon appears, disappears or varies. A list of successes alone could mislead an investigator.",
+      "source": "bacon"
+    },
+    {
+      "id": "harvey",
+      "title": "Harvey · Circulation",
+      "coordinates": {
+        "discipline": "Life science",
+        "year": 1628
+      },
+      "description": "William Harvey estimated how much blood the heart moved. The quantities made a strong case that blood returns to the heart instead of being continually replaced.",
+      "source": "harvey"
+    },
+    {
+      "id": "descartes",
+      "title": "Descartes · Geometry",
+      "coordinates": {
+        "discipline": "Mathematics",
+        "year": 1637
+      },
+      "description": "La Géométrie brought algebraic methods to geometric construction. An equation could express a relationship that a diagram alone left implicit.",
+      "source": "descartes"
+    },
+    {
+      "id": "song",
+      "title": "Song · Craft knowledge",
+      "coordinates": {
+        "discipline": "Technology",
+        "year": 1637
+      },
+      "description": "Song Yingxing documented farming and manufacturing techniques in Tiangong Kaiwu. Illustrations made tools, materials and sequences of work visible beyond the workshop.",
+      "source": "song"
+    },
+    {
+      "id": "pascaline",
+      "title": "Pascal · Calculator",
+      "coordinates": {
+        "discipline": "Technology",
+        "year": 1642
+      },
+      "description": "Blaise Pascal began designing a mechanical calculator to help with his father’s accounting work. Carrying a digit could become a movement of gears.",
+      "source": "pascaline"
+    },
+    {
+      "id": "pascal",
+      "title": "Pascal & Fermat",
+      "coordinates": {
+        "discipline": "Mathematics",
+        "year": 1654
+      },
+      "description": "If a game stops early, how should the players split the stakes? Letters between Pascal and Fermat turned a practical dispute into a problem about possible futures.",
+      "source": "pascal"
+    },
+    {
+      "id": "hooke",
+      "title": "Hooke · Micrographia",
+      "coordinates": {
+        "discipline": "Life science",
+        "year": 1665
+      },
+      "description": "Robert Hooke published enlarged views of familiar materials and organisms. In cork he saw tiny compartments that he called cells.",
+      "source": "hooke"
+    },
+    {
+      "id": "seki",
+      "title": "Seki · Elimination",
+      "coordinates": {
+        "discipline": "Mathematics",
+        "year": 1683
+      },
+      "description": "In Japan, Seki Takakazu developed methods for eliminating unknowns from systems of equations. His work included early forms of determinants.",
+      "source": "seki"
+    },
+    {
+      "id": "newton",
+      "title": "Newton · Principia",
+      "coordinates": {
+        "discipline": "Physical science",
+        "year": 1687
+      },
+      "description": "Isaac Newton brought planetary motion and falling bodies into a common mathematical account. Universal gravitation made observations on very different scales comparable.",
+      "source": "newton"
+    },
+    {
+      "id": "locke",
+      "title": "Locke · Experience",
+      "coordinates": {
+        "discipline": "Ideas & society",
+        "year": 1690
+      },
+      "description": "John Locke’s Essay, dated 1690, asked where ideas come from. He distinguished experience of the world through sensation from reflection on the mind’s own activity.",
+      "source": "locke"
+    },
+    {
+      "id": "leibniz",
+      "title": "Leibniz · Binary",
+      "coordinates": {
+        "discipline": "Mathematics",
+        "year": 1703
+      },
+      "description": "Gottfried Leibniz described how to express arithmetic using only zero and one. A small vocabulary of symbols could represent arbitrarily large whole numbers.",
+      "source": "leibniz"
+    },
+    {
+      "id": "linnaeus",
+      "title": "Linnaeus · Taxonomy",
+      "coordinates": {
+        "discipline": "Life science",
+        "year": 1735
+      },
+      "description": "The first Systema Naturae organized natural objects into nested ranks. Its tables let readers compare how organisms were grouped.",
+      "source": "linnaeus"
+    },
+    {
+      "id": "euler",
+      "title": "Euler · Bridges",
+      "coordinates": {
+        "discipline": "Mathematics",
+        "year": 1736
+      },
+      "description": "Could a walk cross every bridge of Königsberg exactly once? Euler stripped away lengths and angles to study how the land masses were connected.",
+      "source": "euler"
+    },
+    {
+      "id": "hume",
+      "title": "Hume · Causation",
+      "coordinates": {
+        "discipline": "Ideas & society",
+        "year": 1748
+      },
+      "description": "David Hume asked why repeated events lead us to expect the same pattern tomorrow. His Enquiry explored the role of habit in causal expectations.",
+      "source": "hume"
+    },
+    {
+      "id": "bayes",
+      "title": "Bayes & Price",
+      "coordinates": {
+        "discipline": "Mathematics",
+        "year": 1763
+      },
+      "description": "Richard Price presented Thomas Bayes’s posthumous essay on inverse probability. It asked what observed outcomes could tell us about an unknown chance.",
+      "source": "bayes"
+    },
+    {
+      "id": "watt",
+      "title": "Watt · Steam power",
+      "coordinates": {
+        "discipline": "Technology",
+        "year": 1769
+      },
+      "description": "James Watt patented a design that condensed steam outside the working cylinder. Separating the two processes reduced repeated heating and cooling.",
+      "source": "watt"
+    },
+    {
+      "id": "sugita",
+      "title": "Kaitai Shinsho",
+      "coordinates": {
+        "discipline": "Life science",
+        "year": 1774
+      },
+      "description": "Sugita Genpaku and collaborators published a Japanese translation of a Dutch anatomy book. Translating diagrams and technical terms raised questions about how different traditions described the body.",
+      "source": "sugita"
+    },
+    {
+      "id": "kant",
+      "title": "Kant · Critique",
+      "coordinates": {
+        "discipline": "Ideas & society",
+        "year": 1781
+      },
+      "description": "In the Critique of Pure Reason, Immanuel Kant asked what the mind must contribute for experience to be possible. His account of causation confronted a challenge posed by Hume.",
+      "source": "kant"
+    },
+    {
+      "id": "lavoisier",
+      "title": "Lavoisier · Elements",
+      "coordinates": {
+        "discipline": "Physical science",
+        "year": 1789
+      },
+      "description": "Antoine Lavoisier’s chemistry textbook classified substances according to what analysis could separate. The list also shows how a working definition can change with experimental technique.",
+      "source": "lavoisier"
+    },
+    {
+      "id": "malthus",
+      "title": "Malthus · Population",
+      "coordinates": {
+        "discipline": "Ideas & society",
+        "year": 1798
+      },
+      "description": "Thomas Malthus argued that population could outgrow its food supply. Darwin later read this argument and took a question about scarcity into the study of organisms.",
+      "source": "malthus"
+    },
+    {
+      "id": "fourier",
+      "title": "Fourier · Series",
+      "coordinates": {
+        "discipline": "Mathematics",
+        "year": 1822
+      },
+      "description": "Joseph Fourier’s study of heat showed how combinations of sine and cosine waves could describe complex temperature patterns. A physical problem gave mathematics a powerful method.",
+      "source": "fourier"
+    },
+    {
+      "id": "babbage",
+      "title": "Babbage · Tables",
+      "coordinates": {
+        "discipline": "Technology",
+        "year": 1822
+      },
+      "description": "Charles Babbage proposed a Difference Engine to calculate mathematical tables by repeated addition. His later Analytical Engine was a separate, more general design.",
+      "source": "babbage"
+    },
+    {
+      "id": "carnot",
+      "title": "Carnot · Heat",
+      "coordinates": {
+        "discipline": "Physical science",
+        "year": 1824
+      },
+      "description": "Sadi Carnot asked what limits the work obtainable from heat. An idealized engine let him reason about many designs instead of improving just one machine.",
+      "source": "carnot"
+    },
+    {
+      "id": "faraday",
+      "title": "Faraday · Induction",
+      "coordinates": {
+        "discipline": "Physical science",
+        "year": 1831
+      },
+      "description": "Michael Faraday showed how a changing magnetic environment could induce a current. His ring experiment linked separate coils without a conducting wire between them.",
+      "source": "faraday"
+    },
+    {
+      "id": "lovelace",
+      "title": "Lovelace · Notes",
+      "coordinates": {
+        "discipline": "Technology",
+        "year": 1843
+      },
+      "description": "Ada Lovelace annotated a translation about Babbage’s Analytical Engine. Her notes described a sequence for calculating Bernoulli numbers and considered manipulating symbols beyond arithmetic.",
+      "source": "lovelace"
+    },
+    {
+      "id": "boole",
+      "title": "Boole · Logic",
+      "coordinates": {
+        "discipline": "Mathematics",
+        "year": 1854
+      },
+      "description": "George Boole’s Laws of Thought expressed logical relations algebraically. Much later, Claude Shannon used a two-valued algebra to analyze switching circuits.",
+      "source": "boole"
+    },
+    {
+      "id": "darwin",
+      "title": "Darwin · Selection",
+      "coordinates": {
+        "discipline": "Life science",
+        "year": 1859
+      },
+      "description": "In On the Origin of Species, Charles Darwin explained how inherited differences affecting survival and reproduction could change populations over generations.",
+      "source": "darwin"
+    },
+    {
+      "id": "maxwell",
+      "title": "Maxwell · Fields",
+      "coordinates": {
+        "discipline": "Physical science",
+        "year": 1864
+      },
+      "description": "James Clerk Maxwell presented a theory of the electromagnetic field to the Royal Society. Its treatment of waves connected electricity, magnetism and light.",
+      "source": "maxwell"
+    },
+    {
+      "id": "mendel",
+      "title": "Mendel · Inheritance",
+      "coordinates": {
+        "discipline": "Life science",
+        "year": 1866
+      },
+      "description": "Gregor Mendel published numerical patterns from crosses of pea plants. Counting offspring revealed regularities that could be tested across generations.",
+      "source": "mendel"
+    },
+    {
+      "id": "frege",
+      "title": "Frege · Logic",
+      "coordinates": {
+        "discipline": "Mathematics",
+        "year": 1879
+      },
+      "description": "Gottlob Frege’s Begriffsschrift introduced a notation for reasoning with variables and quantifiers. It could express how the order of “every” and “some” changes a claim.",
+      "source": "frege"
+    },
+    {
+      "id": "james",
+      "title": "James · Psychology",
+      "coordinates": {
+        "discipline": "Ideas & society",
+        "year": 1890
+      },
+      "description": "William James explored attention, habit and the stream of thought in The Principles of Psychology. He asked how a mind selects what matters from a changing world.",
+      "source": "james"
+    },
+    {
+      "id": "hollerith",
+      "title": "Hollerith · Census",
+      "coordinates": {
+        "discipline": "Technology",
+        "year": 1890
+      },
+      "description": "Herman Hollerith’s punched-card equipment helped process the US census. A person’s recorded attributes became patterns that machines could sort and count.",
+      "source": "hollerith"
+    },
+    {
+      "id": "einstein",
+      "title": "Einstein · Relativity",
+      "coordinates": {
+        "discipline": "Physical science",
+        "year": 1905
+      },
+      "description": "Albert Einstein’s special relativity paper reconsidered how observers compare times and distances. The behavior of light was central to his argument.",
+      "source": "einstein"
+    },
+    {
+      "id": "russell",
+      "title": "Principia Mathematica",
+      "coordinates": {
+        "discipline": "Ideas & society",
+        "year": 1910
+      },
+      "description": "Alfred North Whitehead and Bertrand Russell published the first volume of an attempt to derive mathematics from logic. It made the structure of a formal proof a central concern.",
+      "source": "russell"
+    },
+    {
+      "id": "ramanujan",
+      "title": "Ramanujan · Series",
+      "coordinates": {
+        "discipline": "Mathematics",
+        "year": 1913
+      },
+      "description": "Srinivasa Ramanujan sent mathematical results to G. H. Hardy from India. The letter began a collaboration across different mathematical traditions and training.",
+      "source": "ramanujan"
+    },
+    {
+      "id": "godel",
+      "title": "Gödel · Limits",
+      "coordinates": {
+        "discipline": "Ideas & society",
+        "year": 1931
+      },
+      "description": "Kurt Gödel showed that sufficiently strong, consistent, effectively axiomatized systems of arithmetic cannot settle every statement in their language. His paper explicitly addressed Principia Mathematica.",
+      "source": "godel"
+    },
+    {
+      "id": "turing",
+      "title": "Turing · Computation",
+      "coordinates": {
+        "discipline": "Mathematics",
+        "year": 1936
+      },
+      "description": "Alan Turing modeled a mechanical procedure using a finite set of rules and a tape. His model made precise questions about the limits of computation possible.",
+      "source": "turing"
+    },
+    {
+      "id": "switch",
+      "title": "Shannon · Switching",
+      "coordinates": {
+        "discipline": "Technology",
+        "year": 1937
+      },
+      "description": "Claude Shannon’s MIT thesis used Boolean algebra to analyze relay circuits. A logical expression could describe whether a network of switches completes a path.",
+      "source": "switch"
+    },
+    {
+      "id": "synthesis",
+      "title": "Evolutionary synthesis",
+      "coordinates": {
+        "discipline": "Life science",
+        "year": 1942
+      },
+      "description": "Julian Huxley’s Evolution: The Modern Synthesis presented work bringing together genetics, natural selection and other fields. Heredity and population change could be studied in a shared framework.",
+      "source": "synthesis"
+    },
+    {
+      "id": "shannon",
+      "title": "Shannon · Information",
+      "coordinates": {
+        "discipline": "Technology",
+        "year": 1948
+      },
+      "description": "Claude Shannon developed a mathematical account of communication over channels. He measured uncertainty about which message would be sent, setting aside what it meant.",
+      "source": "shannon"
+    },
+    {
+      "id": "test",
+      "title": "Turing · Imitation",
+      "coordinates": {
+        "discipline": "Ideas & society",
+        "year": 1950
+      },
+      "description": "Turing reframed a question about machine intelligence as a conversational test. What could an interrogator infer from written replies alone?",
+      "source": "test"
+    },
+    {
+      "id": "franklin",
+      "title": "Photo 51",
+      "coordinates": {
+        "discipline": "Physical science",
+        "year": 1952
+      },
+      "description": "Raymond Gosling and Rosalind Franklin produced an X-ray diffraction image of DNA. Its pattern offered evidence about the geometry of the molecule.",
+      "source": "franklin"
+    },
+    {
+      "id": "watson",
+      "title": "DNA double helix",
+      "coordinates": {
+        "discipline": "Life science",
+        "year": 1953
+      },
+      "description": "James Watson and Francis Crick proposed a double helix with complementary bases. Diffraction evidence from King’s College London helped constrain the model.",
+      "source": "watson"
+    },
+    {
+      "id": "kuhn",
+      "title": "Kuhn · Revolutions",
+      "coordinates": {
+        "discipline": "Ideas & society",
+        "year": 1962
+      },
+      "description": "Thomas Kuhn’s account of scientific change asked how research communities come to share problems and standards, and what happens when those standards change.",
+      "source": "kuhn"
+    },
+    {
+      "id": "web",
+      "title": "The Web at CERN",
+      "coordinates": {
+        "discipline": "Technology",
+        "year": 1990
+      },
+      "description": "Tim Berners-Lee built a browser and server at CERN. A shared system of links offered a way to connect research documents across different machines.",
+      "source": "web"
+    }
+  ],
+  "links": [
+    {
+      "from": "bacon",
+      "to": "hooke",
+      "kind": "comparison",
+      "relation": "Comparing observation with experiment"
+    },
+    {
+      "from": "galileo",
+      "to": "hooke",
+      "kind": "comparison",
+      "relation": "Instruments that extend sight"
+    },
+    {
+      "from": "galileo",
+      "to": "newton",
+      "kind": "comparison",
+      "relation": "Observing motion and explaining it"
+    },
+    {
+      "from": "harvey",
+      "to": "pascal",
+      "kind": "comparison",
+      "relation": "Turning practical questions into numbers"
+    },
+    {
+      "from": "song",
+      "to": "hooke",
+      "kind": "comparison",
+      "relation": "Teaching through detailed illustrations"
+    },
+    {
+      "from": "descartes",
+      "to": "seki",
+      "kind": "comparison",
+      "relation": "Algebraic approaches to elimination"
+    },
+    {
+      "from": "descartes",
+      "to": "newton",
+      "kind": "comparison",
+      "relation": "Mathematics as a language for motion"
+    },
+    {
+      "from": "pascaline",
+      "to": "pascal",
+      "kind": "comparison",
+      "relation": "Two ways to handle arithmetic"
+    },
+    {
+      "from": "pascal",
+      "to": "bayes",
+      "kind": "comparison",
+      "relation": "Reasoning about chance"
+    },
+    {
+      "from": "locke",
+      "to": "hume",
+      "kind": "comparison",
+      "relation": "The role of experience"
+    },
+    {
+      "from": "leibniz",
+      "to": "switch",
+      "kind": "comparison",
+      "relation": "Two states in arithmetic and circuits"
+    },
+    {
+      "from": "linnaeus",
+      "to": "lavoisier",
+      "kind": "comparison",
+      "relation": "Classifying organisms and substances"
+    },
+    {
+      "from": "euler",
+      "to": "switch",
+      "kind": "comparison",
+      "relation": "Paths through networks"
+    },
+    {
+      "from": "harvey",
+      "to": "sugita",
+      "kind": "comparison",
+      "relation": "Anatomy in books and in experiments"
+    },
+    {
+      "from": "watt",
+      "to": "carnot",
+      "kind": "comparison",
+      "relation": "From working engines to ideal engines"
+    },
+    {
+      "from": "bayes",
+      "to": "mendel",
+      "kind": "comparison",
+      "relation": "Reasoning from observations"
+    },
+    {
+      "from": "fourier",
+      "to": "carnot",
+      "kind": "comparison",
+      "relation": "Two mathematical questions about heat"
+    },
+    {
+      "from": "babbage",
+      "to": "lovelace",
+      "kind": "comparison",
+      "relation": "Tables and programmable operations"
+    },
+    {
+      "from": "linnaeus",
+      "to": "darwin",
+      "kind": "comparison",
+      "relation": "Classification and common descent"
+    },
+    {
+      "from": "malthus",
+      "to": "hollerith",
+      "kind": "comparison",
+      "relation": "Population as argument and as data"
+    },
+    {
+      "from": "boole",
+      "to": "frege",
+      "kind": "comparison",
+      "relation": "Algebraic and quantified logic"
+    },
+    {
+      "from": "mendel",
+      "to": "hollerith",
+      "kind": "comparison",
+      "relation": "Counting observable traits"
+    },
+    {
+      "from": "darwin",
+      "to": "james",
+      "kind": "comparison",
+      "relation": "Adaptation and mental activity"
+    },
+    {
+      "from": "fourier",
+      "to": "ramanujan",
+      "kind": "comparison",
+      "relation": "Infinite series in different contexts"
+    },
+    {
+      "from": "lovelace",
+      "to": "turing",
+      "kind": "comparison",
+      "relation": "Describing symbolic procedures"
+    },
+    {
+      "from": "maxwell",
+      "to": "einstein",
+      "kind": "comparison",
+      "relation": "Light and the laws of motion"
+    },
+    {
+      "from": "godel",
+      "to": "turing",
+      "kind": "comparison",
+      "relation": "Limits of formal procedures"
+    },
+    {
+      "from": "switch",
+      "to": "shannon",
+      "kind": "comparison",
+      "relation": "Logic and communication"
+    },
+    {
+      "from": "shannon",
+      "to": "watson",
+      "kind": "comparison",
+      "relation": "Information and molecular structure"
+    },
+    {
+      "from": "shannon",
+      "to": "web",
+      "kind": "comparison",
+      "relation": "Transmission and meaning"
+    },
+    {
+      "from": "lavoisier",
+      "to": "kuhn",
+      "kind": "comparison",
+      "relation": "What changes in a scientific revolution?"
+    },
+    {
+      "from": "song",
+      "to": "web",
+      "kind": "comparison",
+      "relation": "Organizing technical knowledge"
+    },
+    {
+      "from": "hume",
+      "to": "kant",
+      "kind": "influence",
+      "relation": "Causal skepticism prompted a reply"
+    },
+    {
+      "from": "malthus",
+      "to": "darwin",
+      "kind": "influence",
+      "relation": "Population pressure suggested a mechanism for selection"
+    },
+    {
+      "from": "boole",
+      "to": "switch",
+      "kind": "influence",
+      "relation": "Boolean algebra became a circuit design tool"
+    },
+    {
+      "from": "frege",
+      "to": "russell",
+      "kind": "influence",
+      "relation": "Logicism informed the project"
+    },
+    {
+      "from": "russell",
+      "to": "godel",
+      "kind": "influence",
+      "relation": "The formal system became an object of study"
+    },
+    {
+      "from": "darwin",
+      "to": "synthesis",
+      "kind": "influence",
+      "relation": "Natural selection entered the synthesis"
+    },
+    {
+      "from": "mendel",
+      "to": "synthesis",
+      "kind": "influence",
+      "relation": "Mendelian inheritance entered the synthesis"
+    },
+    {
+      "from": "franklin",
+      "to": "watson",
+      "kind": "influence",
+      "relation": "Diffraction evidence constrained the model"
+    },
+    {
+      "from": "turing",
+      "to": "test",
+      "kind": "influence",
+      "relation": "Turing revisited the capabilities of computing machines"
+    },
+    {
+      "from": "faraday",
+      "to": "maxwell",
+      "kind": "influence",
+      "relation": "Field ideas informed the mathematical theory"
+    }
+  ]
+}

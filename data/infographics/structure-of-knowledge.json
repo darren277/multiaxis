@@ -1,0 +1,803 @@
+{
+  "version": 1,
+  "id": "structure-of-knowledge",
+  "title": "Structure of Knowledge",
+  "layout": "hierarchy",
+  "intro": {
+    "text": "What holds a network together? Trace a discipline down to a question, or follow a gold link across subjects.",
+    "start": "bridge"
+  },
+  "axes": {
+    "x": {
+      "label": "Subject",
+      "field": "domain",
+      "spacing": 9,
+      "values": [
+        "Formal",
+        "Physical",
+        "Living",
+        "Cognitive",
+        "Social"
+      ]
+    },
+    "y": {
+      "label": "Specificity",
+      "field": "depth",
+      "origin": 0,
+      "step": 1,
+      "spacing": 4.4,
+      "labels": [
+        "Discipline",
+        "Field",
+        "Concept",
+        "Question"
+      ]
+    },
+    "z": {
+      "label": "Approach",
+      "field": "lens",
+      "values": [
+        "Theory",
+        "Evidence",
+        "Design"
+      ],
+      "colors": [
+        "#77e3d0",
+        "#a8bcff",
+        "#fba1c2"
+      ],
+      "spacing": 58
+    }
+  },
+  "sources": {
+    "graphs": "https://networksciencebook.com/chapter/2",
+    "circuits": "https://openstax.org/books/university-physics-volume-2/pages/10-summary",
+    "meters": "https://openstax.org/books/university-physics-volume-2/pages/10-4-electrical-measuring-instruments",
+    "ecology": "https://openstax.org/books/biology-2e/pages/45-6-community-ecology",
+    "food": "https://openstax.org/books/biology/pages/46-2-energy-flow-through-ecosystems",
+    "habitat": "https://education.nationalgeographic.org/resource/wildlife-crossings/10th-grade/",
+    "memory": "https://openstax.org/books/psychology-2e/pages/8-1-how-memory-functions",
+    "practice": "https://www.retrievalpractice.org/faq",
+    "groups": "https://openstax.org/books/introduction-sociology-3e/pages/6-2-group-size-and-structure",
+    "ties": "https://www.cs.cornell.edu/home/kleinber/networks-book/networks-book-ch03.pdf"
+  },
+  "entities": [
+    {
+      "id": "math",
+      "title": "Mathematics",
+      "coordinates": {
+        "domain": "Formal",
+        "depth": 0,
+        "lens": "Theory"
+      },
+      "description": "Which properties of a network survive when we forget what its nodes represent? Start with an abstract graph, inspect a measured network or design a better route.",
+      "source": "graphs"
+    },
+    {
+      "id": "physics",
+      "title": "Physics",
+      "coordinates": {
+        "domain": "Physical",
+        "depth": 0,
+        "lens": "Theory"
+      },
+      "description": "A drawing of wires can tell us which parts touch. To predict current, we also need physical laws and properties of the components.",
+      "source": "circuits"
+    },
+    {
+      "id": "biology",
+      "title": "Biology",
+      "coordinates": {
+        "domain": "Living",
+        "depth": 0,
+        "lens": "Theory"
+      },
+      "description": "A living system has many kinds of connections. Eating a species, competing with it and moving between habitats call for different models.",
+      "source": "ecology"
+    },
+    {
+      "id": "psychology",
+      "title": "Psychology",
+      "coordinates": {
+        "domain": "Cognitive",
+        "depth": 0,
+        "lens": "Theory"
+      },
+      "description": "A reminder can bring back a memory. How could we represent that association, observe its effect and use it to improve learning?",
+      "source": "memory"
+    },
+    {
+      "id": "sociology",
+      "title": "Sociology",
+      "coordinates": {
+        "domain": "Social",
+        "depth": 0,
+        "lens": "Theory"
+      },
+      "description": "A social group has both members and relationships. Consider how a single acquaintance might connect otherwise separate circles.",
+      "source": "groups"
+    },
+    {
+      "id": "graphs",
+      "title": "Graph theory",
+      "coordinates": {
+        "domain": "Formal",
+        "depth": 1,
+        "lens": "Theory"
+      },
+      "parent": "math",
+      "description": "Replace locations with vertices and direct routes with edges. The same drawing can represent roads, friendships or other relationships, provided we specify what each edge means.",
+      "source": "graphs"
+    },
+    {
+      "id": "circuits",
+      "title": "Circuit theory",
+      "coordinates": {
+        "domain": "Physical",
+        "depth": 1,
+        "lens": "Theory"
+      },
+      "parent": "physics",
+      "description": "Model wires as connections between nodes and use components to describe how voltage and current are related. Two networks can look identical and carry different currents.",
+      "source": "circuits"
+    },
+    {
+      "id": "ecology",
+      "title": "Community ecology",
+      "coordinates": {
+        "domain": "Living",
+        "depth": 1,
+        "lens": "Theory"
+      },
+      "parent": "biology",
+      "description": "A community includes populations of different species. A food web records who eats whom and reveals several possible routes for energy to move.",
+      "source": "food"
+    },
+    {
+      "id": "cognition",
+      "title": "Cognitive science",
+      "coordinates": {
+        "domain": "Cognitive",
+        "depth": 1,
+        "lens": "Theory"
+      },
+      "parent": "psychology",
+      "description": "One way to model memory is to represent concepts and the associations between them. In this model a cue can lead to more than one idea.",
+      "source": "memory"
+    },
+    {
+      "id": "social",
+      "title": "Network sociology",
+      "coordinates": {
+        "domain": "Social",
+        "depth": 1,
+        "lens": "Theory"
+      },
+      "parent": "sociology",
+      "description": "Represent people as nodes and choose a relationship, such as asking for advice. A diagram of advice can look very different from a diagram of friendship among the same people.",
+      "source": "ties"
+    },
+    {
+      "id": "bridge",
+      "title": "Bridge edge",
+      "coordinates": {
+        "domain": "Formal",
+        "depth": 2,
+        "lens": "Theory"
+      },
+      "parent": "graphs",
+      "description": "An edge is a bridge if removing it increases the number of connected components. A link on a cycle has an alternative route and cannot be a bridge in an undirected graph.",
+      "source": "graphs"
+    },
+    {
+      "id": "parallel",
+      "title": "Parallel paths",
+      "coordinates": {
+        "domain": "Physical",
+        "depth": 2,
+        "lens": "Theory"
+      },
+      "parent": "circuits",
+      "description": "Two resistors connected across the same pair of nodes experience the same voltage. Both branches can carry current even if their resistances differ.",
+      "source": "circuits"
+    },
+    {
+      "id": "web",
+      "title": "Food web",
+      "coordinates": {
+        "domain": "Living",
+        "depth": 2,
+        "lens": "Theory"
+      },
+      "parent": "ecology",
+      "description": "Draw an arrow from a food source to its consumer. A bird eating both fruit and insects connects two routes through which energy reaches it.",
+      "source": "food"
+    },
+    {
+      "id": "cue",
+      "title": "Retrieval cue",
+      "coordinates": {
+        "domain": "Cognitive",
+        "depth": 2,
+        "lens": "Theory"
+      },
+      "parent": "cognition",
+      "description": "A word, smell or setting can help someone recall an experience. The strength of an association depends on what that person learned.",
+      "source": "memory"
+    },
+    {
+      "id": "weak",
+      "title": "Weak ties",
+      "coordinates": {
+        "domain": "Social",
+        "depth": 2,
+        "lens": "Theory"
+      },
+      "parent": "social",
+      "description": "An occasional acquaintance may bring news from outside a close group. Tie strength describes a relationship. Whether the edge is a bridge depends on the entire graph.",
+      "source": "ties"
+    },
+    {
+      "id": "cut",
+      "title": "Which link matters?",
+      "coordinates": {
+        "domain": "Formal",
+        "depth": 3,
+        "lens": "Theory"
+      },
+      "parent": "bridge",
+      "description": "Imagine two triangles joined by a single edge. Removing that edge separates the triangles. Removing any one edge inside a triangle still leaves a path between its vertices.",
+      "source": "graphs"
+    },
+    {
+      "id": "current",
+      "title": "Which path wins?",
+      "coordinates": {
+        "domain": "Physical",
+        "depth": 3,
+        "lens": "Theory"
+      },
+      "parent": "parallel",
+      "description": "With 6 volts across parallel resistors of 3 and 6 ohms, the branch currents are 2 and 1 amperes. Both paths carry current. A shortest-path rule would miss that split.",
+      "source": "circuits"
+    },
+    {
+      "id": "loss",
+      "title": "What if prey vanish?",
+      "coordinates": {
+        "domain": "Living",
+        "depth": 3,
+        "lens": "Theory"
+      },
+      "parent": "web",
+      "description": "A predator has two prey species. If one disappears, can the other sustain it? The diagram shows a possible alternative, but answering requires data about abundance and diet.",
+      "source": "ecology"
+    },
+    {
+      "id": "recall",
+      "title": "Which cue helps?",
+      "coordinates": {
+        "domain": "Cognitive",
+        "depth": 3,
+        "lens": "Theory"
+      },
+      "parent": "cue",
+      "description": "A learner paired “harbor” with “anchor.” Would a picture of a ship or a list of heavy objects be the better prompt? Ask how the learner first encoded the pair.",
+      "source": "memory"
+    },
+    {
+      "id": "news",
+      "title": "Who brings news?",
+      "coordinates": {
+        "domain": "Social",
+        "depth": 3,
+        "lens": "Theory"
+      },
+      "parent": "weak",
+      "description": "Would you learn of a new opportunity from a close friend or a distant acquaintance? The answer depends partly on how much the people they know overlap with your own circle.",
+      "source": "ties"
+    },
+    {
+      "id": "analysis",
+      "title": "Network analysis",
+      "coordinates": {
+        "domain": "Formal",
+        "depth": 1,
+        "lens": "Evidence"
+      },
+      "parent": "math",
+      "description": "Given a table of recorded interactions, choose which observations count as edges. Changing the observation window can change the network you infer.",
+      "source": "graphs"
+    },
+    {
+      "id": "measurement",
+      "title": "Electrical metrology",
+      "coordinates": {
+        "domain": "Physical",
+        "depth": 1,
+        "lens": "Evidence"
+      },
+      "parent": "physics",
+      "description": "A meter reading is evidence about a circuit. The instrument itself becomes part of that circuit, so how it is connected matters.",
+      "source": "meters"
+    },
+    {
+      "id": "field",
+      "title": "Field ecology",
+      "coordinates": {
+        "domain": "Living",
+        "depth": 1,
+        "lens": "Evidence"
+      },
+      "parent": "biology",
+      "description": "An ecologist can record feeding events and compare them across seasons. A link might appear rare because the observer sampled at the wrong time of day.",
+      "source": "ecology"
+    },
+    {
+      "id": "experiment",
+      "title": "Memory research",
+      "coordinates": {
+        "domain": "Cognitive",
+        "depth": 1,
+        "lens": "Evidence"
+      },
+      "parent": "psychology",
+      "description": "Give participants a common study task and vary one feature of the later test. Differences between conditions can help distinguish competing accounts of recall.",
+      "source": "memory"
+    },
+    {
+      "id": "survey",
+      "title": "Survey research",
+      "coordinates": {
+        "domain": "Social",
+        "depth": 1,
+        "lens": "Evidence"
+      },
+      "parent": "sociology",
+      "description": "A network survey can ask each participant whom they consult for advice. A precise question and a defined group give each reported tie a consistent meaning.",
+      "source": "groups"
+    },
+    {
+      "id": "degree",
+      "title": "Degree count",
+      "coordinates": {
+        "domain": "Formal",
+        "depth": 2,
+        "lens": "Evidence"
+      },
+      "parent": "analysis",
+      "description": "In a simple undirected graph, count the distinct neighbors of a vertex. This local count cannot by itself tell you which groups would separate if an edge vanished.",
+      "source": "graphs"
+    },
+    {
+      "id": "ammeter",
+      "title": "Ammeter reading",
+      "coordinates": {
+        "domain": "Physical",
+        "depth": 2,
+        "lens": "Evidence"
+      },
+      "parent": "measurement",
+      "description": "An ammeter measures the current through a branch. A real instrument adds some resistance, so its reading can differ from the original current.",
+      "source": "meters"
+    },
+    {
+      "id": "diet",
+      "title": "Diet frequency",
+      "coordinates": {
+        "domain": "Living",
+        "depth": 2,
+        "lens": "Evidence"
+      },
+      "parent": "field",
+      "description": "Count how often a prey species appears in observed meals. Frequency gives a different picture from the share of total energy that prey provides.",
+      "source": "food"
+    },
+    {
+      "id": "score",
+      "title": "Recall rate",
+      "coordinates": {
+        "domain": "Cognitive",
+        "depth": 2,
+        "lens": "Evidence"
+      },
+      "parent": "experiment",
+      "description": "Divide the number of correctly recalled items by the number studied. Keep the delay and scoring rule fixed when comparing two groups.",
+      "source": "memory"
+    },
+    {
+      "id": "overlap",
+      "title": "Shared neighbors",
+      "coordinates": {
+        "domain": "Social",
+        "depth": 2,
+        "lens": "Evidence"
+      },
+      "parent": "survey",
+      "description": "For two people, compare their sets of other contacts. A large intersection suggests overlapping circles, even if neither person knows many people.",
+      "source": "ties"
+    },
+    {
+      "id": "bias",
+      "title": "A missing edge?",
+      "coordinates": {
+        "domain": "Formal",
+        "depth": 3,
+        "lens": "Evidence"
+      },
+      "parent": "degree",
+      "description": "A recorded bridge might stop being a bridge if a second route went unobserved. Recompute connectivity after adding a plausible missing edge. Which conclusions survive?",
+      "source": "graphs"
+    },
+    {
+      "id": "balance",
+      "title": "Do readings add up?",
+      "coordinates": {
+        "domain": "Physical",
+        "depth": 3,
+        "lens": "Evidence"
+      },
+      "parent": "ammeter",
+      "description": "Compare the measured current entering a junction with the sum leaving it. If the values disagree, check the uncertainty and whether the measurements describe the same circuit state.",
+      "source": "circuits"
+    },
+    {
+      "id": "sample",
+      "title": "A seasonal link?",
+      "coordinates": {
+        "domain": "Living",
+        "depth": 3,
+        "lens": "Evidence"
+      },
+      "parent": "diet",
+      "description": "A bird was seen eating berries only in autumn. Compare observation hours and berry availability across seasons before concluding that its preferences changed.",
+      "source": "ecology"
+    },
+    {
+      "id": "delay",
+      "title": "What lasts a week?",
+      "coordinates": {
+        "domain": "Cognitive",
+        "depth": 3,
+        "lens": "Evidence"
+      },
+      "parent": "score",
+      "description": "Compare two groups that studied the same words for equal time. One practiced recall and one reread. Test both a week later without hints. Which group recalls more?",
+      "source": "practice"
+    },
+    {
+      "id": "missing",
+      "title": "Who was left out?",
+      "coordinates": {
+        "domain": "Social",
+        "depth": 3,
+        "lens": "Evidence"
+      },
+      "parent": "overlap",
+      "description": "If a survey includes only one department, a person who connects two departments may look isolated. Redraw the boundary and check which interpretations change.",
+      "source": "groups"
+    },
+    {
+      "id": "routing",
+      "title": "Route planning",
+      "coordinates": {
+        "domain": "Formal",
+        "depth": 1,
+        "lens": "Design"
+      },
+      "parent": "math",
+      "description": "A planner can use a graph to compare routes. Assigning travel time to edges changes the objective from fewest steps to least elapsed time.",
+      "source": "graphs"
+    },
+    {
+      "id": "engineering",
+      "title": "Circuit design",
+      "coordinates": {
+        "domain": "Physical",
+        "depth": 1,
+        "lens": "Design"
+      },
+      "parent": "physics",
+      "description": "Choose components and connections to meet a specified behavior. A useful design also predicts how the circuit behaves if a component stops conducting.",
+      "source": "circuits"
+    },
+    {
+      "id": "conservation",
+      "title": "Conservation",
+      "coordinates": {
+        "domain": "Living",
+        "depth": 1,
+        "lens": "Design"
+      },
+      "parent": "biology",
+      "description": "A conservation planner can treat habitat patches as nodes and possible movements as links. The same landscape can be connected for one species and fragmented for another.",
+      "source": "habitat"
+    },
+    {
+      "id": "learning",
+      "title": "Learning design",
+      "coordinates": {
+        "domain": "Cognitive",
+        "depth": 1,
+        "lens": "Design"
+      },
+      "parent": "psychology",
+      "description": "Turn a goal such as remembering key terms into practice activities and a later assessment. The choice of prompt shapes what learners practice retrieving.",
+      "source": "practice"
+    },
+    {
+      "id": "organization",
+      "title": "Group design",
+      "coordinates": {
+        "domain": "Social",
+        "depth": 1,
+        "lens": "Design"
+      },
+      "parent": "sociology",
+      "description": "Consider a project shared by two teams. The way responsibilities and conversations are arranged affects whether information can cross between them.",
+      "source": "groups"
+    },
+    {
+      "id": "detour",
+      "title": "Alternate route",
+      "coordinates": {
+        "domain": "Formal",
+        "depth": 2,
+        "lens": "Design"
+      },
+      "parent": "routing",
+      "description": "Two routes that share a single critical edge can fail together. To tolerate one broken link, look for routes between the endpoints that share no edges.",
+      "source": "graphs"
+    },
+    {
+      "id": "redundancy",
+      "title": "Redundant branch",
+      "coordinates": {
+        "domain": "Physical",
+        "depth": 2,
+        "lens": "Design"
+      },
+      "parent": "engineering",
+      "description": "Two parallel branches can preserve a conducting path if one opens. Whether the remaining branch still meets the design goal depends on its electrical properties.",
+      "source": "circuits"
+    },
+    {
+      "id": "corridor",
+      "title": "Wildlife crossing",
+      "coordinates": {
+        "domain": "Living",
+        "depth": 2,
+        "lens": "Design"
+      },
+      "parent": "conservation",
+      "description": "A crossing can reconnect habitat patches separated by a road. Its location should reflect where the target species actually moves.",
+      "source": "habitat"
+    },
+    {
+      "id": "retrieval",
+      "title": "Practice prompt",
+      "coordinates": {
+        "domain": "Cognitive",
+        "depth": 2,
+        "lens": "Design"
+      },
+      "parent": "learning",
+      "description": "Ask a learner to reconstruct an idea before revealing the explanation. Feedback gives them a chance to correct what they retrieved.",
+      "source": "practice"
+    },
+    {
+      "id": "liaison",
+      "title": "Team liaison",
+      "coordinates": {
+        "domain": "Social",
+        "depth": 2,
+        "lens": "Design"
+      },
+      "parent": "organization",
+      "description": "A liaison creates a channel between groups. Giving a second person the same contacts may provide continuity, while a different set of contacts may broaden access.",
+      "source": "ties"
+    },
+    {
+      "id": "backup",
+      "title": "Where to add a link?",
+      "coordinates": {
+        "domain": "Formal",
+        "depth": 3,
+        "lens": "Design"
+      },
+      "parent": "detour",
+      "description": "Two clusters have only one connection. Add one edge between different endpoints on opposite sides. Can you now remove any one connecting edge and still cross between clusters?",
+      "source": "graphs"
+    },
+    {
+      "id": "failure",
+      "title": "What survives a fault?",
+      "coordinates": {
+        "domain": "Physical",
+        "depth": 3,
+        "lens": "Design"
+      },
+      "parent": "redundancy",
+      "description": "Suppose one of two parallel loads stops conducting while the supply voltage stays fixed. The other branch still has the same voltage. What happens to the total current?",
+      "source": "circuits"
+    },
+    {
+      "id": "crossing",
+      "title": "Did movement recover?",
+      "coordinates": {
+        "domain": "Living",
+        "depth": 3,
+        "lens": "Design"
+      },
+      "parent": "corridor",
+      "description": "Camera records show animals using a new crossing. What evidence would distinguish more movement between habitats from a shift away from another route?",
+      "source": "habitat"
+    },
+    {
+      "id": "transfer",
+      "title": "Can learners transfer?",
+      "coordinates": {
+        "domain": "Cognitive",
+        "depth": 3,
+        "lens": "Design"
+      },
+      "parent": "retrieval",
+      "description": "After practicing the definition of a bridge, ask learners to find a vulnerable crossing in an unfamiliar map. This tests whether they can apply the idea beyond its original wording.",
+      "source": "practice"
+    },
+    {
+      "id": "absence",
+      "title": "What if someone leaves?",
+      "coordinates": {
+        "domain": "Social",
+        "depth": 3,
+        "lens": "Design"
+      },
+      "parent": "liaison",
+      "description": "One liaison is absent for a week. Can the two teams still exchange updates? Compare a backup contact with a shared meeting attended by both groups.",
+      "source": "ties"
+    }
+  ],
+  "links": [
+    {
+      "from": "bridge",
+      "to": "weak",
+      "relation": "Connectivity versus tie strength"
+    },
+    {
+      "from": "bridge",
+      "to": "parallel",
+      "relation": "Alternative paths"
+    },
+    {
+      "from": "bridge",
+      "to": "corridor",
+      "relation": "Physical bottlenecks"
+    },
+    {
+      "from": "graphs",
+      "to": "web",
+      "relation": "Representing a directed network"
+    },
+    {
+      "from": "graphs",
+      "to": "cognition",
+      "relation": "Modeling associations"
+    },
+    {
+      "from": "graphs",
+      "to": "social",
+      "relation": "Defining a relationship"
+    },
+    {
+      "from": "cut",
+      "to": "current",
+      "relation": "Where topology stops explaining"
+    },
+    {
+      "from": "loss",
+      "to": "current",
+      "relation": "How flow changes"
+    },
+    {
+      "from": "recall",
+      "to": "news",
+      "relation": "Different kinds of access"
+    },
+    {
+      "from": "web",
+      "to": "parallel",
+      "relation": "Multiple routes for flow"
+    },
+    {
+      "from": "degree",
+      "to": "overlap",
+      "relation": "Counting contacts"
+    },
+    {
+      "from": "bias",
+      "to": "missing",
+      "relation": "Effects of missing data"
+    },
+    {
+      "from": "diet",
+      "to": "score",
+      "relation": "What a proportion measures"
+    },
+    {
+      "from": "balance",
+      "to": "sample",
+      "relation": "Testing a measurement"
+    },
+    {
+      "from": "analysis",
+      "to": "field",
+      "relation": "From observations to edges"
+    },
+    {
+      "from": "experiment",
+      "to": "survey",
+      "relation": "Choosing a comparison group"
+    },
+    {
+      "from": "detour",
+      "to": "redundancy",
+      "relation": "Backup paths"
+    },
+    {
+      "from": "detour",
+      "to": "corridor",
+      "relation": "Restoring connectivity"
+    },
+    {
+      "from": "liaison",
+      "to": "detour",
+      "relation": "Dependence on one route"
+    },
+    {
+      "from": "transfer",
+      "to": "cut",
+      "relation": "Applying a definition"
+    },
+    {
+      "from": "backup",
+      "to": "absence",
+      "relation": "Designing for disruption"
+    },
+    {
+      "from": "crossing",
+      "to": "missing",
+      "relation": "Seeing only part of a system"
+    },
+    {
+      "from": "score",
+      "to": "overlap",
+      "relation": "Choosing a denominator"
+    },
+    {
+      "from": "failure",
+      "to": "loss",
+      "relation": "Alternative resources"
+    },
+    {
+      "from": "retrieval",
+      "to": "bridge",
+      "relation": "An example to practice"
+    },
+    {
+      "from": "weak",
+      "to": "bias",
+      "relation": "Checking an apparent bridge"
+    },
+    {
+      "from": "sample",
+      "to": "missing",
+      "relation": "Sampling boundaries"
+    },
+    {
+      "from": "organization",
+      "to": "routing",
+      "relation": "Designing communication paths"
+    }
+  ]
+}

@@ -10,10 +10,19 @@ s3:
 s3-bundle:
 	aws s3 sync dist/ s3://$(BUCKET_NAME)/scripts/bundled/
 
+.PHONY: infographic-catalog s3-infographics
+infographic-catalog:
+	node --experimental-strip-types build-infographic-catalog.mjs
+
+s3-infographics: infographic-catalog
+	aws s3 sync data/infographics/ s3://$(BUCKET_NAME)/scripts/threejs/data/infographics/ --exclude "*" --include "*.json" --cache-control "no-cache"
+	aws s3 cp data/infographic-catalog.json s3://$(BUCKET_NAME)/scripts/threejs/data/infographic-catalog.json --content-type application/json --cache-control "no-cache"
+
 deploy:
-	tsc
-	npx vitest
-	yarn build
+	npx tsc
+	npx vitest run
+	npm run build
+	$(MAKE) s3-infographics
 	aws s3 sync dist/ s3://$(BUCKET_NAME)/scripts/bundled/
 
 s3-data:
@@ -125,3 +134,9 @@ convert-svg:
 
 py-svg:
 	source .venv/Scripts/activate && python utils.py $(SVG_NAME)
+
+# Article figures (embed.html + <slug>/<id>.scene.json/.svg/.png), public via scripts/threejs/*.
+s3-figures:
+	aws s3 sync figures/ s3://$(BUCKET_NAME)/scripts/threejs/figures/ --exclude "*.spec.json" --exclude "*.py" --exclude ".bundle-preview.tgz" --cache-control "max-age=300"
+
+deploy-figures: deploy s3-figures

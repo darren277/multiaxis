@@ -1,0 +1,564 @@
+{
+  "version": 1,
+  "id": "history-of-computing",
+  "title": "History of Computing",
+  "axes": {
+    "x": {
+      "field": "domain",
+      "label": "Domain",
+      "values": [
+        "Computation",
+        "Data",
+        "Communication",
+        "Interaction"
+      ],
+      "spacing": 9
+    },
+    "y": {
+      "field": "year",
+      "label": "Year",
+      "origin": 1945,
+      "step": 5,
+      "spacing": 3.3
+    },
+    "z": {
+      "field": "layer",
+      "label": "Abstraction",
+      "values": [
+        "Hardware",
+        "Software foundations",
+        "Applications"
+      ],
+      "spacing": 43,
+      "colors": [
+        "#63dfcf",
+        "#afadff",
+        "#ffc576"
+      ]
+    }
+  },
+  "sources": {
+    "machines": "https://www.computerhistory.org/timeline/computers/",
+    "storage": "https://www.computerhistory.org/timeline/memory-storage/",
+    "software": "https://www.computerhistory.org/timeline/software-languages/",
+    "network": "https://www.computerhistory.org/timeline/networking-the-web/",
+    "ai": "https://www.computerhistory.org/timeline/ai-robotics/"
+  },
+  "entities": [
+    {
+      "id": "edsac",
+      "title": "EDSAC",
+      "coordinates": {
+        "domain": "Computation",
+        "year": 1949,
+        "layer": "Hardware"
+      },
+      "description": "Cambridge researchers could run programs stored in the machine’s own memory.",
+      "source": "machines"
+    },
+    {
+      "id": "tube",
+      "title": "Williams–Kilburn tube",
+      "coordinates": {
+        "domain": "Data",
+        "year": 1947,
+        "layer": "Hardware"
+      },
+      "description": "A cathode-ray tube held bits as patterns of electric charge on its screen.",
+      "source": "storage"
+    },
+    {
+      "id": "univac",
+      "title": "UNIVAC I",
+      "coordinates": {
+        "domain": "Computation",
+        "year": 1951,
+        "layer": "Hardware"
+      },
+      "description": "The US Census Bureau received a machine designed for large volumes of business and government data.",
+      "source": "machines"
+    },
+    {
+      "id": "core",
+      "title": "Core memory",
+      "coordinates": {
+        "domain": "Data",
+        "year": 1953,
+        "layer": "Hardware"
+      },
+      "description": "MIT’s Whirlwind stored bits in small magnetic rings, keeping their state even without power.",
+      "source": "storage"
+    },
+    {
+      "id": "ramac",
+      "title": "IBM RAMAC",
+      "coordinates": {
+        "domain": "Data",
+        "year": 1956,
+        "layer": "Hardware"
+      },
+      "description": "A moving head could seek a record on a disk instead of reading a tape in sequence.",
+      "source": "storage"
+    },
+    {
+      "id": "sage",
+      "title": "SAGE",
+      "coordinates": {
+        "domain": "Communication",
+        "year": 1958,
+        "layer": "Hardware"
+      },
+      "description": "A large computer network linked sites across North America.",
+      "source": "machines"
+    },
+    {
+      "id": "pdp",
+      "title": "PDP-1",
+      "coordinates": {
+        "domain": "Interaction",
+        "year": 1960,
+        "layer": "Hardware"
+      },
+      "description": "A screen and keyboard made direct interaction with the computer practical.",
+      "source": "machines"
+    },
+    {
+      "id": "ibm",
+      "title": "System/360",
+      "coordinates": {
+        "domain": "Computation",
+        "year": 1964,
+        "layer": "Hardware"
+      },
+      "description": "IBM announced a family of machines that could share software across different performance levels.",
+      "source": "machines"
+    },
+    {
+      "id": "floppy",
+      "title": "IBM floppy project",
+      "coordinates": {
+        "domain": "Data",
+        "year": 1968,
+        "layer": "Hardware"
+      },
+      "description": "IBM engineers worked on a removable magnetic disk for loading microcode.",
+      "source": "storage"
+    },
+    {
+      "id": "ethernet",
+      "title": "Ethernet",
+      "coordinates": {
+        "domain": "Communication",
+        "year": 1973,
+        "layer": "Hardware"
+      },
+      "description": "At Xerox PARC, a shared cable connected computers and printers in a local network.",
+      "source": "network"
+    },
+    {
+      "id": "seagate",
+      "title": "Seagate ST506",
+      "coordinates": {
+        "domain": "Data",
+        "year": 1980,
+        "layer": "Hardware"
+      },
+      "description": "A compact hard disk brought fixed storage to small computer systems.",
+      "source": "storage"
+    },
+    {
+      "id": "a0",
+      "title": "A-0",
+      "coordinates": {
+        "domain": "Computation",
+        "year": 1952,
+        "layer": "Software foundations"
+      },
+      "description": "Grace Hopper’s system assembled programs from a library of routines for UNIVAC.",
+      "source": "software"
+    },
+    {
+      "id": "fortran",
+      "title": "FORTRAN",
+      "coordinates": {
+        "domain": "Computation",
+        "year": 1957,
+        "layer": "Software foundations"
+      },
+      "description": "A compiler translated formulas into efficient instructions for scientific calculations.",
+      "source": "software"
+    },
+    {
+      "id": "lisp",
+      "title": "LISP",
+      "coordinates": {
+        "domain": "Data",
+        "year": 1958,
+        "layer": "Software foundations"
+      },
+      "description": "John McCarthy’s language made lists a central representation for symbolic computation.",
+      "source": "ai"
+    },
+    {
+      "id": "ctss",
+      "title": "CTSS",
+      "coordinates": {
+        "domain": "Computation",
+        "year": 1961,
+        "layer": "Software foundations"
+      },
+      "description": "MIT demonstrated time-sharing so several people could interact with a single computer.",
+      "source": "software"
+    },
+    {
+      "id": "ascii",
+      "title": "ASCII",
+      "coordinates": {
+        "domain": "Data",
+        "year": 1963,
+        "layer": "Software foundations"
+      },
+      "description": "A common mapping between characters and numbers let different systems exchange text.",
+      "source": "software"
+    },
+    {
+      "id": "basic",
+      "title": "BASIC",
+      "coordinates": {
+        "domain": "Interaction",
+        "year": 1964,
+        "layer": "Software foundations"
+      },
+      "description": "At Dartmouth, students could write and test small programs directly on a time-sharing system.",
+      "source": "software"
+    },
+    {
+      "id": "unix",
+      "title": "Unix",
+      "coordinates": {
+        "domain": "Computation",
+        "year": 1969,
+        "layer": "Software foundations"
+      },
+      "description": "Ken Thompson and Dennis Ritchie began a new operating system at Bell Labs.",
+      "source": "software"
+    },
+    {
+      "id": "c",
+      "title": "C",
+      "coordinates": {
+        "domain": "Computation",
+        "year": 1972,
+        "layer": "Software foundations"
+      },
+      "description": "Dennis Ritchie developed a systems language that let much of Unix move out of assembly code.",
+      "source": "software"
+    },
+    {
+      "id": "dos",
+      "title": "MS-DOS",
+      "coordinates": {
+        "domain": "Computation",
+        "year": 1981,
+        "layer": "Software foundations"
+      },
+      "description": "The IBM PC shipped with a Microsoft operating system and a command-line interface.",
+      "source": "software"
+    },
+    {
+      "id": "cpp",
+      "title": "The C++ book",
+      "coordinates": {
+        "domain": "Computation",
+        "year": 1985,
+        "layer": "Software foundations"
+      },
+      "description": "Bjarne Stroustrup’s book described a language combining C with classes and other abstractions.",
+      "source": "software"
+    },
+    {
+      "id": "linux",
+      "title": "Linux kernel",
+      "coordinates": {
+        "domain": "Computation",
+        "year": 1991,
+        "layer": "Software foundations"
+      },
+      "description": "Linus Torvalds shared an early Unix-like kernel online and invited contributions.",
+      "source": "software"
+    },
+    {
+      "id": "js",
+      "title": "JavaScript",
+      "coordinates": {
+        "domain": "Interaction",
+        "year": 1995,
+        "layer": "Software foundations"
+      },
+      "description": "Brendan Eich developed a scripting language for programs running inside a browser.",
+      "source": "software"
+    },
+    {
+      "id": "sabre",
+      "title": "SABRE",
+      "coordinates": {
+        "domain": "Data",
+        "year": 1964,
+        "layer": "Applications"
+      },
+      "description": "American Airlines used a shared reservation system to check availability and book seats.",
+      "source": "software"
+    },
+    {
+      "id": "sketchpad",
+      "title": "Sketchpad",
+      "coordinates": {
+        "domain": "Interaction",
+        "year": 1963,
+        "layer": "Applications"
+      },
+      "description": "Ivan Sutherland demonstrated interactive drawing with constraints and a light pen in his doctoral work.",
+      "source": "software"
+    },
+    {
+      "id": "eliza",
+      "title": "ELIZA",
+      "coordinates": {
+        "domain": "Interaction",
+        "year": 1966,
+        "layer": "Applications"
+      },
+      "description": "Joseph Weizenbaum’s program used patterns and scripted responses to simulate conversation.",
+      "source": "ai"
+    },
+    {
+      "id": "mail",
+      "title": "Network email",
+      "coordinates": {
+        "domain": "Communication",
+        "year": 1971,
+        "layer": "Applications"
+      },
+      "description": "Ray Tomlinson used the @ sign to separate a recipient’s name from the host computer.",
+      "source": "network"
+    },
+    {
+      "id": "visicalc",
+      "title": "VisiCalc",
+      "coordinates": {
+        "domain": "Data",
+        "year": 1979,
+        "layer": "Applications"
+      },
+      "description": "An electronic spreadsheet let Apple II users change one value and see dependent cells recalculate.",
+      "source": "software"
+    },
+    {
+      "id": "enquire",
+      "title": "ENQUIRE",
+      "coordinates": {
+        "domain": "Communication",
+        "year": 1980,
+        "layer": "Applications"
+      },
+      "description": "Tim Berners-Lee built a personal tool for linking information about people and projects at CERN.",
+      "source": "network"
+    },
+    {
+      "id": "word",
+      "title": "Microsoft Word",
+      "coordinates": {
+        "domain": "Interaction",
+        "year": 1983,
+        "layer": "Applications"
+      },
+      "description": "Microsoft released a word processor for personal computers.",
+      "source": "software"
+    },
+    {
+      "id": "hypercard",
+      "title": "HyperCard",
+      "coordinates": {
+        "domain": "Interaction",
+        "year": 1987,
+        "layer": "Applications"
+      },
+      "description": "Users combined text, pictures and scripted buttons into linked stacks of cards.",
+      "source": "software"
+    },
+    {
+      "id": "web",
+      "title": "World Wide Web",
+      "coordinates": {
+        "domain": "Communication",
+        "year": 1990,
+        "layer": "Applications"
+      },
+      "description": "At CERN, Tim Berners-Lee built a browser, editor and server for linked documents.",
+      "source": "network"
+    },
+    {
+      "id": "mosaic",
+      "title": "Mosaic",
+      "coordinates": {
+        "domain": "Interaction",
+        "year": 1993,
+        "layer": "Applications"
+      },
+      "description": "NCSA’s graphical browser helped bring the Web to a wider audience.",
+      "source": "network"
+    }
+  ],
+  "links": [
+    {
+      "from": "a0",
+      "relation": "ran on",
+      "to": "univac"
+    },
+    {
+      "from": "tube",
+      "relation": "alternative memory technology",
+      "to": "core"
+    },
+    {
+      "from": "ramac",
+      "relation": "compare disk storage",
+      "to": "seagate"
+    },
+    {
+      "from": "floppy",
+      "relation": "compare removable and fixed disks",
+      "to": "seagate"
+    },
+    {
+      "from": "edsac",
+      "relation": "compare early computers",
+      "to": "univac"
+    },
+    {
+      "from": "ibm",
+      "relation": "compare computer families",
+      "to": "univac"
+    },
+    {
+      "from": "pdp",
+      "relation": "compare interactive computing",
+      "to": "sketchpad"
+    },
+    {
+      "from": "sage",
+      "relation": "compare network scale",
+      "to": "ethernet"
+    },
+    {
+      "from": "ethernet",
+      "relation": "compare network infrastructure and services",
+      "to": "mail"
+    },
+    {
+      "from": "a0",
+      "relation": "compare early translation tools",
+      "to": "fortran"
+    },
+    {
+      "from": "fortran",
+      "relation": "compare language goals",
+      "to": "lisp"
+    },
+    {
+      "from": "lisp",
+      "relation": "compare symbolic and conversational computing",
+      "to": "eliza"
+    },
+    {
+      "from": "ctss",
+      "relation": "compare time-sharing",
+      "to": "basic"
+    },
+    {
+      "from": "ctss",
+      "relation": "compare multiuser systems",
+      "to": "unix"
+    },
+    {
+      "from": "basic",
+      "relation": "compare interactive programming",
+      "to": "js"
+    },
+    {
+      "from": "c",
+      "relation": "used to rewrite",
+      "to": "unix"
+    },
+    {
+      "from": "cpp",
+      "relation": "extends the language",
+      "to": "c"
+    },
+    {
+      "from": "linux",
+      "relation": "follows the design of",
+      "to": "unix"
+    },
+    {
+      "from": "linux",
+      "relation": "written primarily in",
+      "to": "c"
+    },
+    {
+      "from": "dos",
+      "relation": "compare operating systems",
+      "to": "unix"
+    },
+    {
+      "from": "word",
+      "relation": "released for",
+      "to": "dos"
+    },
+    {
+      "from": "ascii",
+      "relation": "compare text encoding and messaging",
+      "to": "mail"
+    },
+    {
+      "from": "sabre",
+      "relation": "compare business data processing",
+      "to": "univac"
+    },
+    {
+      "from": "visicalc",
+      "relation": "compare desktop tools",
+      "to": "word"
+    },
+    {
+      "from": "enquire",
+      "relation": "preceded",
+      "to": "web"
+    },
+    {
+      "from": "hypercard",
+      "relation": "compare linked documents",
+      "to": "web"
+    },
+    {
+      "from": "mosaic",
+      "relation": "browses",
+      "to": "web"
+    },
+    {
+      "from": "js",
+      "relation": "adds scripting to",
+      "to": "web"
+    },
+    {
+      "from": "sketchpad",
+      "relation": "compare interactive authoring",
+      "to": "hypercard"
+    },
+    {
+      "from": "web",
+      "relation": "compare network applications",
+      "to": "mail"
+    }
+  ]
+}

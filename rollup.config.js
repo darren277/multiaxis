@@ -25,6 +25,14 @@ export default {
         }
     },
     plugins: [
+        {
+            name: 'chart-data',
+            transform(source, id) {
+                if (id.endsWith('helvetiker_regular.typeface.json') || id.replaceAll('\\', '/').endsWith('/data/infographics.json')) {
+                    return { code: 'export default ' + JSON.stringify(JSON.parse(source)), map: null }
+                }
+            }
+        },
         replace({
             preventAssignment: true,
             values: {
@@ -41,7 +49,7 @@ export default {
         //terser()
         commonjs(),
         typescript({
-            tsconfig: './tsconfig.json',
+            tsconfig: './tsconfig.json', rootDir: '.',
             sourceMap: true,
             inlineSources: true,
             declaration: false, // no need for .d.ts files

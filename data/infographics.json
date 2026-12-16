@@ -1,0 +1,12 @@
+{
+    "type": "NEURAL_NETWORKS",
+    "rows": [
+        ["P", "FF", "RBF", "DFF"],
+        ["RNN", "LSTM", "GRU"],
+        ["AE", "VAE", "DAE", "SAE"],
+        ["MC", "HN", "BM", "RBM", "DBN"],
+        ["DCN", "DN", "DCIGN"],
+        ["GAN", "LSM", "ELM", "ESN"],
+        ["DRN", "KN", "SVM", "NTM"]
+    ]
+}

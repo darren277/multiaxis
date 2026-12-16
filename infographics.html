@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="threejs_drawing_name" content="infographics">
+    <meta name="data_selected" content="neuralnetworks">
+    <title>Neural Networks · Multiaxis</title>
+    <style>
+        body { margin: 0; background: #0c1524; color: #eef6ff; font: 16px system-ui; }
+        h1 { margin: 0; font-size: clamp(12px, 2.5vw, 20px); line-height: 1.2; min-height: 48px; align-content: center; text-align: center; }
+        a {color:inherit; text-decoration:none} a:hover {text-decoration:underline} a[aria-current] {color:#69e3d4}
+        #c { position: relative; height: calc(100dvh - var(--reserved, 116px)); overflow: hidden; }
+    </style>
+    <script type="module" src="./dist/main.js"></script>
+</head>
+<body>
+    <h1><a href="?#neuralnetworks">Neural Networks</a> · <a href="?#philosophy">Philosophy</a> · <a href="?id=history-of-computing">History of Computing</a> · <a href="?id=computer-anatomy">Computer Anatomy</a> · <a href="?id=history-of-civilization">Civilization</a> · <a href="?id=structure-of-knowledge">Knowledge</a> · <a href="?id=history-of-intellectual-development">Ideas</a></h1>
+    <script>
+        const id = new URLSearchParams(location.search).get('id')
+        const header = document.querySelector('h1')
+        new ResizeObserver(() => document.body.style.setProperty('--reserved', (header.offsetHeight + (id === null ? 68 : 0)) + 'px')).observe(header)
+        document.body.style.setProperty('--reserved', (header.offsetHeight + (id === null ? 68 : 0)) + 'px')
+        const topic = location.hash === '#philosophy' ? 'philosophy' : 'neuralnetworks'
+        document.querySelector('meta[name="data_selected"]').content = topic
+        const active = Array.from(document.links).find(a => id === null ? a.hash === '#' + topic : new URL(a.href).searchParams.get('id') === id)
+        active?.setAttribute('aria-current','page')
+        document.title = (active?.textContent || 'Infographic') + ' · Multiaxis'
+        window.addEventListener('hashchange', () => location.reload())
+    </script>
+    <main id="c"></main>
+</body>
+</html>

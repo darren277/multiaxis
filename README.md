@@ -1,5 +1,55 @@
 # multiaxis
 
+## Infographics
+
+[History of Intellectual Development](http://127.0.0.1:8188/infographics.html?id=history-of-intellectual-development)
+aligns five disciplinary timelines by decade. Follow gold links for influence or violet links for comparisons.
+
+[Structure of Knowledge](http://127.0.0.1:8188/infographics.html?id=structure-of-knowledge)
+explores five disciplines through theory, evidence and design. Follow a hierarchy or use gold links to compare fields.
+
+[History of Civilization](http://127.0.0.1:8188/infographics.html?id=history-of-civilization)
+maps 30 sites across five periods. Use Page Up / Page Down to follow a region through time.
+
+[Anatomy of a Computer System](http://127.0.0.1:8188/infographics.html?id=computer-anatomy)
+follows a byte from a file read to integer addition across five implementation layers.
+
+[History of Computing](http://127.0.0.1:8188/infographics.html?id=history-of-computing)
+is the first JSON-defined 3D chart. See the [authoring guide](INFOGRAPHICS.md)
+for the data format, camera controls, direct links and deployment.
+
+Run `node build-infographics.mjs` and open `dist/infographics.html` directly.
+For the same bundle used by the website, run `npm run build` then
+`python preview_infographics.py` and open the printed URL (default port 8188).
+Use `--port 0` to pick a free port. The website selects the bundled chart via
+`/threejs/infographics?data_selected=neuralnetworks`.
+
+Select **Philosophy** in the preview header or use `/infographics.html#philosophy`.
+On the website the URL is `/threejs/infographics?data_selected=philosophy`.
+Cream labels are individuals. Teal labels are schools, traditions or fields.
+Click a name, then follow its incoming (←) or outgoing (→) links.
+Numbers count occupied positions from the left. Vertical moves use the closest
+occupied column and preserve your preferred column across gaps.
+Edit `src/drawing/educational/philosophy.ts` for the sparse rows and directed links.
+
+For the Flask gallery, run `npm run build` and visit `/threejs/infographics`.
+
+Drag to orbit, scroll to zoom, and right-drag to pan. Slide centers share the XY plane.
+The viewer opens on the complete chart. Click a diagram or its title to focus it, or press 1 for the first diagram.
+Left and Right stay within the row. Up and Down remember the preferred
+column through shorter rows. Digits 1–9 select within the current row.
+Escape returns to the overview and retains the current row.
+
+Edit `data/infographics.json` to reorder diagrams. The pattern keys refer to
+`src/drawing/educational/networkChart.ts`, adapted from Fjodor van Veen’s
+2016 Asimov Institute chart. Connections are schematic.
+
+For other subjects, pass rows of distinct, named Three.js objects to
+`presentSlides(scene, rows, camera, controls, tweenGroup)` in
+`src/drawing/slideGrid.ts`. Finish loading geometry before measuring it.
+Forward keydown and resize events to the returned viewer, updating the
+camera aspect first. Advance the tween group in the render loop.
+
 ## TS
 
 `tsc`.

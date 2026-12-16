@@ -1,0 +1,559 @@
+{
+  "version": 1,
+  "id": "history-of-civilization",
+  "title": "History of Civilization",
+  "layout": "geographic",
+  "intro": {
+    "text": "Explore 30 places across five periods. Dates mark selected moments, not founding years.",
+    "start": "caral"
+  },
+  "axes": {
+    "x": {
+      "label": "Longitude",
+      "field": "longitude",
+      "spacing": 0.1
+    },
+    "y": {
+      "label": "Latitude",
+      "field": "latitude",
+      "spacing": 0.1
+    },
+    "z": {
+      "field": "year",
+      "label": "Time",
+      "spacing": 42,
+      "starts": [
+        -3300,
+        -1000,
+        500,
+        1200,
+        1800
+      ],
+      "values": [
+        "3300–1001 BCE",
+        "1000 BCE–499 CE",
+        "500–1199",
+        "1200–1799",
+        "1800–present"
+      ],
+      "colors": [
+        "#ffcd80",
+        "#75dfcb",
+        "#8fc4ff",
+        "#e9a9ff",
+        "#ff9986"
+      ]
+    }
+  },
+  "sources": {
+    "liangzhu": "https://whc.unesco.org/en/list/1592/",
+    "caral": "https://whc.unesco.org/en/list/1269/",
+    "giza": "https://whc.unesco.org/en/list/86/",
+    "stonehenge": "https://whc.unesco.org/en/list/373/",
+    "indus": "https://whc.unesco.org/en/list/138/",
+    "yinxu": "https://whc.unesco.org/en/list/1114/",
+    "athens": "https://whc.unesco.org/en/list/404/",
+    "qin": "https://whc.unesco.org/en/list/441/",
+    "sanchi": "https://whc.unesco.org/en/list/524/",
+    "petra": "https://whc.unesco.org/en/list/326/",
+    "meroe": "https://whc.unesco.org/en/list/1336/",
+    "teotihuacan": "https://whc.unesco.org/en/list/414/",
+    "tikal": "https://whc.unesco.org/en/list/64/",
+    "borobudur": "https://whc.unesco.org/en/list/592/",
+    "thanjavur": "https://whc.unesco.org/en/list/250/",
+    "cahokia": "https://whc.unesco.org/en/list/198/",
+    "marrakesh": "https://whc.unesco.org/en/list/331/",
+    "angkor": "https://whc.unesco.org/en/list/668/",
+    "zimbabwe": "https://whc.unesco.org/en/list/364/",
+    "nan-madol": "https://whc.unesco.org/en/list/1503/",
+    "machu-picchu": "https://whc.unesco.org/en/list/274/",
+    "timbuktu": "https://whc.unesco.org/en/list/119/",
+    "isfahan": "https://whc.unesco.org/en/list/115/",
+    "agra": "https://whc.unesco.org/en/list/252/",
+    "blaenavon": "https://whc.unesco.org/en/list/984/",
+    "liberty": "https://whc.unesco.org/en/list/307/",
+    "asmara": "https://whc.unesco.org/en/list/1550/",
+    "jodrell": "https://whc.unesco.org/en/list/1594/",
+    "brasilia": "https://whc.unesco.org/en/list/445/",
+    "sydney": "https://whc.unesco.org/en/list/166/"
+  },
+  "entities": [
+    {
+      "id": "liangzhu",
+      "title": "Liangzhu",
+      "coordinates": {
+        "longitude": 119.991,
+        "latitude": 30.396,
+        "year": -3000
+      },
+      "description": "The lower Yangtze wetlands supported a city with large earthen platforms and a system for managing water. The surviving dams make collective labor visible far beyond the city walls.",
+      "source": "liangzhu"
+    },
+    {
+      "id": "caral",
+      "title": "Caral",
+      "coordinates": {
+        "longitude": -77.521,
+        "latitude": -10.892,
+        "year": -2500
+      },
+      "description": "On a dry terrace above Peru’s Supe Valley, builders organized a settlement around platform mounds and sunken circular plazas. The river made this inland gathering place possible.",
+      "source": "caral"
+    },
+    {
+      "id": "giza",
+      "title": "Giza",
+      "coordinates": {
+        "longitude": 31.13,
+        "latitude": 29.976,
+        "year": -2500
+      },
+      "description": "Across the Nile floodplain from the ancient capital region of Memphis, royal pyramid complexes brought together stoneworking, transport and the organization of labor.",
+      "source": "giza"
+    },
+    {
+      "id": "stonehenge",
+      "title": "Stonehenge",
+      "coordinates": {
+        "longitude": -1.825,
+        "latitude": 51.179,
+        "year": -2500
+      },
+      "description": "Communities in southern Britain raised a great stone circle within an older ceremonial landscape. The monument’s alignment points toward the seasonal extremes of the sun.",
+      "source": "stonehenge"
+    },
+    {
+      "id": "indus",
+      "title": "Mohenjo-daro",
+      "coordinates": {
+        "longitude": 68.139,
+        "latitude": 27.329,
+        "year": -2300
+      },
+      "description": "Brick streets, wells and drains reveal how an Indus city organized water and everyday movement. The city plan offers evidence even where written records remain difficult to interpret.",
+      "source": "indus"
+    },
+    {
+      "id": "yinxu",
+      "title": "Yin Xu",
+      "coordinates": {
+        "longitude": 114.309,
+        "latitude": 36.142,
+        "year": -1200
+      },
+      "description": "At this late Shang capital, diviners inscribed questions on animal bones. The inscriptions preserve some of the earliest substantial records of Chinese writing.",
+      "source": "yinxu"
+    },
+    {
+      "id": "athens",
+      "title": "Athens",
+      "coordinates": {
+        "longitude": 23.726,
+        "latitude": 37.971,
+        "year": -440
+      },
+      "description": "A building program on the Acropolis reshaped the skyline of Athens. The Parthenon combined religious dedication with a public statement of the city’s power.",
+      "source": "athens"
+    },
+    {
+      "id": "qin",
+      "title": "Qin mausoleum",
+      "coordinates": {
+        "longitude": 109.273,
+        "latitude": 34.385,
+        "year": -210
+      },
+      "description": "Near present-day Xi’an, thousands of clay figures formed part of the burial complex of the first Qin emperor. Their varied details reveal the scale of organized craft production.",
+      "source": "qin"
+    },
+    {
+      "id": "sanchi",
+      "title": "Sanchi",
+      "coordinates": {
+        "longitude": 77.74,
+        "latitude": 23.479,
+        "year": -100
+      },
+      "description": "Stupas and carved gateways brought Buddhist communities and patrons together on a hill in central India. Reliefs along the approach told stories to people moving around the monuments.",
+      "source": "sanchi"
+    },
+    {
+      "id": "petra",
+      "title": "Petra",
+      "coordinates": {
+        "longitude": 35.443,
+        "latitude": 30.331,
+        "year": 50
+      },
+      "description": "Nabataean merchants linked caravan routes through this desert city. Channels and cisterns helped sustain its population while carved facades marked the surrounding cliffs.",
+      "source": "petra"
+    },
+    {
+      "id": "meroe",
+      "title": "Meroë",
+      "coordinates": {
+        "longitude": 33.279,
+        "latitude": 16.271,
+        "year": 100
+      },
+      "description": "The Kushite heartland along the Nile combined royal centers, temples and pyramid cemeteries. Its location connected river travel with routes across the surrounding drylands.",
+      "source": "meroe"
+    },
+    {
+      "id": "teotihuacan",
+      "title": "Teotihuacan",
+      "coordinates": {
+        "longitude": -98.842,
+        "latitude": 19.692,
+        "year": 350
+      },
+      "description": "A broad avenue organized major monuments and residential compounds in the Valley of Mexico. The city’s distinctive art and architecture circulated widely in Mesoamerica.",
+      "source": "teotihuacan"
+    },
+    {
+      "id": "tikal",
+      "title": "Tikal",
+      "coordinates": {
+        "longitude": -89.617,
+        "latitude": 17.217,
+        "year": 700
+      },
+      "description": "Maya rulers raised steep temples above plazas in the lowland forest. Carved monuments recorded royal events and placed them within an elaborate calendar.",
+      "source": "tikal"
+    },
+    {
+      "id": "borobudur",
+      "title": "Borobudur",
+      "coordinates": {
+        "longitude": 110.22,
+        "latitude": -7.606,
+        "year": 825
+      },
+      "description": "Buddhist builders on Java arranged carved galleries below circular terraces. Walking upward took visitors through a succession of narrative scenes and changing views.",
+      "source": "borobudur"
+    },
+    {
+      "id": "thanjavur",
+      "title": "Thanjavur",
+      "coordinates": {
+        "longitude": 79.132,
+        "latitude": 10.784,
+        "year": 1010
+      },
+      "description": "Chola patronage supported the Brihadisvara temple in southern India. Its tower rises above an enclosed court where ritual traditions continue today.",
+      "source": "thanjavur"
+    },
+    {
+      "id": "cahokia",
+      "title": "Cahokia",
+      "coordinates": {
+        "longitude": -90.061,
+        "latitude": 38.659,
+        "year": 1100
+      },
+      "description": "Near the Mississippi River, residents constructed large earthen mounds around plazas. Monks Mound still marks the center of this extensive settlement.",
+      "source": "cahokia"
+    },
+    {
+      "id": "marrakesh",
+      "title": "Marrakesh",
+      "coordinates": {
+        "longitude": -8.022,
+        "latitude": 31.614,
+        "year": 1071
+      },
+      "description": "The Almoravids established a capital close to the Atlas Mountains. Its position helped connect the cities of North Africa with routes toward the Sahara.",
+      "source": "marrakesh"
+    },
+    {
+      "id": "angkor",
+      "title": "Angkor",
+      "coordinates": {
+        "longitude": 103.868,
+        "latitude": 13.439,
+        "year": 1150
+      },
+      "description": "At the Khmer capital, large reservoirs and channels shared the landscape with temple complexes. Angkor Wat belongs to a much longer history of building and water management.",
+      "source": "angkor"
+    },
+    {
+      "id": "zimbabwe",
+      "title": "Great Zimbabwe",
+      "coordinates": {
+        "longitude": 30.933,
+        "latitude": -20.271,
+        "year": 1300
+      },
+      "description": "Shona communities built curving walls of fitted stone without mortar. Imported goods connect this inland center with wider trading networks reaching the Indian Ocean.",
+      "source": "zimbabwe"
+    },
+    {
+      "id": "nan-madol",
+      "title": "Nan Madol",
+      "coordinates": {
+        "longitude": 158.331,
+        "latitude": 6.84,
+        "year": 1400
+      },
+      "description": "Off Pohnpei, builders assembled basalt and coral into more than a hundred artificial islets. Channels separated the ceremonial, residential and burial spaces of the Saudeleur center.",
+      "source": "nan-madol"
+    },
+    {
+      "id": "machu-picchu",
+      "title": "Machu Picchu",
+      "coordinates": {
+        "longitude": -72.533,
+        "latitude": -13.185,
+        "year": 1450
+      },
+      "description": "Inca builders adapted terraces, paths and stone structures to a steep Andean ridge. The settlement integrated cultivated slopes with carefully worked masonry.",
+      "source": "machu-picchu"
+    },
+    {
+      "id": "timbuktu",
+      "title": "Timbuktu",
+      "coordinates": {
+        "longitude": -2.999,
+        "latitude": 16.773,
+        "year": 1500
+      },
+      "description": "Near the Niger River, mosques and schools supported a community of scholars. Manuscripts and teaching moved along routes also used by merchants crossing the Sahara.",
+      "source": "timbuktu"
+    },
+    {
+      "id": "isfahan",
+      "title": "Isfahan",
+      "coordinates": {
+        "longitude": 51.678,
+        "latitude": 32.657,
+        "year": 1610
+      },
+      "description": "Shah Abbas I framed a vast urban square with a palace, mosques and a bazaar entrance. The design brought government, worship and commerce into one public space.",
+      "source": "isfahan"
+    },
+    {
+      "id": "agra",
+      "title": "Agra",
+      "coordinates": {
+        "longitude": 78.042,
+        "latitude": 27.174,
+        "year": 1648
+      },
+      "description": "Shah Jahan commissioned the Taj Mahal as a tomb for Mumtaz Mahal. A riverside terrace and a formal garden frame the white marble mausoleum.",
+      "source": "agra"
+    },
+    {
+      "id": "blaenavon",
+      "title": "Blaenavon",
+      "coordinates": {
+        "longitude": -3.088,
+        "latitude": 51.776,
+        "year": 1850
+      },
+      "description": "Coal mines, ironworks, housing and transport routes in South Wales formed a connected industrial landscape. Reading the whole site shows what sustained an iron furnace.",
+      "source": "blaenavon"
+    },
+    {
+      "id": "liberty",
+      "title": "New York Harbor",
+      "coordinates": {
+        "longitude": -74.045,
+        "latitude": 40.689,
+        "year": 1886
+      },
+      "description": "The Statue of Liberty arrived as a gift from France. A copper skin and an internal metal framework made a monumental figure visible to ships entering the harbor.",
+      "source": "liberty"
+    },
+    {
+      "id": "asmara",
+      "title": "Asmara",
+      "coordinates": {
+        "longitude": 38.936,
+        "latitude": 15.335,
+        "year": 1937
+      },
+      "description": "During Italian colonial rule, a construction boom transformed the Eritrean city. Modernist cinemas, workshops and public buildings survive alongside the legacy of colonial planning.",
+      "source": "asmara"
+    },
+    {
+      "id": "jodrell",
+      "title": "Jodrell Bank",
+      "coordinates": {
+        "longitude": -2.304,
+        "latitude": 53.234,
+        "year": 1945
+      },
+      "description": "Research began here with radar observations of cosmic rays. The rural site in England later grew into an observatory that studied the sky through radio signals.",
+      "source": "jodrell"
+    },
+    {
+      "id": "brasilia",
+      "title": "Brasília",
+      "coordinates": {
+        "longitude": -47.9,
+        "latitude": -15.783,
+        "year": 1960
+      },
+      "description": "Brazil inaugurated a new inland capital. Lúcio Costa’s plan organized housing and government along intersecting axes, with major public buildings designed by Oscar Niemeyer.",
+      "source": "brasilia"
+    },
+    {
+      "id": "sydney",
+      "title": "Sydney",
+      "coordinates": {
+        "longitude": 151.215,
+        "latitude": -33.857,
+        "year": 1973
+      },
+      "description": "The Opera House opened on Bennelong Point. Its groups of vaulted roofs turned the engineering of a performance venue into a landmark visible across the harbor.",
+      "source": "sydney"
+    }
+  ],
+  "links": [
+    {
+      "relation": "Compare public spaces",
+      "to": "teotihuacan",
+      "from": "caral"
+    },
+    {
+      "relation": "Compare public spaces",
+      "to": "tikal",
+      "from": "teotihuacan"
+    },
+    {
+      "relation": "Compare public spaces",
+      "to": "machu-picchu",
+      "from": "tikal"
+    },
+    {
+      "relation": "Compare public spaces",
+      "to": "brasilia",
+      "from": "machu-picchu"
+    },
+    {
+      "relation": "Compare royal burials",
+      "to": "qin",
+      "from": "giza"
+    },
+    {
+      "relation": "Compare royal burials",
+      "to": "agra",
+      "from": "qin"
+    },
+    {
+      "relation": "Compare water systems",
+      "to": "indus",
+      "from": "liangzhu"
+    },
+    {
+      "relation": "Compare water systems",
+      "to": "petra",
+      "from": "indus"
+    },
+    {
+      "relation": "Compare water systems",
+      "to": "angkor",
+      "from": "petra"
+    },
+    {
+      "relation": "Compare gathering places",
+      "to": "athens",
+      "from": "stonehenge"
+    },
+    {
+      "relation": "Compare gathering places",
+      "to": "thanjavur",
+      "from": "athens"
+    },
+    {
+      "relation": "Compare gathering places",
+      "to": "isfahan",
+      "from": "thanjavur"
+    },
+    {
+      "relation": "Compare gathering places",
+      "to": "sydney",
+      "from": "isfahan"
+    },
+    {
+      "relation": "Compare records of knowledge",
+      "to": "tikal",
+      "from": "yinxu"
+    },
+    {
+      "relation": "Compare records of knowledge",
+      "to": "timbuktu",
+      "from": "tikal"
+    },
+    {
+      "relation": "Compare records of knowledge",
+      "to": "jodrell",
+      "from": "timbuktu"
+    },
+    {
+      "relation": "Compare stone construction",
+      "to": "meroe",
+      "from": "giza"
+    },
+    {
+      "relation": "Compare stone construction",
+      "to": "zimbabwe",
+      "from": "meroe"
+    },
+    {
+      "relation": "Compare sacred architecture",
+      "to": "borobudur",
+      "from": "sanchi"
+    },
+    {
+      "relation": "Compare sacred architecture",
+      "to": "angkor",
+      "from": "borobudur"
+    },
+    {
+      "relation": "Compare earthworks",
+      "to": "cahokia",
+      "from": "caral"
+    },
+    {
+      "relation": "Compare trade hubs",
+      "to": "marrakesh",
+      "from": "petra"
+    },
+    {
+      "relation": "Compare trade hubs",
+      "to": "timbuktu",
+      "from": "marrakesh"
+    },
+    {
+      "relation": "Compare building by water",
+      "to": "nan-madol",
+      "from": "angkor"
+    },
+    {
+      "relation": "Compare building by water",
+      "to": "sydney",
+      "from": "nan-madol"
+    },
+    {
+      "relation": "Compare large-scale fabrication",
+      "to": "blaenavon",
+      "from": "qin"
+    },
+    {
+      "relation": "Compare large-scale fabrication",
+      "to": "liberty",
+      "from": "blaenavon"
+    },
+    {
+      "relation": "Compare city planning",
+      "to": "asmara",
+      "from": "isfahan"
+    },
+    {
+      "relation": "Compare city planning",
+      "to": "brasilia",
+      "from": "asmara"
+    }
+  ]
+}

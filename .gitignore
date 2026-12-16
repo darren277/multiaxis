@@ -1,7 +1,11 @@
 *venv*
 .idea/
 
+.vscode/
+
 node_modules/
+
+__pycache__/
 
 # For locally hosted or experimental animations.
 animations_local.py
@@ -11,6 +15,7 @@ src/drawings_local.js
 src/drawings_local.ts
 
 data/experimental*.json
+data/infographic-catalog.json
 EXPERIMENTS.md
 
 .env
@@ -43,3 +48,4 @@ src/imagery/Crystal Method - Vapor Trail.mp3
 src/imagery/custom_svg/
 
 dist/
+figures/.bundle-preview.tgz
