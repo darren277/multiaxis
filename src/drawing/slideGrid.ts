@@ -130,6 +130,7 @@ export function presentSlides(
         const { target, position } = frame(all ? overview : item.bounds, camera)
         const start = camera.position.clone(),
             from = controls.target.clone()
+        canvas.style.cursor = ''
         labels.visible = all
         root.children.forEach((group) => (group.visible = true))
         // Interpolate orbit angles so returning from behind never crosses the target.
@@ -138,7 +139,7 @@ export function presentSlides(
         const selected = rows[row][column]
         status.textContent =
             (all
-                ? 'Overview'
+                ? 'Overview · Click a diagram or title'
                 : 'Row ' +
                   (row + 1) +
                   ' / ' +
@@ -195,6 +196,78 @@ export function presentSlides(
     controls.addEventListener('start', () => {
         flight?.stop()
         flight?.remove()
+    })
+    const canvas = controls.domElement!
+    const raycaster = new THREE.Raycaster()
+    // Include the space between cells, so thin links are easy to select.
+    const targets = slides.flatMap((items, row) =>
+        items.map(({ bounds, label }, column) => ({
+            bounds: bounds.clone().expandByScalar(0.12),
+            label,
+            row,
+            column,
+        })),
+    )
+    function pick(event: PointerEvent) {
+        const rect = canvas.getBoundingClientRect()
+        const pointer = new THREE.Vector2(
+            (2 * (event.clientX - rect.left)) / rect.width - 1,
+            1 - (2 * (event.clientY - rect.top)) / rect.height,
+        )
+        camera.updateMatrixWorld()
+        labels.updateMatrixWorld()
+        raycaster.setFromCamera(pointer, camera)
+        let closest = Infinity
+        let hit: Selection | undefined
+        const point = new THREE.Vector3()
+        for (const { bounds, label, row, column } of targets) {
+            const boxHit = raycaster.ray.intersectBox(bounds, point)
+            const titleHit = label && raycaster.intersectObject(label, false)[0]
+            const distance = Math.min(
+                boxHit ? point.distanceTo(raycaster.ray.origin) : Infinity,
+                titleHit?.distance ?? Infinity,
+            )
+            if (distance < closest) {
+                closest = distance
+                hit = { row, column, preferred: column, overview: false }
+            }
+        }
+        return hit
+    }
+    let press: PointerEvent | undefined
+    function moved(e: PointerEvent) {
+        return (
+            !press ||
+            press.pointerId !== e.pointerId ||
+            Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) > 5
+        )
+    }
+    canvas.addEventListener('pointerdown', (e) => {
+        press =
+            selection.overview &&
+            e.button === 0 &&
+            e.isPrimary &&
+            !e.ctrlKey &&
+            !e.shiftKey &&
+            !e.metaKey
+                ? e
+                : undefined
+    })
+    canvas.addEventListener('pointercancel', () => {
+        press = undefined
+    })
+    canvas.addEventListener('pointermove', (e) => {
+        if (moved(e)) press = undefined
+        canvas.style.cursor =
+            selection.overview && !e.buttons && pick(e) ? 'pointer' : ''
+    })
+    canvas.addEventListener('pointerup', (e) => {
+        const hit = selection.overview && !moved(e) && pick(e)
+        press = undefined
+        if (hit) {
+            selection = hit
+            focus(true)
+        }
     })
     focus(false)
     return {

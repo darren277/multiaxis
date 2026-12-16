@@ -108,3 +108,58 @@ it('returns from behind the slide without crossing the orbit target', () => {
     expect(camera.position.z).toBeCloseTo(radius)
     controls.dispose()
 })
+
+it('picks overview diagrams and titles, ignoring drags and empty space', () => {
+    const camera = new THREE.PerspectiveCamera(75, 2)
+    const canvas = document.createElement('canvas')
+    canvas.getBoundingClientRect = () => new DOMRect(30, 60, 800, 400)
+    const controls = new OrbitControls(camera, canvas)
+    controls.enabled = false // isolate picking from native pointer capture
+    const group = new Group()
+    const scene = new THREE.Scene()
+    const second = slide(4, 3)
+    const title = new THREE.Sprite()
+    second.userData.overviewLabel = title
+    const viewer = presentSlides(
+        scene,
+        [[slide(4, 3), second]],
+        camera,
+        controls,
+        group,
+    )
+    function point(object: THREE.Object3D) {
+        camera.updateMatrixWorld()
+        const pos = object.getWorldPosition(new THREE.Vector3()).project(camera)
+        return [30 + 400 * (1 + pos.x), 60 + 200 * (1 - pos.y)]
+    }
+    function fire(type: string, [clientX, clientY]: number[]) {
+        canvas.dispatchEvent(
+            new PointerEvent(type, {
+                clientX,
+                clientY,
+                pointerId: 1,
+                isPrimary: true,
+                button: 0,
+            }),
+        )
+    }
+    const center = point(second)
+    const original = controls.target.clone()
+    fire('pointerdown', center)
+    fire('pointermove', [100, 100])
+    fire('pointerup', center)
+    fire('pointerdown', [31, 61])
+    fire('pointerup', [31, 61])
+    group.update(performance.now() + 1000)
+    expect(controls.target.equals(original)).toBe(true)
+    for (const object of [second, title]) {
+        const xy = point(object)
+        fire('pointerdown', xy)
+        fire('pointerup', xy)
+        group.update(performance.now() + 1000)
+        expect(controls.target.x).toBeCloseTo(2.5)
+        viewer.keydown(new KeyboardEvent('keydown', { key: 'Escape' }))
+        group.update(performance.now() + 1000)
+    }
+    controls.dispose()
+})

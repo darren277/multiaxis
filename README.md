@@ -11,7 +11,7 @@ Use `--port 0` to pick a free port. The website selects the bundled chart via
 For the Flask gallery, run `npm run build` and visit `/threejs/infographics`.
 
 Drag to orbit, scroll to zoom, and right-drag to pan. Slide centers share the XY plane.
-The viewer opens on the complete chart. Press 1 to focus the first diagram.
+The viewer opens on the complete chart. Click a diagram or its title to focus it, or press 1 for the first diagram.
 Left and Right stay within the row. Up and Down remember the preferred
 column through shorter rows. Digits 1–9 select within the current row.
 Escape returns to the overview and retains the current row.
