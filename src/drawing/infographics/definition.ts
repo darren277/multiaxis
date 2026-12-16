@@ -2,7 +2,7 @@ type Axis = { label: string; field: string; spacing: number }
 type Category = Axis & { values: string[] }
 export type Definition = {
     version: 1
-    layout?: 'geographic'
+    layout?: 'geographic' | 'hierarchy'
     id: string
     title: string
     intro?: { text: string; start: string }
@@ -14,6 +14,7 @@ export type Definition = {
     entities: {
         id: string
         title: string
+        parent?: string
         description: string
         coordinates: Record<string, number | string>
         source?: string
@@ -31,7 +32,10 @@ const text = (v: unknown) => typeof v === 'string' && !!v.trim()
 export function compileDefinition(input: unknown, id: string) {
     let d = input as Definition
     const geo = d?.layout === 'geographic'
-    check(geo || d?.layout === undefined, 'Unknown layout')
+    check(
+        geo || d?.layout === 'hierarchy' || d?.layout === undefined,
+        'Unknown layout',
+    )
     // Supply the unused grid defaults internally for geographic charts.
     if (geo && d.axes)
         d = {
@@ -186,6 +190,19 @@ export function compileDefinition(input: unknown, id: string) {
         z.values.every((_, p) => items.some((i) => i.plane === p)),
         'Each plane needs at least one entity',
     )
+    if (d.layout === 'hierarchy') {
+        const byId = new Map(items.map((i) => [i.id, i]))
+        // Every step toward a root strictly decreases depth, ruling out cycles.
+        for (const item of items) {
+            const parent = item.parent && byId.get(item.parent)
+            check(
+                item.row === 0
+                    ? item.parent === undefined
+                    : item.row > 0 && parent && parent.row === item.row - 1,
+                'Invalid hierarchy parent for ' + item.id,
+            )
+        }
+    }
     if (d.intro !== undefined)
         check(
             text(d.intro?.text) && ids.has(d.intro.start),
@@ -207,6 +224,7 @@ export type Item = Chart['items'][number]
 export type View = {
     kind: 'overview' | 'plane' | 'entity'
     item: Item
+    branch?: Item
     anchor?: Item
     preferred: number
 }
@@ -269,6 +287,25 @@ export function navigate3D(chart: Chart, view: View, key: string): View {
                   preferred,
               }
             : view
+    }
+    if (
+        chart.definition.layout === 'hierarchy' &&
+        (key === 'ArrowUp' || key === 'ArrowDown')
+    ) {
+        if (key === 'ArrowUp') {
+            const parent = items.find((i) => i.id === item.parent)
+            return parent
+                ? { ...select(parent), branch: view.branch ?? item }
+                : view
+        }
+        const remembered =
+            view.branch &&
+            ancestry(chart, view.branch).find((i) => i.parent === item.id)
+        if (remembered) return { ...select(remembered), branch: view.branch }
+        const next =
+            items.find((i) => i.parent === item.id && i.plane === item.plane) ??
+            items.find((i) => i.parent === item.id)
+        return next ? select(next) : view
     }
     const layer = items.filter((i) => i.plane === item.plane)
     if (geo) {
