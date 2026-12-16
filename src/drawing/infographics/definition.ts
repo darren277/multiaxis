@@ -2,13 +2,14 @@ type Axis = { label: string; field: string; spacing: number }
 type Category = Axis & { values: string[] }
 export type Definition = {
     version: 1
+    layout?: 'geographic'
     id: string
     title: string
     intro?: { text: string; start: string }
     axes: {
         x: Category
         y: Axis & { origin: number; step: number; labels?: string[] }
-        z: Category & { colors: string[] }
+        z: Category & { colors: string[]; starts?: number[] }
     }
     entities: {
         id: string
@@ -28,7 +29,19 @@ function check(condition: unknown, message: string): asserts condition {
 }
 const text = (v: unknown) => typeof v === 'string' && !!v.trim()
 export function compileDefinition(input: unknown, id: string) {
-    const d = input as Definition
+    let d = input as Definition
+    const geo = d?.layout === 'geographic'
+    check(geo || d?.layout === undefined, 'Unknown layout')
+    // Supply the unused grid defaults internally for geographic charts.
+    if (geo && d.axes)
+        d = {
+            ...d,
+            axes: {
+                x: { ...d.axes.x, values: [] },
+                y: { ...d.axes.y, origin: 0, step: 1 },
+                z: d.axes.z,
+            },
+        }
     check(
         d?.version === 1 && validId(id) && id === d.id && text(d.title),
         'Invalid definition version, identifier or title',
@@ -47,7 +60,26 @@ export function compileDefinition(input: unknown, id: string) {
         new Set([x.field, y.field, z.field]).size === 3,
         'Axis fields must be different',
     )
-    for (const axis of [x, z])
+    if (geo) {
+        const starts = z.starts
+        check(
+            Array.isArray(starts) &&
+                starts.length === z.values?.length &&
+                starts.length <= 9 &&
+                starts.every(
+                    (v, i) =>
+                        Number.isSafeInteger(v) &&
+                        v !== 0 &&
+                        (!i || v > starts[i - 1]),
+                ),
+            'Expected chronological period starts',
+        )
+        check(
+            x.spacing === y.spacing,
+            'Use equal longitude and latitude spacing',
+        )
+    }
+    for (const axis of geo ? [z] : [x, z])
         check(
             Array.isArray(axis.values) &&
                 axis.values.length &&
@@ -98,17 +130,36 @@ export function compileDefinition(input: unknown, id: string) {
             'Invalid or repeated entity: ' + e?.id,
         )
         ids.add(e.id)
-        const col = x.values.indexOf(e.coordinates[x.field] as string),
-            plane = z.values.indexOf(e.coordinates[z.field] as string),
-            value = e.coordinates[y.field]
+        const horizontal = e.coordinates[x.field],
+            vertical = e.coordinates[y.field],
+            depth = e.coordinates[z.field]
+        if (geo)
+            check(
+                typeof horizontal === 'number' &&
+                    Math.abs(horizontal) <= 180 &&
+                    typeof vertical === 'number' &&
+                    Math.abs(vertical) <= 90 &&
+                    Number.isSafeInteger(depth) &&
+                    depth !== 0,
+                'Invalid geographic coordinates on ' + e.id,
+            )
+        const col = geo
+            ? Number(horizontal)
+            : x.values.indexOf(horizontal as string)
+        const plane = geo
+            ? periodIndex(z.starts!, Number(depth))
+            : z.values.indexOf(depth as string)
+        const value = geo ? depth : vertical
         check(
             plane >= 0 &&
-                col >= 0 &&
+                (geo || col >= 0) &&
                 typeof value === 'number' &&
                 Number.isFinite(value),
             'Unknown coordinate on ' + e.id,
         )
-        const row = Math.floor((value - y.origin) / y.step)
+        const row = geo
+            ? -Number(vertical)
+            : Math.floor((value - y.origin) / y.step)
         if (y.labels)
             check(
                 row >= 0 && row < y.labels.length,
@@ -116,7 +167,7 @@ export function compileDefinition(input: unknown, id: string) {
             )
         const cell = [col, row, plane].join('/')
         check(
-            Number.isSafeInteger(row) && !occupied.has(cell),
+            (geo || Number.isSafeInteger(row)) && !occupied.has(cell),
             'Overlapping or invalid grid position: ' + e.id,
         )
         occupied.add(cell)
@@ -156,10 +207,24 @@ export type Item = Chart['items'][number]
 export type View = {
     kind: 'overview' | 'plane' | 'entity'
     item: Item
+    anchor?: Item
     preferred: number
 }
 export function select(item: Item, kind: View['kind'] = 'entity'): View {
     return { item, kind, preferred: item.col }
+}
+export function periodIndex(starts: number[], year: number) {
+    return starts.filter((start) => start <= year).length - 1
+}
+// Squared half-chord distance is monotone in great-circle distance.
+function distance(a: Item, b: Item) {
+    const rad = Math.PI / 180
+    return (
+        Math.sin(((a.row - b.row) * rad) / 2) ** 2 +
+        Math.cos(a.row * rad) *
+            Math.cos(b.row * rad) *
+            Math.sin(((a.col - b.col) * rad) / 2) ** 2
+    )
 }
 export function navigate3D(chart: Chart, view: View, key: string): View {
     const { item, kind, preferred } = view
@@ -167,6 +232,7 @@ export function navigate3D(chart: Chart, view: View, key: string): View {
         items,
         definition: { axes },
     } = chart
+    const geo = chart.definition.layout === 'geographic'
     if (key === 'Home') return { ...view, kind: 'overview' }
     if (key === 'Escape')
         return { ...view, kind: kind === 'entity' ? 'plane' : 'overview' }
@@ -177,20 +243,41 @@ export function navigate3D(chart: Chart, view: View, key: string): View {
             ? Number(key.slice(5)) - 1
             : item.plane + (key === 'PageUp' ? -1 : 1)
         const score = (e: Item) =>
-            Math.abs(e.row - item.row) * axes.x.values.length +
-            Math.abs(e.col - preferred)
+            geo
+                ? distance(view.anchor ?? item, e)
+                : Math.abs(e.row - item.row) * axes.x.values.length +
+                  Math.abs(e.col - preferred)
         const nearest = items
             .filter((e) => e.plane === plane)
             .sort((a, b) => score(a) - score(b))[0]
         return nearest
             ? {
                   item: nearest,
+                  anchor: geo ? (view.anchor ?? item) : undefined,
                   kind: kind === 'entity' ? 'entity' : 'plane',
                   preferred,
               }
             : view
     }
     const layer = items.filter((i) => i.plane === item.plane)
+    if (geo) {
+        if (/^[1-9]$/.test(key)) {
+            const next = layer.sort((a, b) => a.col - b.col)[Number(key) - 1]
+            return next ? select(next) : view
+        }
+        const horizontal = key === 'ArrowLeft' || key === 'ArrowRight'
+        const sign = key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 1
+        if (!horizontal && key !== 'ArrowUp' && key !== 'ArrowDown') return view
+        const delta = (e: Item) =>
+            sign * (horizontal ? e.col - item.col : e.row - item.row)
+        const score = (e: Item) =>
+            Math.hypot(e.col - item.col, e.row - item.row) +
+            Math.abs(horizontal ? e.row - item.row : e.col - item.col)
+        const next = layer
+            .filter((e) => delta(e) > 0)
+            .sort((a, b) => score(a) - score(b))[0]
+        return next ? select(next) : view
+    }
     if (key === 'ArrowUp' || key === 'ArrowDown') {
         const sign = key === 'ArrowDown' ? 1 : -1
         const score = (e: Item) =>

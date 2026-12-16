@@ -1,3 +1,5 @@
+import { worldMap, annotate, pin, coordinates, yearText } from './geography'
+import { periodIndex } from './definition'
 import * as T from 'three'
 import { Tween, Group, Easing } from '@tweenjs/tween.js'
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -96,6 +98,7 @@ export function presentChart(
 ) {
     const { items, definition: d } = chart
     const { x, y, z } = d.axes
+    const geo = d.layout === 'geographic'
     const canvas = controls.domElement!
     const host = canvas.parentElement!
     const params = new URLSearchParams(location.search)
@@ -105,31 +108,50 @@ export function presentChart(
             .filter((i) => i.plane === p)
             .sort((a, b) => a.row - b.row || a.col - b.col)[0]
     const deep = byId.get(params.get('entity') || '')
-    const layer = z.values.indexOf(params.get('plane') || '')
+    const year = Number(params.get('year'))
+    const layer =
+        geo && Number.isSafeInteger(year) && year !== 0
+            ? periodIndex(z.starts!, year)
+            : z.values.indexOf(params.get('plane') || '')
     let view: View = deep
         ? select(deep)
         : layer >= 0
           ? select(first(layer), 'plane')
-          : select(first(0), 'overview')
+          : select(
+                first(0),
+                geo && params.get('view') !== 'overview' ? 'plane' : 'overview',
+            )
     document.title = d.title + ' · Multiaxis'
     scene.background = new T.Color(navy)
     camera.fov = 13
     const low = Math.min(...items.map((i) => i.row)),
         high = Math.max(...items.map((i) => i.row))
-    const width = x.spacing * x.values.length,
-        height = y.spacing * (high - low + 1)
+    const width = geo ? 360 * x.spacing : x.spacing * x.values.length,
+        height = geo ? width / 2 : y.spacing * (high - low + 1)
     const offset = (p: number) => -p * z.spacing
     const column = (c: number) => (c - (x.values.length - 1) / 2) * x.spacing
     const level = (r: number) => ((high + low) / 2 - r) * y.spacing
-    const rowLabel = (i: Item) => y.labels?.[i.row] ?? String(i.value)
+    const rowLabel = (i: Item) =>
+        geo ? 'c. ' + yearText(i.value) : (y.labels?.[i.row] ?? String(i.value))
+    const subject = (i: Item) => (geo ? coordinates(i) : x.values[i.col])
     const position = (i: Item) =>
-        new T.Vector3(column(i.col), level(i.row), offset(i.plane))
+        geo
+            ? new T.Vector3(
+                  i.col * x.spacing,
+                  -i.row * y.spacing,
+                  offset(i.plane),
+              )
+            : new T.Vector3(column(i.col), level(i.row), offset(i.plane))
     const cards = new Map<Item, T.Sprite>()
     const axes: T.Group[] = []
     const headers: T.Sprite[] = []
-    const picks = new Map<T.Sprite, View>()
-    const cardW = Math.min(x.spacing * 0.81, y.spacing * 2.3),
-        cardH = Math.min(y.spacing * 0.72, cardW * 0.34)
+    const picks = new Map<T.Object3D, View>()
+    const cardW = geo
+            ? width * 0.26
+            : Math.min(x.spacing * 0.81, y.spacing * 2.3),
+        cardH = geo ? width * 0.158 : Math.min(y.spacing * 0.72, cardW * 0.34)
+    const base = geo ? worldMap(width) : null
+    const notes: ReturnType<typeof annotate> = []
     z.values.forEach((name, p) => {
         const color = z.colors[p]
         const grid = new T.Group()
@@ -141,6 +163,23 @@ export function presentChart(
         scene.add(heading)
         headers.push(heading)
         picks.set(heading, select(first(p), 'plane'))
+        if (base) {
+            const map = base.clone()
+            map.position.z = -0.08
+            grid.add(map)
+            picks.set(map, select(first(p), 'plane'))
+            for (const note of annotate(
+                items.filter((i) => i.plane === p),
+                position,
+                width,
+                color,
+            )) {
+                notes.push(note)
+                scene.add(note.label, note.line)
+                picks.set(note.label, select(note.item))
+            }
+            return
+        }
         const lines: T.Vector3[] = []
         x.values.forEach((name, col) => {
             const title = label(name, color, x.spacing * 0.94, 1.4)
@@ -169,13 +208,9 @@ export function presentChart(
         )
     })
     items.forEach((i) => {
-        const card = label(
-            i.title,
-            z.colors[i.plane],
-            cardW,
-            cardH,
-            rowLabel(i),
-        )
+        const card = geo
+            ? pin(z.colors[i.plane])
+            : label(i.title, z.colors[i.plane], cardW, cardH, rowLabel(i))
         card.position.copy(position(i))
         card.renderOrder = 2
         scene.add(card)
@@ -243,7 +278,7 @@ export function presentChart(
         b.onclick = action
         return b
     }
-    const stackAngle = Math.atan2(width + 6, z.spacing)
+    const stackAngle = Math.atan2(width + (geo ? width * 0.4 : 6), z.spacing)
     let flight: Tween<{ t: number }> | undefined
     const past: View[] = []
     function change(next: View, record = true) {
@@ -251,6 +286,12 @@ export function presentChart(
         if (record) past.push(view)
         view = next
         const url = new URL(location.href)
+        if (geo) {
+            url.searchParams.delete('year')
+            url.searchParams.delete('view')
+            if (view.kind === 'overview')
+                url.searchParams.set('view', 'overview')
+        }
         url.searchParams.delete('entity')
         url.searchParams.delete('plane')
         if (view.kind === 'entity') url.searchParams.set('entity', view.item.id)
@@ -263,10 +304,31 @@ export function presentChart(
         const { kind, item } = view
         const all = kind === 'overview'
         axes.forEach((grid, p) => {
-            grid.visible = kind === 'plane' && p === item.plane
-            headers[p].visible = all || grid.visible
+            grid.visible = geo
+                ? all || p === item.plane
+                : kind === 'plane' && p === item.plane
+            headers[p].visible = all || (kind === 'plane' && grid.visible)
         })
+        for (const note of notes) {
+            note.label.visible = note.line.visible =
+                (kind === 'plane' && note.item.plane === item.plane) ||
+                (kind === 'entity' && note.item === item)
+        }
         cards.forEach((card, i) => {
+            if (geo) {
+                card.visible = all || i.plane === item.plane
+                const size =
+                    width *
+                    (all
+                        ? 0.028
+                        : kind === 'plane'
+                          ? 0.015
+                          : i === item
+                            ? 0.018
+                            : 0.008)
+                card.scale.set(size, size, 1)
+                return
+            }
             card.visible =
                 all || (kind === 'plane' ? i.plane === item.plane : i === item)
             card.scale.x = all
@@ -275,11 +337,12 @@ export function presentChart(
         })
         links.forEach(
             ({ a, b, line }) =>
-                (line.visible =
-                    all ||
-                    (kind === 'plane' &&
-                        a.plane === item.plane &&
-                        b.plane === item.plane)),
+                (line.visible = geo
+                    ? false
+                    : all ||
+                      (kind === 'plane' &&
+                          a.plane === item.plane &&
+                          b.plane === item.plane)),
         )
     }
     function info() {
@@ -297,16 +360,69 @@ export function presentChart(
             button(
                 top,
                 p + 1 + ' · ' + name,
-                () => change(select(first(p), 'plane')),
+                () =>
+                    change(
+                        geo
+                            ? {
+                                  ...navigate3D(chart, view, 'Shift' + (p + 1)),
+                                  kind: 'plane',
+                              }
+                            : select(first(p), 'plane'),
+                    ),
                 z.colors[p],
                 kind !== 'overview' && item.plane === p,
             ),
         )
+        if (geo) {
+            const timeline = element(
+                bottom,
+                'div',
+                '',
+                'display:flex;gap:8px;align-items:center;justify-content:center',
+            )
+            const current = element(
+                timeline,
+                'strong',
+                kind === 'entity' ? item.title : allTitle(),
+                'color:' + z.colors[item.plane],
+            )
+            function allTitle() {
+                return kind === 'overview'
+                    ? 'Select a period'
+                    : z.values[item.plane]
+            }
+            const slider = element(
+                timeline,
+                'input',
+                '',
+                'width:min(32vw,320px);accent-color:' + z.colors[item.plane],
+            )
+            slider.type = 'range'
+            slider.min = '0'
+            slider.max = String(z.values.length - 1)
+            slider.value = String(item.plane)
+            slider.setAttribute('aria-label', 'Historical period')
+            slider.setAttribute('aria-valuetext', z.values[item.plane])
+            slider.oninput = () => {
+                current.textContent = z.values[Number(slider.value)]
+            }
+            slider.onchange = () =>
+                change(
+                    navigate3D(
+                        chart,
+                        view,
+                        'Shift' + (Number(slider.value) + 1),
+                    ),
+                )
+            button(timeline, 'All periods', () =>
+                change({ ...view, kind: 'overview' }),
+            )
+        }
         if (kind === 'entity') {
             element(
                 bottom,
                 'strong',
-                [rowLabel(item), x.values[item.col], z.values[item.plane]].join(
+                [rowLabel(item), subject(item), z.values[item.plane]].join(
                     '   ·   ',
                 ),
                 'color:' + z.colors[item.plane],
@@ -323,9 +439,11 @@ export function presentChart(
                 const other = item === a ? b : a
                 button(
                     nav,
-                    item === a
-                        ? link.relation + ' → ' + b.title
-                        : a.title + ' → ' + link.relation + ' ' + b.title,
+                    geo
+                        ? link.relation + ' · ' + other.title
+                        : item === a
+                          ? link.relation + ' → ' + b.title
+                          : a.title + ' → ' + link.relation + ' ' + b.title,
                     () => change(select(other)),
                     z.colors[other.plane],
                 )
@@ -358,24 +476,28 @@ export function presentChart(
             element(
                 bottom,
                 'strong',
-                kind === 'overview'
-                    ? x.label +
-                          ' →     ·     ' +
-                          y.label +
-                          ' ↓     ·     ' +
-                          z.label +
-                          ' in depth'
-                    : z.values[item.plane] +
-                          '   ·   ' +
-                          y.label +
-                          ' ↓   ·   ' +
-                          x.label +
-                          ' →',
+                geo
+                    ? 'Modern coastlines · Dates are approximate · Natural Earth / UNESCO'
+                    : kind === 'overview'
+                      ? x.label +
+                        ' →     ·     ' +
+                        y.label +
+                        ' ↓     ·     ' +
+                        z.label +
+                        ' in depth'
+                      : z.values[item.plane] +
+                        '   ·   ' +
+                        y.label +
+                        ' ↓   ·   ' +
+                        x.label +
+                        ' →',
             )
             element(
                 bottom,
                 'div',
-                'Click to focus   ·   Arrows to move   ·   PgUp / PgDn for planes   ·   Esc to step out   ·   Drag to orbit',
+                geo
+                    ? 'Click a site · Arrows move geographically · PgUp / PgDn change period · Home shows all'
+                    : 'Click to focus   ·   Arrows to move   ·   PgUp / PgDn for planes   ·   Esc to step out   ·   Drag to orbit',
                 'color:#b3cadf;margin-top:3px',
             )
         }
@@ -398,7 +520,7 @@ export function presentChart(
         const target = single
             ? position(item)
             : new T.Vector3(
-                  all ? 0 : -1.8,
+                  all || geo ? 0 : -1.8,
                   2,
                   all ? -depth / 2 : offset(item.plane),
               )
@@ -467,10 +589,14 @@ export function presentChart(
             camera,
         )
         const hit = ray.intersectObjects(
-            [...picks.keys()].filter((s) => s.visible),
+            [...picks.keys()].filter(
+                (s) =>
+                    s.visible &&
+                    (!(s instanceof T.Mesh) || view.kind === 'overview'),
+            ),
             false,
         )[0]
-        return hit && picks.get(hit.object as T.Sprite)
+        return hit && picks.get(hit.object)
     }
     let press: PointerEvent | undefined
     const moved = (e: PointerEvent) =>
@@ -482,10 +608,14 @@ export function presentChart(
     })
     canvas.addEventListener('pointermove', (e) => {
         if (moved(e)) press = undefined
-        const hover = !e.buttons && view.kind !== 'entity' ? pick(e) : undefined
+        const hover =
+            !e.buttons && (geo || view.kind !== 'entity') ? pick(e) : undefined
         canvas.style.cursor = hover ? 'pointer' : ''
         highlight(hover?.kind === 'entity' ? hover.item : undefined)
-        if (hover?.kind === 'entity') {
+        if (
+            hover?.kind === 'entity' &&
+            (view.kind !== 'entity' || hover.item !== view.item)
+        ) {
             const i = hover.item
             hint.replaceChildren()
             element(
@@ -494,7 +624,7 @@ export function presentChart(
                 rowLabel(i) + ' · ' + i.title,
                 'color:' + z.colors[i.plane],
             )
-            element(hint, 'div', x.values[i.col] + ' · ' + z.values[i.plane])
+            element(hint, 'div', subject(i) + ' · ' + z.values[i.plane])
             const bounds = host.getBoundingClientRect()
             hint.style.display = 'block'
             hint.style.left =
@@ -515,9 +645,10 @@ export function presentChart(
         press = undefined
     })
     canvas.addEventListener('pointerup', (e) => {
-        const next = view.kind !== 'entity' && !moved(e) && pick(e)
+        const next = (geo || view.kind !== 'entity') && !moved(e) && pick(e)
         press = undefined
-        if (next) change(next)
+        if (next && !(geo && view.kind === 'entity' && next.item === view.item))
+            change(next)
     })
     focus(false)
     return {
