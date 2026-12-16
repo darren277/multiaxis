@@ -2,6 +2,10 @@
 
 ## Infographics
 
+[History of Computing](http://127.0.0.1:8188/infographics.html?id=history-of-computing)
+is the first JSON-defined 3D chart. See the [authoring guide](INFOGRAPHICS.md)
+for the data format, camera controls, direct links and deployment.
+
 Run `node build-infographics.mjs` and open `dist/infographics.html` directly.
 For the same bundle used by the website, run `npm run build` then
 `python preview_infographics.py` and open the printed URL (default port 8188).
