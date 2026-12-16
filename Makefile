@@ -10,10 +10,14 @@ s3:
 s3-bundle:
 	aws s3 sync dist/ s3://$(BUCKET_NAME)/scripts/bundled/
 
+s3-infographics:
+	aws s3 sync data/infographics/ s3://$(BUCKET_NAME)/scripts/threejs/data/infographics/ --exclude "*" --include "*.json" --cache-control "no-cache"
+
 deploy:
 	npx tsc
 	npx vitest run
 	npm run build
+	$(MAKE) s3-infographics
 	aws s3 sync dist/ s3://$(BUCKET_NAME)/scripts/bundled/
 
 s3-data:
