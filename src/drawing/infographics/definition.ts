@@ -210,6 +210,17 @@ export type View = {
     anchor?: Item
     preferred: number
 }
+export function ancestry(chart: Chart, item: Item) {
+    const path = [item]
+    if (chart.definition.layout === 'hierarchy') {
+        const index = new Map(chart.items.map((i) => [i.id, i]))
+        while (item.parent) {
+            item = index.get(item.parent)!
+            path.unshift(item)
+        }
+    }
+    return path
+}
 export function select(item: Item, kind: View['kind'] = 'entity'): View {
     return { item, kind, preferred: item.col }
 }
