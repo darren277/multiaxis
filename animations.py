@@ -598,6 +598,7 @@ ANIMATIONS_DICT = {
     'complex':
         {
             'name': 'Complex',
+            'walking_controls': True,
             'data_sources': ['complex'],
             'custom_meta': dict(),
             'custom_css': LIBRARY_CUSTOM_CSS,

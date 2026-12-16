@@ -99,6 +99,7 @@ const complexDrawing = {
         },
         //'mousemove': (event) => {},
         keydown: (event: KeyboardEvent, data: any) => {
+            if (event.target instanceof HTMLSelectElement) return
             const keyManager = data.data.keyManager
             onKeyDownWalking(event, keyManager)
             const screen = data.data.screenMesh
@@ -106,6 +107,7 @@ const complexDrawing = {
             onKeyScreen(event, screen, cssObj)
         },
         keyup: (event: KeyboardEvent, data: any) => {
+            if (event.target instanceof HTMLSelectElement) return
             const keyManager = data.data.keyManager
             onKeyUpWalking(event, keyManager)
         },
@@ -149,7 +151,9 @@ const complexDrawing = {
             threejsDrawing.data.tv.rotation.set(0, Math.PI, 0)
         }
 
-        animateRoom(renderer, timestamp, threejsDrawing, camera)
+        if (threejsDrawing.data.controls?.isLocked) {
+            animateRoom(renderer, timestamp, threejsDrawing, camera)
+        }
         tvAnimation(renderer, timestamp, threejsDrawing, camera)
     },
     data: {

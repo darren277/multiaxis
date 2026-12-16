@@ -103,11 +103,12 @@ export function instantiateCollision(threejsDrawing: ThreeJSDrawing) {
     // 3) Wire ALL keys straight into the InputManager
     //    (this replaces the need for onKeyDownWalking/onKeyUpWalking wrappers)
     window.addEventListener('keydown', (e: KeyboardEvent) => {
+        if (e.target instanceof HTMLSelectElement) return
         e.preventDefault() // stop arrows/space from scrolling
         im.setKeyState(e.code, true)
     })
     window.addEventListener('keyup', (e: KeyboardEvent) => {
-        e.preventDefault()
+        if (!(e.target instanceof HTMLSelectElement)) e.preventDefault()
         im.setKeyState(e.code, false)
     })
 
