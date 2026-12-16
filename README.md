@@ -2,6 +2,9 @@
 
 ## Infographics
 
+[Anatomy of a Computer System](http://127.0.0.1:8188/infographics.html?id=computer-anatomy)
+follows a byte from a file read to integer addition across five implementation layers.
+
 [History of Computing](http://127.0.0.1:8188/infographics.html?id=history-of-computing)
 is the first JSON-defined 3D chart. See the [authoring guide](INFOGRAPHICS.md)
 for the data format, camera controls, direct links and deployment.

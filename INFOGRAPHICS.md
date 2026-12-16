@@ -12,6 +12,13 @@ The hosted route is `/threejs/infographics?id=history-of-computing`. A supplied 
 
 The example covers selected events from 1947 through 1995. X groups events by domain. Y increases downward in five-year periods. Z moves from hardware through software foundations to applications. Columns and planes reflect editorial choices. A link marked “compare” invites comparison without claiming historical influence. The date on a card refers to the event in the description, which can be a demonstration, publication or release.
 
+## Anatomy of a Computer System
+
+[Open the five-plane example](http://127.0.0.1:8188/infographics.html?id=computer-anatomy)
+or inspect its [definition](data/infographics/computer-anatomy.json). Start follows a C program on RISC-V Linux reading a file byte with value 41 and adding one. The two columns compare the operations. Each plane explains them at a different level. Build tools act before the program runs. The planes describe implementation dependencies, not a time sequence.
+
+Try [the addition](http://127.0.0.1:8188/infographics.html?id=computer-anatomy&entity=compute) and press Page Down four times to keep the same stage and operation in view. For a branching path, open [the page cache](http://127.0.0.1:8188/infographics.html?id=computer-anatomy&entity=page) and compare a hit with a miss. The execution and circuit designs illustrate one possible implementation.
+
 ## Controls
 
 | Input | Action |
@@ -52,6 +59,8 @@ Save a UTF-8 file named `data/infographics/studio.json` with the example below. 
 
 - File and entity identifiers use up to 64 lowercase letters, digits and hyphens, starting with a letter. The document ID must match the filename.
 - X and Z values are unique ordered labels. Each Z plane needs a six-digit hex color and at least one entity. Spacing is in Three.js world units. Start with the supplied values, then adjust Z spacing for the width of your chart.
+- Optional `intro` contains a short `text` and the `start` entity ID. This adds a Start button to the overview.
+- Optional `axes.y.labels` supplies display names in row order, starting at the origin. Every occupied row must have a label when this array is present. Leave it out for numeric values such as years.
 - Each axis reads its own named field from every entity's coordinates. The row is `floor((value - origin) / step)`. Each combination of column, row and plane holds one entity. For a collision, decrease the step or add a category.
 - Each link names two distinct existing entities and a relation read from source to target. An empty links array is valid.
 - Optionally include a top-level `sources` object mapping short names to HTTPS URLs. Set an entity's `source` to one of those names. See [History of Computing](data/infographics/history-of-computing.json) for an example.
