@@ -9,6 +9,9 @@ import * as NEURAL_NETWORKS from './educational/neuralNetworks'
 import { drawGraphV2 } from './drawGraph'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
 
+import { presentSlides } from './slideGrid'
+import { networkSlide } from './educational/networkChart'
+
 type TreeNode = {
     id: string
     answers?: Array<{
@@ -355,7 +358,21 @@ function drawInfographics(
     data: any,
     threejsDrawing: ThreeJSDrawing,
 ) {
-    // Placeholder for neural networks drawing logic
+    if (data.type === 'NEURAL_NETWORKS') {
+        const { camera, controls, tweenGroup } = threejsDrawing.data
+        scene.background = new THREE.Color(0xe1e8ef)
+        threejsDrawing.data.viewer = presentSlides(
+            scene,
+            data.rows.map((row: string[]) =>
+                row.map((id, i) => networkSlide(id, i + 1)),
+            ),
+            camera,
+            controls,
+            tweenGroup,
+        )
+        return
+    }
+
     console.log('Drawing neural networks...')
 
     const css3DRenderer = threejsDrawing.data.css3DRenderer
@@ -528,8 +545,10 @@ const infographicsDrawing = {
         },
     ],
     eventListeners: {
+        resize: (_e: Event, other: any) => other.data.viewer?.resize(),
         keydown: (e: KeyboardEvent, other: any) => {
             const { camera, data, controls } = other
+            if (data.viewer) return data.viewer.keydown(e)
             if (e.key === 'Escape') {
                 // Reset camera to initial position
                 camera.position.set(0, 5, 20)
