@@ -12,6 +12,24 @@ The hosted route is `/threejs/infographics?id=history-of-computing`. A supplied 
 
 The example covers selected events from 1947 through 1995. X groups events by domain. Y increases downward in five-year periods. Z moves from hardware through software foundations to applications. Columns and planes reflect editorial choices. A link marked “compare” invites comparison without claiming historical influence. The date on a card refers to the event in the description, which can be a demonstration, publication or release.
 
+## History of Civilization
+
+[Open the first map](http://127.0.0.1:8188/infographics.html?id=history-of-civilization),
+[all five maps](http://127.0.0.1:8188/infographics.html?id=history-of-civilization&view=overview)
+or [the period containing 900 CE](http://127.0.0.1:8188/infographics.html?id=history-of-civilization&year=900).
+The [definition](data/infographics/history-of-civilization.json) uses a curated sample of 30 places. Each date represents an approximate moment in the history of the site. The maps show modern land outlines for reference. Comparison links do not imply contact, influence or succession.
+
+- Click a site for its regional map, description and source. Arrows move between sites in the indicated geographic direction. Number keys count west to east within the current period.
+- Use the slider, Page Up / Page Down or Shift + a period number to move through time. In a site view, the nearest featured place in the next period is calculated by great-circle distance to your original site. Choosing another site resets this anchor.
+- Escape returns to the period map and then the full stack. Home opens the stack directly. Click a map or its title to isolate it.
+- Use `?id=history-of-civilization&year=-2500` for a BCE year. Years select whole periods. Intervals are equally spaced in depth despite their unequal duration.
+
+### Geographic definitions
+
+Set `layout` to `geographic`. The X and Y fields hold longitude and latitude in decimal degrees. East and north are positive. Use the same spacing on both axes for an equirectangular projection. The example uses 0.1 world units per degree. The Z field holds a signed integer year without a year zero. Supply one to nine strictly increasing inclusive `starts`, one per Z value and color. The final range is open-ended. Each range needs at least one site. Omit the grid-specific X values and Y origin, step and labels. The world outline ships with both builds.
+
+Site positions are rounded from the [UNESCO World Heritage List dataset](https://data.unesco.org/explore/dataset/whc001/), using representative component points for multi-site properties. Each entry links to its own UNESCO description. The base map uses [Natural Earth public-domain land polygons at 1:110m](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) rounded to two decimal places. Small islands may be missing at this scale.
+
 ## Anatomy of a Computer System
 
 [Open the five-plane example](http://127.0.0.1:8188/infographics.html?id=computer-anatomy)

@@ -2,6 +2,9 @@
 
 ## Infographics
 
+[History of Civilization](http://127.0.0.1:8188/infographics.html?id=history-of-civilization)
+maps 30 sites across five periods. Use Page Up / Page Down to follow a region through time.
+
 [Anatomy of a Computer System](http://127.0.0.1:8188/infographics.html?id=computer-anatomy)
 follows a byte from a file read to integer addition across five implementation layers.
 
