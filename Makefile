@@ -10,8 +10,13 @@ s3:
 s3-bundle:
 	aws s3 sync dist/ s3://$(BUCKET_NAME)/scripts/bundled/
 
-s3-infographics:
+.PHONY: infographic-catalog s3-infographics
+infographic-catalog:
+	node --experimental-strip-types build-infographic-catalog.mjs
+
+s3-infographics: infographic-catalog
 	aws s3 sync data/infographics/ s3://$(BUCKET_NAME)/scripts/threejs/data/infographics/ --exclude "*" --include "*.json" --cache-control "no-cache"
+	aws s3 cp data/infographic-catalog.json s3://$(BUCKET_NAME)/scripts/threejs/data/infographic-catalog.json --content-type application/json --cache-control "no-cache"
 
 deploy:
 	npx tsc

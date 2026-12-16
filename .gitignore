@@ -15,6 +15,7 @@ src/drawings_local.js
 src/drawings_local.ts
 
 data/experimental*.json
+data/infographic-catalog.json
 EXPERIMENTS.md
 
 .env

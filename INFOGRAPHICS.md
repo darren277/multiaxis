@@ -119,7 +119,13 @@ Save a UTF-8 file named `data/infographics/studio.json` with the example below. 
 
 The [loader](src/drawing/infographics/viewer.ts) fetches `./data/infographics/<id>.json` relative to the page. A database-backed endpoint could return the same JSON at that URL. [Validation and coordinate mapping](src/drawing/infographics/definition.ts) run before scene creation.
 
-For the current site, `make deploy` builds the viewer and uploads both the definitions and JavaScript. Once the viewer is deployed, `make s3-infographics` syncs only the JSON definitions. These commands publish files. Keep private drafts outside this directory.
+### Website dropdown
+
+Run `make infographic-catalog` locally with Node 22.6+ to validate every definition in `data/infographics/` and generate `data/infographic-catalog.json`. Each filename must match its chart ID. The catalog contains just IDs and titles, sorted by title. Keep private drafts outside the definitions directory.
+
+Both `make s3-infographics` and `make deploy` publish the definitions and then the catalog. The latter also builds and publishes the viewer. Removing a definition from the directory removes its menu entry on the next publish. The sync leaves old S3 objects intact, so old direct links may still work.
+
+The website's `templates/threejs.html` reads the catalog on the Infographics page. Publish that template once through the darrenmackenzie website workflow. Subsequent JSON additions only need `make s3-infographics`. Choose data lists charts under Interactive charts using `?id=`. Existing choices such as Philosophy still use `?data_selected=` and work even if the catalog is unavailable.
 
 For a single-file snapshot, run `node build-infographics.mjs`. Open `dist/infographics.html` and choose History of Computing. This build embeds the definitions available at build time. Regenerate it to include edits. The HTTP viewer always requests the selected definition at runtime.
 
