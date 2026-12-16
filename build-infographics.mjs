@@ -19,11 +19,11 @@ const bundle = await rollup({
  import * as THREE from 'three'
  import {Group} from '@tweenjs/tween.js'
  import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
- import {networkSlide} from './src/drawing/educational/networkChart.ts'
+ import {networkSlide,lightNetworks} from './src/drawing/educational/networkChart.ts'
  import {presentSlides} from './src/drawing/slideGrid.ts'
  const container=document.querySelector('#c')
  const scene=new THREE.Scene()
- scene.background=new THREE.Color(0xe1e8ef)
+ lightNetworks(scene)
  const camera=new THREE.PerspectiveCamera(75,1,.1,1000)
  const renderer=new THREE.WebGLRenderer({antialias:true})
  renderer.setPixelRatio(devicePixelRatio)

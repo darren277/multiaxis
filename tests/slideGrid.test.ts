@@ -84,3 +84,27 @@ it('cancels interrupted flights and refits on resize', () => {
     expect(camera.position.z).toBeGreaterThan(z)
     controls.dispose()
 })
+
+it('returns from behind the slide without crossing the orbit target', () => {
+    const camera = new THREE.PerspectiveCamera(75, 2)
+    const controls = new OrbitControls(camera, document.createElement('canvas'))
+    const group = new Group()
+    const viewer = presentSlides(
+        new THREE.Scene(),
+        [[slide(8, 5)]],
+        camera,
+        controls,
+        group,
+    )
+    expect(controls.enableRotate).toBe(true)
+    const radius = camera.position.distanceTo(controls.target)
+    camera.position.copy(controls.target).z -= radius
+    controls.update()
+    viewer.keydown(new KeyboardEvent('keydown', { key: '1' }))
+    const now = performance.now()
+    group.update(now + 240)
+    expect(camera.position.distanceTo(controls.target)).toBeCloseTo(radius)
+    group.update(now + 600)
+    expect(camera.position.z).toBeCloseTo(radius)
+    controls.dispose()
+})

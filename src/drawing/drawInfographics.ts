@@ -12,7 +12,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
 import chart from '../../data/infographics.json'
 import { readDataSelected } from '../utils/queries'
 import { presentSlides } from './slideGrid'
-import { networkSlide } from './educational/networkChart'
+import { networkSlide, lightNetworks } from './educational/networkChart'
 
 type TreeNode = {
     id: string
@@ -362,7 +362,7 @@ function drawInfographics(
 ) {
     if (data.type === 'NEURAL_NETWORKS') {
         const { camera, controls, tweenGroup } = threejsDrawing.data
-        scene.background = new THREE.Color(0xe1e8ef)
+        lightNetworks(scene)
         threejsDrawing.data.viewer = presentSlides(
             scene,
             data.rows.map((row: string[]) =>

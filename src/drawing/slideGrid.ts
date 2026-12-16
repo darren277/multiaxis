@@ -42,6 +42,7 @@ export function layoutSlides(rows: THREE.Object3D[][], gap = 1) {
     if (!rows.length || rows.some((row) => !row.length))
         throw Error('Expected nonempty slide rows')
     const root = new THREE.Group()
+    const labels = new THREE.Group()
     let top = 0
     const slides = rows.map((row) => {
         const items = row.map((object) => {
@@ -50,7 +51,11 @@ export function layoutSlides(rows: THREE.Object3D[][], gap = 1) {
             const bounds = new THREE.Box3().setFromObject(group)
             if (bounds.isEmpty())
                 throw Error('Slide has no measurable geometry')
-            return { group, bounds, size: bounds.getSize(new THREE.Vector3()) }
+            const size = bounds.getSize(new THREE.Vector3())
+            const label: THREE.Sprite | undefined =
+                object.userData.overviewLabel
+            if (label) size.x = Math.max(size.x, label.scale.x)
+            return { group, bounds, size, label }
         })
         const height = Math.max(...items.map((i) => i.size.y))
         let left =
@@ -58,18 +63,27 @@ export function layoutSlides(rows: THREE.Object3D[][], gap = 1) {
                 items.reduce((sum, i) => sum + i.size.x, 0) +
                 gap * (row.length - 1)
             ) / 2
-        for (const { group, bounds, size } of items) {
+        for (const { group, bounds, size, label } of items) {
             group.position
                 .set(left + size.x / 2, top - height / 2, 0)
                 .sub(bounds.getCenter(new THREE.Vector3()))
             bounds.translate(group.position)
+            if (label) {
+                label.position.set(left + size.x / 2, top + 0.45, 0)
+                labels.add(label)
+            }
             root.add(group)
             left += size.x + gap
         }
-        top -= height + gap
+        top -= height + gap + (items.some((i) => i.label) ? 0.8 : 0)
         return items
     })
-    return { root, slides, overview: new THREE.Box3().setFromObject(root) }
+    return {
+        root,
+        labels,
+        slides,
+        overview: new THREE.Box3().setFromObject(root).expandByObject(labels),
+    }
 }
 
 export function frame(bounds: THREE.Box3, camera: THREE.PerspectiveCamera) {
@@ -98,9 +112,9 @@ export function presentSlides(
     controls: OrbitControls,
     tweens: Group,
 ) {
-    const { root, slides, overview } = layoutSlides(rows)
-    scene.add(root)
-    controls.enableRotate = false
+    const { root, labels, slides, overview } = layoutSlides(rows)
+    scene.add(root, labels)
+    controls.enableRotate = true
     const lengths = rows.map((row) => row.length)
     let selection = initial
     let flight: Tween<{ t: number }> | undefined
@@ -116,7 +130,12 @@ export function presentSlides(
         const { target, position } = frame(all ? overview : item.bounds, camera)
         const start = camera.position.clone(),
             from = controls.target.clone()
+        labels.visible = all
         root.children.forEach((group) => (group.visible = true))
+        // Interpolate orbit angles so returning from behind never crosses the target.
+        const orbit = new THREE.Spherical().setFromVector3(start.sub(from))
+        const distance = position.distanceTo(target)
+        const selected = rows[row][column]
         status.textContent =
             (all
                 ? 'Overview'
@@ -128,10 +147,32 @@ export function presentSlides(
                   rows[row][column].name) +
             '   |   ← → Slide   ·   ↑ ↓ Row   ·   1–' +
             lengths[row] +
-            ' Select   ·   Esc Overview'
+            ' Select   ·   Esc Overview   ·   Drag to orbit'
+        if (!all && selected.userData.legend) {
+            const legend = document.createElement('div')
+            for (const [name, color, mark] of selected.userData.legend) {
+                const entry = document.createElement('span')
+                entry.style.color = color
+                entry.textContent =
+                    '  ' +
+                    (mark === 'ring' ? '◎' : mark === 'triangle' ? '△' : '●') +
+                    ' ' +
+                    name +
+                    '  '
+                entry.style.margin = '0 6px'
+                legend.append(entry)
+            }
+            status.append(legend)
+        }
         function move({ t }: { t: number }) {
-            camera.position.lerpVectors(start, position, t)
             controls.target.lerpVectors(from, target, t)
+            camera.position
+                .setFromSphericalCoords(
+                    THREE.MathUtils.lerp(orbit.radius, distance, t),
+                    THREE.MathUtils.lerp(orbit.phi, Math.PI / 2, t),
+                    orbit.theta * (1 - t),
+                )
+                .add(controls.target)
             controls.update()
             if (t === 1 && !all)
                 root.children.forEach(
@@ -151,6 +192,10 @@ export function presentSlides(
             .onUpdate(move)
             .start()
     }
+    controls.addEventListener('start', () => {
+        flight?.stop()
+        flight?.remove()
+    })
     focus(false)
     return {
         resize: () => focus(false),

@@ -98,19 +98,38 @@ export const patterns: Record<string, Pattern> = {
     NTM: ['Neural Turing Machine', 'iii', 'hh', 'hh', 'hhh', 'o'],
 }
 type Point = { x: number; y: number; type: string }
+const sphere = new THREE.SphereGeometry(1, 40, 28)
+const link = new THREE.CylinderGeometry(0.014, 0.014, 1, 8)
+const axis = new THREE.Vector3(0, 1, 0)
+const wire = new THREE.MeshStandardMaterial({
+    color: 0xbcd6ee,
+    roughness: 0.48,
+})
+const ink = new THREE.MeshBasicMaterial({ color: 0x102238 })
+const finishes = Object.fromEntries(
+    Object.entries(cells).map(([key, [, color]]) => [
+        key,
+        new THREE.MeshStandardMaterial({
+            color,
+            roughness: 0.32,
+            metalness: 0.06,
+        }),
+    ]),
+)
+
+export function lightNetworks(scene: THREE.Scene) {
+    scene.background = new THREE.Color(0x0c1524)
+    const key = new THREE.DirectionalLight(0xfff6e9, 2.4)
+    key.position.set(-4, 6, 5)
+    const rim = new THREE.DirectionalLight(0xb9ddff, 2)
+    rim.position.set(4, 2, -5)
+    scene.add(key, rim, new THREE.HemisphereLight(0xffffff, 0x839bc0, 1.15))
+}
+
 export function networkSlide(id: string, number: number) {
     const [title, ...layers] = patterns[id]
-    const canvas = document.createElement('canvas')
-    canvas.width = 1024
-    canvas.height = 640
-    const ctx = canvas.getContext('2d')!
-    ctx.fillStyle = '#ffffff'
-    ctx.fillRect(0, 0, 1024, 640)
-    const ink = '#102238'
-    ctx.fillStyle = ink
-    ctx.textAlign = 'center'
-    ctx.font = 'bold 44px system-ui'
-    ctx.fillText(number + '   ' + title + ' (' + id + ')', 512, 66, 950)
+    const model = new THREE.Group()
+    model.name = title + ' (' + id + ')'
     const circular = layers.length === 1
     const step = Math.min(
         id === 'NTM' ? 116 : 132,
@@ -134,34 +153,38 @@ export function networkSlide(id: string, number: number) {
             }
         }),
     )
-    ctx.strokeStyle = ink
-    ctx.lineWidth = 3
+    const point = (a: Point) =>
+        new THREE.Vector3((a.x - 512) / 132, (321 - a.y) / 132, 0)
     function line(a: Point, b: Point) {
-        ctx.beginPath()
-        ctx.moveTo(a.x, a.y)
-        ctx.lineTo(b.x, b.y)
-        ctx.stroke()
+        const start = point(a),
+            end = point(b)
+        const direction = end.clone().sub(start)
+        const edge = new THREE.Mesh(link, wire)
+        edge.position.lerpVectors(start, end, 0.5)
+        edge.scale.y = direction.length()
+        edge.quaternion.setFromUnitVectors(axis, direction.normalize())
+        model.add(edge)
     }
-    function circle(x: number, y: number, r: number) {
-        ctx.beginPath()
-        ctx.arc(x, y, r, 0, 2 * Math.PI)
-    }
-    function cell({ x, y, type }: Point, r: number) {
-        const [, color, mark] = cells[type]
-        ctx.fillStyle = color
-        circle(x, y, r)
-        ctx.fill()
-        if (mark === 'ring') {
-            circle(x, y, r * 0.61)
-            ctx.stroke()
-        }
-        if (mark === 'triangle') {
-            ctx.beginPath()
-            ctx.moveTo(x, y - r * 0.68)
-            ctx.lineTo(x + r * 0.62, y + r * 0.46)
-            ctx.lineTo(x - r * 0.62, y + r * 0.46)
-            ctx.closePath()
-            ctx.stroke()
+    function cell(a: Point) {
+        const node = new THREE.Mesh(sphere, finishes[a.type])
+        node.position.copy(point(a))
+        node.scale.setScalar((radius / 132) * 0.77)
+        node.name = cells[a.type][0]
+        model.add(node)
+        const mark = cells[a.type][2]
+        if (mark) {
+            const geometry = new THREE.TorusGeometry(
+                0.58,
+                0.053,
+                8,
+                mark === 'ring' ? 40 : 3,
+            )
+            for (const side of [-1, 1]) {
+                const badge = new THREE.Mesh(geometry, ink)
+                badge.rotation.z = Math.PI / 2
+                badge.position.z = side * (mark === 'ring' ? 0.82 : 0.96)
+                node.add(badge)
+            }
         }
     }
     const nodes = columns.flat()
@@ -220,20 +243,37 @@ export function networkSlide(id: string, number: number) {
                     line(a, b)
                 })
                 if (['RNN', 'LSTM', 'GRU'].includes(id) && x > 0 && x < 3) {
-                    circle(a.x, a.y - radius * 1.13, radius * 0.51)
-                    ctx.stroke()
+                    const loop = new THREE.Mesh(
+                        new THREE.TorusGeometry(0.135, 0.014, 8, 32),
+                        wire,
+                    )
+                    loop.position.copy(point(a))
+                    loop.position.y += 0.265
+                    model.add(loop)
                     if (i) line(a, col[i - 1])
                 }
                 if (id === 'DRN' && i === 0 && [1, 3, 5].includes(x)) {
-                    ctx.beginPath()
-                    ctx.moveTo(a.x, a.y)
-                    ctx.quadraticCurveTo(
-                        a.x + step,
-                        a.y - step,
-                        a.x + 2 * step,
-                        a.y,
+                    const start = point(a),
+                        end = point(columns[x + 2][0])
+                    const peak = start
+                        .clone()
+                        .lerp(end, 0.5)
+                        .add(new THREE.Vector3(0, 1, 0.45))
+                    model.add(
+                        new THREE.Mesh(
+                            new THREE.TubeGeometry(
+                                new THREE.QuadraticBezierCurve3(
+                                    start,
+                                    peak,
+                                    end,
+                                ),
+                                32,
+                                0.015,
+                                8,
+                            ),
+                            wire,
+                        ),
                     )
-                    ctx.stroke()
                 }
             }),
         )
@@ -249,31 +289,23 @@ export function networkSlide(id: string, number: number) {
             }
         }
     }
-    nodes.forEach((a) => cell(a, radius))
-    const types = [...new Set(nodes.map((n) => n.type))]
-    ctx.font = '24px system-ui'
-    ctx.textAlign = 'left'
-    types.forEach((type, i) => {
-        const width = 984 / types.length,
-            x = 20 + width * i
-        cell({ type, x: x + 16, y: 572 }, 14)
-        ctx.fillStyle = ink
-        ctx.fillText(cells[type][0], x + 42, 580, width - 48)
-    })
-    ctx.textAlign = 'center'
-    ctx.fillStyle = '#53667a'
-    ctx.font = '18px system-ui'
-    ctx.fillText(
-        'Adapted from © 2016 Fjodor van Veen  ·  Asimov Institute',
-        512,
-        623,
+    nodes.forEach(cell)
+    model.userData.legend = [...new Set(nodes.map((n) => n.type))].map(
+        (type) => cells[type],
     )
+    // Overview labels belong to the layout, outside the model's orbit bounds.
+    const canvas = document.createElement('canvas')
+    canvas.width = 1024
+    canvas.height = 96
+    const ctx = canvas.getContext('2d')!
+    ctx.font = '600 54px system-ui'
+    ctx.fillStyle = '#eef6ff'
+    ctx.textAlign = 'center'
+    ctx.fillText(number + '   ' + model.name, 512, 66, 1000)
     const map = new THREE.CanvasTexture(canvas)
     map.colorSpace = THREE.SRGBColorSpace
-    const mesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(8, 5),
-        new THREE.MeshBasicMaterial({ map, toneMapped: false }),
-    )
-    mesh.name = title + ' (' + id + ')'
-    return mesh
+    const label = new THREE.Sprite(new THREE.SpriteMaterial({ map }))
+    label.scale.set(5.4, 0.51, 1)
+    model.userData.overviewLabel = label
+    return model
 }
