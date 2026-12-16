@@ -345,6 +345,16 @@ export function presentChart(
                 change({ ...view, kind: 'plane' }),
             )
         } else {
+            const intro = d.intro
+            if (kind === 'overview' && intro) {
+                const guide = element(bottom, 'div', intro.text)
+                button(
+                    guide,
+                    'Start →',
+                    () => change(select(byId.get(intro.start)!)),
+                    z.colors[0],
+                )
+            }
             element(
                 bottom,
                 'strong',

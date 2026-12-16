@@ -4,6 +4,7 @@ export type Definition = {
     version: 1
     id: string
     title: string
+    intro?: { text: string; start: string }
     axes: {
         x: Category
         y: Axis & { origin: number; step: number }
@@ -124,6 +125,11 @@ export function compileDefinition(input: unknown, id: string) {
         z.values.every((_, p) => items.some((i) => i.plane === p)),
         'Each plane needs at least one entity',
     )
+    if (d.intro !== undefined)
+        check(
+            text(d.intro?.text) && ids.has(d.intro.start),
+            'Invalid introduction or start entity',
+        )
     for (const link of d.links)
         check(
             link &&
