@@ -1,5 +1,25 @@
 # multiaxis
 
+## Infographics
+
+Run `node build-infographics.mjs` and open `dist/infographics.html` directly.
+For the Flask gallery, run `npm run build` and visit `/threejs/infographics`.
+
+The viewer opens on the complete chart. Press 1 to focus the first diagram.
+Left and Right stay within the row. Up and Down remember the preferred
+column through shorter rows. Digits 1–9 select within the current row.
+Escape returns to the overview and retains the current row.
+
+Edit `data/infographics.json` to reorder diagrams. The pattern keys refer to
+`src/drawing/educational/networkChart.ts`, adapted from Fjodor van Veen’s
+2016 Asimov Institute chart. Connections are schematic.
+
+For other subjects, pass rows of distinct, named Three.js objects to
+`presentSlides(scene, rows, camera, controls, tweenGroup)` in
+`src/drawing/slideGrid.ts`. Finish loading geometry before measuring it.
+Forward keydown and resize events to the returned viewer, updating the
+camera aspect first. Advance the tween group in the render loop.
+
 ## TS
 
 `tsc`.
