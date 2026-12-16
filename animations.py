@@ -420,7 +420,7 @@ ANIMATIONS_DICT = {
     'infographics': {
         'name': 'Infographics',
         'custom_css': 'main.threejs { min-height: 0; margin-bottom: 64px; } .threejs-container { height: 100%; overflow: hidden; }',
-        'data_sources': ['infographics'],
+        'data_sources': ['neuralnetworks'],
         'custom_meta': dict(),
         'category': 'Educational',
     },

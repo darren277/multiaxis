@@ -9,6 +9,8 @@ import * as NEURAL_NETWORKS from './educational/neuralNetworks'
 import { drawGraphV2 } from './drawGraph'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
 
+import chart from '../../data/infographics.json'
+import { readDataSelected } from '../utils/queries'
 import { presentSlides } from './slideGrid'
 import { networkSlide } from './educational/networkChart'
 
@@ -537,13 +539,24 @@ function drawInfographics(
 
 const infographicsDrawing = {
     sceneElements: [],
-    drawFuncs: [
-        {
-            func: drawInfographics,
-            dataSrc: 'infographics',
-            dataType: 'json',
-        },
-    ],
+    get drawFuncs() {
+        // The site keeps legacy infographics and mlchooser JSON separately.
+        if (readDataSelected() === 'neuralnetworks') {
+            return [
+                {
+                    func: (scene: THREE.Scene, drawing: ThreeJSDrawing) =>
+                        drawInfographics(scene, chart, drawing),
+                },
+            ]
+        }
+        return [
+            {
+                func: drawInfographics,
+                dataSrc: 'infographics',
+                dataType: 'json',
+            },
+        ]
+    },
     eventListeners: {
         resize: (_e: Event, other: any) => other.data.viewer?.resize(),
         keydown: (e: KeyboardEvent, other: any) => {

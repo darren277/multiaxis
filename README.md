@@ -3,6 +3,11 @@
 ## Infographics
 
 Run `node build-infographics.mjs` and open `dist/infographics.html` directly.
+For the same bundle used by the website, run `npm run build` then
+`python preview_infographics.py` and open the printed URL (default port 8188).
+Use `--port 0` to pick a free port. The website selects the bundled chart via
+`/threejs/infographics?data_selected=neuralnetworks`.
+
 For the Flask gallery, run `npm run build` and visit `/threejs/infographics`.
 
 The viewer opens on the complete chart. Press 1 to focus the first diagram.
