@@ -1,0 +1,67 @@
+# JSON infographics · version 1
+
+## Try the viewer
+
+Run `npm run build`, then `python preview_infographics.py`. The default preview uses port 8188.
+
+- [All three planes](http://127.0.0.1:8188/infographics.html?id=history-of-computing)
+- [Software foundations](http://127.0.0.1:8188/infographics.html?id=history-of-computing&plane=Software%20foundations)
+- [Unix](http://127.0.0.1:8188/infographics.html?id=history-of-computing&entity=unix)
+
+The hosted route is `/threejs/infographics?id=history-of-computing`. A supplied `id` takes precedence over the legacy data selector. The viewer uses an exact plane name or an entity ID. Entity takes priority. The URL follows navigation, so you can copy a view.
+
+The example covers selected events from 1947 through 1995. X groups events by domain. Y increases downward in five-year periods. Z moves from hardware through software foundations to applications. Columns and planes reflect editorial choices. A link marked “compare” invites comparison without claiming historical influence. The date on a card refers to the event in the description, which can be a demonstration, publication or release.
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| Hover | Read the title, date and coordinates. Highlight connections. |
+| Click a card or a plane title | Focus that milestone or isolate that plane |
+| Click a relationship | Follow it, including across planes |
+| Left / Right | Move through occupied columns in the current row |
+| Up / Down | Move to the next occupied period, preferring the same column |
+| 1–9 | Select the nth occupied column in the current row |
+| Page Up / Page Down | Change planes, preferring the closest period and then the closest domain |
+| Shift + 1–9 | Jump directly to a numbered plane |
+| Enter / Escape | Move in or out one level |
+| Home / Backspace | Show everything or return to the last visited view |
+| Drag / wheel / right-drag | Orbit, zoom or pan |
+
+## Add a definition
+
+Save a UTF-8 file named `data/infographics/studio.json` with the example below. Visit `/infographics.html?id=studio` on the preview server. No menu entry or build is needed for a new JSON file.
+
+```json
+{
+  "version": 1,
+  "id": "studio",
+  "title": "Studio experiments",
+  "axes": {
+    "x": {"field":"medium","label":"Medium","values":["Sound","Image"],"spacing":9},
+    "y": {"field":"round","label":"Round","origin":1,"step":1,"spacing":3.3},
+    "z": {"field":"stage","label":"Stage","values":["Sketch","Production"],"spacing":25,"colors":["#63dfcf","#ffc576"]}
+  },
+  "entities": [
+    {"id":"loop","title":"Loop","description":"A four-bar motif.","coordinates":{"medium":"Sound","round":1,"stage":"Sketch"}},
+    {"id":"cut","title":"First cut","description":"A sequence edited to the beat.","coordinates":{"medium":"Image","round":2,"stage":"Production"}}
+  ],
+  "links": [{"from":"loop","relation":"sets the rhythm for","to":"cut"}]
+}
+```
+
+- File and entity identifiers use up to 64 lowercase letters, digits and hyphens, starting with a letter. The document ID must match the filename.
+- X and Z values are unique ordered labels. Each Z plane needs a six-digit hex color and at least one entity. Spacing is in Three.js world units. Start with the supplied values, then adjust Z spacing for the width of your chart.
+- Each axis reads its own named field from every entity's coordinates. The row is `floor((value - origin) / step)`. Each combination of column, row and plane holds one entity. For a collision, decrease the step or add a category.
+- Each link names two distinct existing entities and a relation read from source to target. An empty links array is valid.
+- Optionally include a top-level `sources` object mapping short names to HTTPS URLs. Set an entity's `source` to one of those names. See [History of Computing](data/infographics/history-of-computing.json) for an example.
+- Version 1 draws camera-facing cards in 3D space. Its current limits are 500 entities, 5,000 links and 500 column/plane combinations. Start with a few dozen cards for readability. The existing neural network and philosophy scenes still use their own renderers.
+
+## Serving definitions
+
+The [loader](src/drawing/infographics/viewer.ts) fetches `./data/infographics/<id>.json` relative to the page. A database-backed endpoint could return the same JSON at that URL. [Validation and coordinate mapping](src/drawing/infographics/definition.ts) run before scene creation.
+
+For the current site, `make deploy` builds the viewer and uploads both the definitions and JavaScript. Once the viewer is deployed, `make s3-infographics` syncs only the JSON definitions. These commands publish files. Keep private drafts outside this directory.
+
+For a single-file snapshot, run `node build-infographics.mjs`. Open `dist/infographics.html` and choose History of Computing. This build embeds the definitions available at build time. Regenerate it to include edits. The HTTP viewer always requests the selected definition at runtime.
+
