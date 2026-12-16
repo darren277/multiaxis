@@ -7,7 +7,7 @@ export type Definition = {
     intro?: { text: string; start: string }
     axes: {
         x: Category
-        y: Axis & { origin: number; step: number }
+        y: Axis & { origin: number; step: number; labels?: string[] }
         z: Category & { colors: string[] }
     }
     entities: {
@@ -79,6 +79,11 @@ export function compileDefinition(input: unknown, id: string) {
             x.values.length * z.values.length <= 500,
         'Definition exceeds viewer capacity',
     )
+    if (y.labels !== undefined)
+        check(
+            Array.isArray(y.labels) && y.labels.every(text),
+            'Invalid row labels',
+        )
     const ids = new Set<string>(),
         occupied = new Set<string>()
     const items = d.entities.map((e) => {
@@ -104,6 +109,11 @@ export function compileDefinition(input: unknown, id: string) {
             'Unknown coordinate on ' + e.id,
         )
         const row = Math.floor((value - y.origin) / y.step)
+        if (y.labels)
+            check(
+                row >= 0 && row < y.labels.length,
+                'Missing row label for ' + e.id,
+            )
         const cell = [col, row, plane].join('/')
         check(
             Number.isSafeInteger(row) && !occupied.has(cell),
