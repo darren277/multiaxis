@@ -28,7 +28,7 @@ export default {
         {
             name: 'chart-data',
             transform(source, id) {
-                if (id.replaceAll('\\', '/').endsWith('/data/infographics.json')) {
+                if (id.endsWith('helvetiker_regular.typeface.json') || id.replaceAll('\\', '/').endsWith('/data/infographics.json')) {
                     return { code: 'export default ' + JSON.stringify(JSON.parse(source)), map: null }
                 }
             }

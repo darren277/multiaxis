@@ -20,6 +20,7 @@ const bundle = await rollup({
  import {Group} from '@tweenjs/tween.js'
  import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
  import {networkSlide,lightNetworks} from './src/drawing/educational/networkChart.ts'
+ import {philosophySlides} from './src/drawing/educational/philosophy.ts'
  import {presentSlides} from './src/drawing/slideGrid.ts'
  const container=document.querySelector('#c')
  const scene=new THREE.Scene()
@@ -36,14 +37,17 @@ const bundle = await rollup({
  renderer.setSize(container.clientWidth,container.clientHeight)
  }
  size()
- const rows=(${chart}).rows.map(row=>row.map((id,i)=>networkSlide(id,i+1)))
- const viewer=presentSlides(scene,rows,camera,controls,group)
+ const philosophy=location.hash==="#philosophy"
+ const rows=philosophy?philosophySlides():(${chart}).rows.map(row=>row.map((id,i)=>networkSlide(id,i+1)))
+ const viewer=presentSlides(scene,rows,camera,controls,group,philosophy?{x:7.6,y:2.65}:undefined)
  window.addEventListener('keydown',viewer.keydown)
  window.addEventListener('resize',()=>{size();viewer.resize()})
  renderer.setAnimationLoop(t=>{group.update(t);renderer.render(scene,camera)})
  `
             },
             transform(code, id) {
+                if (id.endsWith('helvetiker_regular.typeface.json'))
+                    return 'export default ' + code
                 if (id.endsWith('.ts'))
                     return ts.transpileModule(code, {
                         compilerOptions: {
@@ -53,7 +57,7 @@ const bundle = await rollup({
                     }).outputText
             },
         },
-        nodeResolve(),
+        nodeResolve({ extensions: ['.ts', '.js', '.json', '.mjs'] }),
     ],
 })
 const { output } = await bundle.generate({ format: 'iife' })

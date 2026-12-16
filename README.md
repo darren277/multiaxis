@@ -8,6 +8,14 @@ For the same bundle used by the website, run `npm run build` then
 Use `--port 0` to pick a free port. The website selects the bundled chart via
 `/threejs/infographics?data_selected=neuralnetworks`.
 
+Select **Philosophy** in the preview header or use `/infographics.html#philosophy`.
+On the website the URL is `/threejs/infographics?data_selected=philosophy`.
+Cream labels are individuals. Teal labels are schools, traditions or fields.
+Click a name, then follow its incoming (←) or outgoing (→) links.
+Numbers count occupied positions from the left. Vertical moves use the closest
+occupied column and preserve your preferred column across gaps.
+Edit `src/drawing/educational/philosophy.ts` for the sparse rows and directed links.
+
 For the Flask gallery, run `npm run build` and visit `/threejs/infographics`.
 
 Drag to orbit, scroll to zoom, and right-drag to pan. Slide centers share the XY plane.

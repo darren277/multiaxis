@@ -7,14 +7,22 @@
     <meta name="data_selected" content="neuralnetworks">
     <title>Neural Networks · Multiaxis</title>
     <style>
-        body { margin: 0; background: #e1e8ef; color: #102238; font: 16px system-ui; }
+        body { margin: 0; background: #0c1524; color: #eef6ff; font: 16px system-ui; }
         h1 { margin: 0; font-size: 22px; line-height: 48px; text-align: center; }
+        a {color:inherit; text-decoration:none} a:hover {text-decoration:underline} a[aria-current] {color:#69e3d4}
         #c { position: relative; height: calc(100dvh - 116px); overflow: hidden; }
     </style>
     <script type="module" src="./dist/main.js"></script>
 </head>
 <body>
-    <h1>Neural Networks</h1>
+    <h1><a href="#neuralnetworks">Neural Networks</a> · <a href="#philosophy">Philosophy</a></h1>
+    <script>
+        const topic = location.hash === '#philosophy' ? 'philosophy' : 'neuralnetworks'
+        document.querySelector('meta[name="data_selected"]').content = topic
+        document.querySelector('a[href="#'+topic+'"]').setAttribute('aria-current','page')
+        document.title = document.querySelector('a[href="#'+topic+'"]').textContent + ' · Multiaxis'
+        window.addEventListener('hashchange', () => location.reload())
+    </script>
     <main id="c"></main>
 </body>
 </html>

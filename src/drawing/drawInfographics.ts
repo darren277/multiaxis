@@ -9,6 +9,7 @@ import * as NEURAL_NETWORKS from './educational/neuralNetworks'
 import { drawGraphV2 } from './drawGraph'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls'
 
+import { philosophySlides } from './educational/philosophy'
 import chart from '../../data/infographics.json'
 import { readDataSelected } from '../utils/queries'
 import { presentSlides } from './slideGrid'
@@ -541,6 +542,24 @@ const infographicsDrawing = {
     sceneElements: [],
     get drawFuncs() {
         // The site keeps legacy infographics and mlchooser JSON separately.
+        if (readDataSelected() === 'philosophy') {
+            return [
+                {
+                    func: (scene: THREE.Scene, drawing: ThreeJSDrawing) => {
+                        const { camera, controls, tweenGroup } = drawing.data
+                        lightNetworks(scene)
+                        drawing.data.viewer = presentSlides(
+                            scene,
+                            philosophySlides(),
+                            camera,
+                            controls,
+                            tweenGroup,
+                            { x: 7.6, y: 2.65 },
+                        )
+                    },
+                },
+            ]
+        }
         if (readDataSelected() === 'neuralnetworks') {
             return [
                 {
