@@ -2,7 +2,7 @@ type Axis = { label: string; field: string; spacing: number }
 type Category = Axis & { values: string[] }
 export type Definition = {
     version: 1
-    layout?: 'geographic' | 'hierarchy'
+    layout?: 'timeline' | 'geographic' | 'hierarchy'
     id: string
     title: string
     intro?: { text: string; start: string }
@@ -20,7 +20,12 @@ export type Definition = {
         source?: string
     }[]
     sources?: Record<string, string>
-    links: { from: string; relation: string; to: string }[]
+    links: {
+        kind?: 'influence' | 'comparison'
+        from: string
+        relation: string
+        to: string
+    }[]
 }
 export function validId(id: string) {
     return /^[a-z][a-z0-9-]{0,63}$/.test(id)
@@ -32,8 +37,9 @@ const text = (v: unknown) => typeof v === 'string' && !!v.trim()
 export function compileDefinition(input: unknown, id: string) {
     let d = input as Definition
     const geo = d?.layout === 'geographic'
+    const timeline = d?.layout === 'timeline'
     check(
-        geo || d?.layout === 'hierarchy' || d?.layout === undefined,
+        timeline || geo || d?.layout === 'hierarchy' || d?.layout === undefined,
         'Unknown layout',
     )
     // Supply the unused grid defaults internally for geographic charts.
@@ -64,7 +70,7 @@ export function compileDefinition(input: unknown, id: string) {
         new Set([x.field, y.field, z.field]).size === 3,
         'Axis fields must be different',
     )
-    if (geo) {
+    if (geo || timeline) {
         const starts = z.starts
         check(
             Array.isArray(starts) &&
@@ -78,10 +84,23 @@ export function compileDefinition(input: unknown, id: string) {
                 ),
             'Expected chronological period starts',
         )
-        check(
-            x.spacing === y.spacing,
-            'Use equal longitude and latitude spacing',
-        )
+        if (timeline) {
+            const span = periodSpan(starts)
+            check(
+                starts.length >= 2 &&
+                    starts[0] === y.origin &&
+                    starts.every((v, i) => v === y.origin + i * span) &&
+                    Number.isSafeInteger(y.step) &&
+                    span % y.step === 0 &&
+                    span / y.step <= 100 &&
+                    !y.labels,
+                'Expected equal timeline periods with whole rows',
+            )
+        } else
+            check(
+                x.spacing === y.spacing,
+                'Use equal longitude and latitude spacing',
+            )
     }
     for (const axis of geo ? [z] : [x, z])
         check(
@@ -150,9 +169,11 @@ export function compileDefinition(input: unknown, id: string) {
         const col = geo
             ? Number(horizontal)
             : x.values.indexOf(horizontal as string)
-        const plane = geo
-            ? periodIndex(z.starts!, Number(depth))
-            : z.values.indexOf(depth as string)
+        const plane = timeline
+            ? periodIndex(z.starts!, Number(vertical))
+            : geo
+              ? periodIndex(z.starts!, Number(depth))
+              : z.values.indexOf(depth as string)
         const value = geo ? depth : vertical
         check(
             plane >= 0 &&
@@ -161,9 +182,17 @@ export function compileDefinition(input: unknown, id: string) {
                 Number.isFinite(value),
             'Unknown coordinate on ' + e.id,
         )
+        if (timeline)
+            check(
+                Number.isSafeInteger(value) &&
+                    value < y.origin + z.values.length * periodSpan(z.starts!),
+                'Year outside timeline on ' + e.id,
+            )
         const row = geo
             ? -Number(vertical)
-            : Math.floor((value - y.origin) / y.step)
+            : Math.floor(
+                  (value - (timeline ? z.starts![plane] : y.origin)) / y.step,
+              )
         if (y.labels)
             check(
                 row >= 0 && row < y.labels.length,
@@ -190,8 +219,8 @@ export function compileDefinition(input: unknown, id: string) {
         z.values.every((_, p) => items.some((i) => i.plane === p)),
         'Each plane needs at least one entity',
     )
+    const byId = new Map(items.map((i) => [i.id, i]))
     if (d.layout === 'hierarchy') {
-        const byId = new Map(items.map((i) => [i.id, i]))
         // Every step toward a root strictly decreases depth, ruling out cycles.
         for (const item of items) {
             const parent = item.parent && byId.get(item.parent)
@@ -208,7 +237,7 @@ export function compileDefinition(input: unknown, id: string) {
             text(d.intro?.text) && ids.has(d.intro.start),
             'Invalid introduction or start entity',
         )
-    for (const link of d.links)
+    for (const link of d.links) {
         check(
             link &&
                 ids.has(link.from) &&
@@ -217,6 +246,14 @@ export function compileDefinition(input: unknown, id: string) {
                 text(link.relation),
             'Invalid relationship',
         )
+        if (timeline)
+            check(
+                link.kind === 'comparison' ||
+                    (link.kind === 'influence' &&
+                        byId.get(link.from)!.value <= byId.get(link.to)!.value),
+                'Expected comparison or chronological influence',
+            )
+    }
     return { definition: d, items }
 }
 export type Chart = ReturnType<typeof compileDefinition>
@@ -242,6 +279,9 @@ export function ancestry(chart: Chart, item: Item) {
 export function select(item: Item, kind: View['kind'] = 'entity'): View {
     return { item, kind, preferred: item.col }
 }
+export function periodSpan(starts: number[]) {
+    return starts[1] - starts[0]
+}
 export function periodIndex(starts: number[], year: number) {
     return starts.filter((start) => start <= year).length - 1
 }
@@ -262,6 +302,7 @@ export function navigate3D(chart: Chart, view: View, key: string): View {
         definition: { axes },
     } = chart
     const geo = chart.definition.layout === 'geographic'
+    const timeline = chart.definition.layout === 'timeline'
     if (key === 'Home') return { ...view, kind: 'overview' }
     if (key === 'Escape')
         return { ...view, kind: kind === 'entity' ? 'plane' : 'overview' }
@@ -272,10 +313,17 @@ export function navigate3D(chart: Chart, view: View, key: string): View {
             ? Number(key.slice(5)) - 1
             : item.plane + (key === 'PageUp' ? -1 : 1)
         const score = (e: Item) =>
-            geo
-                ? distance(view.anchor ?? item, e)
-                : Math.abs(e.row - item.row) * axes.x.values.length +
-                  Math.abs(e.col - preferred)
+            timeline
+                ? Math.abs(e.col - preferred) * periodSpan(axes.z.starts!) +
+                  Math.abs(
+                      e.value -
+                          item.value -
+                          (plane - item.plane) * periodSpan(axes.z.starts!),
+                  )
+                : geo
+                  ? distance(view.anchor ?? item, e)
+                  : Math.abs(e.row - item.row) * axes.x.values.length +
+                    Math.abs(e.col - preferred)
         const nearest = items
             .filter((e) => e.plane === plane)
             .sort((a, b) => score(a) - score(b))[0]
@@ -308,6 +356,26 @@ export function navigate3D(chart: Chart, view: View, key: string): View {
         return next ? select(next) : view
     }
     const layer = items.filter((i) => i.plane === item.plane)
+    if (timeline) {
+        const vertical = key === 'ArrowUp' || key === 'ArrowDown'
+        const sign = key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 1
+        const candidates = vertical
+            ? items.filter(
+                  (i) =>
+                      i.col === item.col && sign * (i.value - item.value) > 0,
+              )
+            : key === 'ArrowLeft' || key === 'ArrowRight'
+              ? layer.filter((i) => sign * (i.col - item.col) > 0)
+              : layer.filter((i) => i.col === Number(key) - 1)
+        const next = candidates.sort(
+            (a, b) =>
+                Math.abs(a.col - item.col) - Math.abs(b.col - item.col) ||
+                Math.abs(a.value - item.value) -
+                    Math.abs(b.value - item.value) ||
+                a.value - b.value,
+        )[0]
+        return next ? select(next) : view
+    }
     if (geo) {
         if (/^[1-9]$/.test(key)) {
             const next = layer.sort((a, b) => a.col - b.col)[Number(key) - 1]
