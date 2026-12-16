@@ -108,7 +108,7 @@ def serve_threejs(animation):
         threejs_drawings=viz,
         grouped_nav_items=ordered_grouped_nav_items,
         #main_js_path='./src/main.js',
-        main_js_path = '/src/main.js',
+        main_js_path = '/scripts/bundled/main.js' if animation == 'infographics' else '/src/main.js',
         data_selected=data_selected,
         importmap=json.dumps(importmap, indent=4),
     )
