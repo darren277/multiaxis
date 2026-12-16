@@ -2,6 +2,9 @@
 
 ## Infographics
 
+[History of Intellectual Development](http://127.0.0.1:8188/infographics.html?id=history-of-intellectual-development)
+aligns five disciplinary timelines by decade. Follow gold links for influence or violet links for comparisons.
+
 [Structure of Knowledge](http://127.0.0.1:8188/infographics.html?id=structure-of-knowledge)
 explores five disciplines through theory, evidence and design. Follow a hierarchy or use gold links to compare fields.
 

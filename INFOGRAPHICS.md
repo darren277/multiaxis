@@ -12,6 +12,21 @@ The hosted route is `/threejs/infographics?id=history-of-computing`. A supplied 
 
 The example covers selected events from 1947 through 1995. X groups events by domain. Y increases downward in five-year periods. Z moves from hardware through software foundations to applications. Columns and planes reflect editorial choices. A link marked “compare” invites comparison without claiming historical influence. The date on a card refers to the event in the description, which can be a demonstration, publication or release.
 
+## History of Intellectual Development
+
+[Explore the 1600s](http://127.0.0.1:8188/infographics.html?id=history-of-intellectual-development),
+[see connections across centuries](http://127.0.0.1:8188/infographics.html?id=history-of-intellectual-development&view=overview)
+or [start with Malthus](http://127.0.0.1:8188/infographics.html?id=history-of-intellectual-development&entity=malthus) and follow the gold link to Darwin.
+
+The [definition](data/infographics/history-of-intellectual-development.json) covers selected milestones from 1600 through 1999, mostly in European and North American intellectual history. The dates refer to particular works or events. Discipline assignments are editorial. Gold links indicate a direction of influence. Violet links suggest comparisons without implying transmission. Filter lines on the map, hover for neighbors, or open a card for its source and all related milestones across centuries.
+
+- Up and down follow earlier and later milestones in a discipline across century boundaries.
+- Left and right select the closest year in the next populated discipline on this plane. Keys 1–5 select a discipline directly.
+- Page Up and Page Down move between centuries. Shift + 1–4 jumps to a century. Home shows the stack. Escape steps out.
+- Use `&year=1859` to open the containing century or `&entity=darwin` for the milestone.
+
+For another `layout: "timeline"` chart, use X categories for lanes and Y for integer years. Z uses at least two equally spaced `starts` beginning at the Y origin. Each period spans the difference between starts, including the last period. The Y step must divide it into at most 100 rows. Supply only X and Y coordinates per entity. The viewer derives Z and allows one event per lane per row on each plane. Each link needs a `relation` and a `kind` of `comparison` or `influence`. Influence runs from earlier to later or within the same year.
+
 ## Structure of Knowledge
 
 [Open Theory](http://127.0.0.1:8188/infographics.html?id=structure-of-knowledge),
