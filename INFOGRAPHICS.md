@@ -12,6 +12,22 @@ The hosted route is `/threejs/infographics?id=history-of-computing`. A supplied 
 
 The example covers selected events from 1947 through 1995. X groups events by domain. Y increases downward in five-year periods. Z moves from hardware through software foundations to applications. Columns and planes reflect editorial choices. A link marked “compare” invites comparison without claiming historical influence. The date on a card refers to the event in the description, which can be a demonstration, publication or release.
 
+## Structure of Knowledge
+
+[Open Theory](http://127.0.0.1:8188/infographics.html?id=structure-of-knowledge),
+[see all three approaches](http://127.0.0.1:8188/infographics.html?id=structure-of-knowledge&view=overview)
+or [start at Bridge edge](http://127.0.0.1:8188/infographics.html?id=structure-of-knowledge&entity=bridge).
+The [definition](data/infographics/structure-of-knowledge.json) presents one way to organize knowledge around connections. Its placements are editorial. For example, cognitive science has a home here under Psychology and a comparison with Graph theory.
+
+- Left and Right change subject at a given depth. Page Up and Page Down compare theory, evidence and design. Try Bridge edge → Degree count → Alternate route.
+- Up follows the parent. Down returns along the branch you came from, otherwise preferring a child in the same plane. Click a parent in the path or choose a narrower topic under Explore.
+- Gold curves and gold buttons compare subjects in either direction. Try Bridge edge → Weak ties to compare a graph property with a social relationship. Backspace retraces your steps.
+- Filter the lines with **Hierarchy**, **Cross-fields** or **Both**. Press Home to see relationships that cross planes.
+
+### Hierarchy definitions
+
+Set `layout` to `hierarchy` and use the ordinary grid axes. Row zero holds roots. Give each other entity a `parent` ID in the previous row. A parent may be on another plane. The viewer repeats it for context in the isolated child plane. Keep its projected cell clear. Parent references must ascend exactly one row, preventing cycles. Put comparisons in `links`, where cycles are allowed. Write the relationship as a shared topic that reads naturally from either end.
+
 ## History of Civilization
 
 [Open the first map](http://127.0.0.1:8188/infographics.html?id=history-of-civilization),

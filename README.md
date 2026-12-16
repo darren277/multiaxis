@@ -2,6 +2,9 @@
 
 ## Infographics
 
+[Structure of Knowledge](http://127.0.0.1:8188/infographics.html?id=structure-of-knowledge)
+explores five disciplines through theory, evidence and design. Follow a hierarchy or use gold links to compare fields.
+
 [History of Civilization](http://127.0.0.1:8188/infographics.html?id=history-of-civilization)
 maps 30 sites across five periods. Use Page Up / Page Down to follow a region through time.
 
