@@ -1,5 +1,8 @@
 import { worldMap, annotate, pin, coordinates, yearText } from './geography'
 import { periodIndex } from './definition'
+import { hierarchyScene, comparisonColor } from './hierarchy'
+import type { LinkFilter } from './hierarchy'
+import { ancestry } from './definition'
 import * as T from 'three'
 import { Tween, Group, Easing } from '@tweenjs/tween.js'
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -98,6 +101,7 @@ export function presentChart(
 ) {
     const { items, definition: d } = chart
     const { x, y, z } = d.axes
+    const hierarchical = d.layout === 'hierarchy'
     const geo = d.layout === 'geographic'
     const canvas = controls.domElement!
     const host = canvas.parentElement!
@@ -119,7 +123,9 @@ export function presentChart(
           ? select(first(layer), 'plane')
           : select(
                 first(0),
-                geo && params.get('view') !== 'overview' ? 'plane' : 'overview',
+                (geo || hierarchical) && params.get('view') !== 'overview'
+                    ? 'plane'
+                    : 'overview',
             )
     document.title = d.title + ' · Multiaxis'
     scene.background = new T.Color(navy)
@@ -217,13 +223,25 @@ export function presentChart(
         cards.set(i, card)
         picks.set(card, select(i))
     })
+    const tree = hierarchical
+        ? hierarchyScene(chart, scene, cards, picks)
+        : undefined
+    let filter: LinkFilter = 'Both'
     const links = d.links.map((link) => {
         const a = byId.get(link.from)!,
             b = byId.get(link.to)!
+        const start = position(a),
+            end = position(b)
+        const bend = start.clone().lerp(end, 0.5)
+        bend.y += y.spacing * (a.row === b.row ? 0.86 : 0.4)
+        bend.z += y.spacing * 0.6
+        const points = tree
+            ? new T.QuadraticBezierCurve3(start, bend, end).getPoints(36)
+            : [start, end]
         const line = new T.Line(
-            new T.BufferGeometry().setFromPoints([position(a), position(b)]),
+            new T.BufferGeometry().setFromPoints(points),
             new T.LineBasicMaterial({
-                color: z.colors[a.plane],
+                color: tree ? comparisonColor : z.colors[a.plane],
                 transparent: true,
                 opacity: 0.45,
                 depthWrite: false,
@@ -242,6 +260,24 @@ export function presentChart(
             'display:none;pointer-events:none;z-index:55;text-align:left;max-width:300px;transform:none',
     )
     function highlight(item?: Item) {
+        tree?.highlight(item)
+        if (tree) {
+            const path = item ? ancestry(chart, item) : []
+            const related = new Set(
+                links
+                    .filter((l) => l.a === item || l.b === item)
+                    .flatMap((l) => [l.a, l.b]),
+            )
+            for (const [node, card] of cards) {
+                card.material.opacity =
+                    !item ||
+                    path.includes(node) ||
+                    node.parent === item.id ||
+                    related.has(node)
+                        ? 1
+                        : 0.3
+            }
+        }
         hint.style.display = 'none'
         for (const { a, b, line } of links) {
             line.material.opacity = !item
@@ -286,7 +322,7 @@ export function presentChart(
         if (record) past.push(view)
         view = next
         const url = new URL(location.href)
-        if (geo) {
+        if (geo || hierarchical) {
             url.searchParams.delete('year')
             url.searchParams.delete('view')
             if (view.kind === 'overview')
@@ -335,14 +371,16 @@ export function presentChart(
                 ? Math.min(cardW, x.spacing * Math.cos(stackAngle) * 0.79)
                 : cardW
         })
+        tree?.show(view, filter)
         links.forEach(
             ({ a, b, line }) =>
-                (line.visible = geo
-                    ? false
-                    : all ||
-                      (kind === 'plane' &&
-                          a.plane === item.plane &&
-                          b.plane === item.plane)),
+                (line.visible =
+                    geo || filter === 'Hierarchy'
+                        ? false
+                        : all ||
+                          (kind === 'plane' &&
+                              a.plane === item.plane &&
+                              b.plane === item.plane)),
         )
     }
     function info() {
@@ -418,7 +456,39 @@ export function presentChart(
                 change({ ...view, kind: 'overview' }),
             )
         }
+        if (tree && kind !== 'entity') {
+            const modes = element(top, 'div')
+            for (const mode of ['Both', 'Hierarchy', 'Cross-fields'] as const) {
+                const control = button(
+                    modes,
+                    mode,
+                    () => {
+                        filter = mode
+                        visibility()
+                        info()
+                    },
+                    mode === 'Cross-fields' ? comparisonColor : '#d2e1f2',
+                    filter === mode,
+                )
+                control.setAttribute('aria-pressed', String(filter === mode))
+            }
+        }
         if (kind === 'entity') {
+            if (tree) {
+                const trail = element(bottom, 'div')
+                ancestry(chart, item).forEach((ancestor, index) => {
+                    if (index) element(trail, 'span', ' › ')
+                    if (ancestor === item)
+                        element(trail, 'strong', ancestor.title)
+                    else
+                        button(
+                            trail,
+                            ancestor.title,
+                            () => change(select(ancestor)),
+                            z.colors[ancestor.plane],
+                        )
+                })
+            }
             element(
                 bottom,
                 'strong',
@@ -433,19 +503,34 @@ export function presentChart(
                 item.description,
                 'max-width:650px;margin:5px auto',
             )
+            if (tree) {
+                const children = items.filter((i) => i.parent === item.id)
+                if (children.length) {
+                    const branches = element(bottom, 'div')
+                    element(branches, 'span', 'Explore ↓ ')
+                    children.forEach((child) =>
+                        button(
+                            branches,
+                            child.title,
+                            () => change(select(child)),
+                            z.colors[child.plane],
+                        ),
+                    )
+                }
+            }
             const nav = element(bottom, 'div')
             links.forEach(({ a, b, link }) => {
                 if (item !== a && item !== b) return
                 const other = item === a ? b : a
                 button(
                     nav,
-                    geo
+                    geo || tree
                         ? link.relation + ' · ' + other.title
                         : item === a
                           ? link.relation + ' → ' + b.title
                           : a.title + ' → ' + link.relation + ' ' + b.title,
                     () => change(select(other)),
-                    z.colors[other.plane],
+                    tree ? comparisonColor : z.colors[other.plane],
                 )
             })
             if (item.source) {
@@ -464,7 +549,7 @@ export function presentChart(
             )
         } else {
             const intro = d.intro
-            if (kind === 'overview' && intro) {
+            if ((kind === 'overview' || hierarchical) && intro) {
                 const guide = element(bottom, 'div', intro.text)
                 button(
                     guide,
@@ -495,9 +580,11 @@ export function presentChart(
             element(
                 bottom,
                 'div',
-                geo
-                    ? 'Click a site · Arrows move geographically · PgUp / PgDn change period · Home shows all'
-                    : 'Click to focus   ·   Arrows to move   ·   PgUp / PgDn for planes   ·   Esc to step out   ·   Drag to orbit',
+                tree
+                    ? 'Home · All planes   ·   ↑ ↓ Follow hierarchy   ·   ← → Change subject   ·   PgUp / PgDn Change approach   ·   Gold links compare fields'
+                    : geo
+                      ? 'Click a site · Arrows move geographically · PgUp / PgDn change period · Home shows all'
+                      : 'Click to focus   ·   Arrows to move   ·   PgUp / PgDn for planes   ·   Esc to step out   ·   Drag to orbit',
                 'color:#b3cadf;margin-top:3px',
             )
         }
@@ -625,6 +712,18 @@ export function presentChart(
                 'color:' + z.colors[i.plane],
             )
             element(hint, 'div', subject(i) + ' · ' + z.values[i.plane])
+            if (tree) {
+                const neighbors = links
+                    .filter((l) => l.a === i || l.b === i)
+                    .map((l) => (l.a === i ? l.b : l.a).title)
+                if (neighbors.length)
+                    element(
+                        hint,
+                        'div',
+                        'Compare · ' + neighbors.join(', '),
+                        'color:' + comparisonColor,
+                    )
+            }
             const bounds = host.getBoundingClientRect()
             hint.style.display = 'block'
             hint.style.left =
