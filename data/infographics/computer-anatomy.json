@@ -1,0 +1,743 @@
+{
+  "version": 1,
+  "id": "computer-anatomy",
+  "title": "Anatomy of a Computer System",
+  "intro": {
+    "text": "How does a file byte become 42? Follow a read and an increment through a RISC-V Linux system.",
+    "start": "start"
+  },
+  "axes": {
+    "x": {
+      "field": "path",
+      "label": "Operation",
+      "values": [
+        "Read a byte",
+        "Add one"
+      ],
+      "spacing": 9
+    },
+    "y": {
+      "field": "stage",
+      "label": "Stage",
+      "origin": 1,
+      "step": 1,
+      "labels": [
+        "Input",
+        "Dispatch",
+        "Work",
+        "Result"
+      ],
+      "spacing": 3.8
+    },
+    "z": {
+      "field": "layer",
+      "label": "Implementation",
+      "values": [
+        "Application",
+        "Build tools",
+        "Machine interface",
+        "Execution",
+        "Digital logic"
+      ],
+      "colors": [
+        "#6ee7cb",
+        "#91c9ff",
+        "#bdb0ff",
+        "#ffbe73",
+        "#ff9399"
+      ],
+      "spacing": 28
+    }
+  },
+  "sources": {
+    "read": "https://man7.org/linux/man-pages/man2/read.2.html",
+    "abi": "https://man7.org/linux/man-pages/man2/syscall.2.html",
+    "gcc": "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html",
+    "isa": "https://docs.riscv.org/reference/isa/v20240411/unpriv/rv32.html",
+    "vfs": "https://docs.kernel.org/filesystems/vfs.html",
+    "page": "https://docs.kernel.org/mm/page_cache.html",
+    "dma": "https://docs.kernel.org/core-api/dma-api-howto.html",
+    "cache": "https://computationstructures.org/lectures/caches/caches.html",
+    "logic": "https://computationstructures.org/notes/sequential_logic/notes.html",
+    "adder": "https://computationstructures.org/exercises/adder/lab.html"
+  },
+  "entities": [
+    {
+      "id": "start",
+      "title": "A byte on disk",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 1,
+        "layer": "Application"
+      },
+      "description": "An open file holds the byte 0x29, or 41 in decimal. Our C program on RISC-V Linux will read it, check the result and add one. Follow the links below, or use Page Down to look inside a layer.",
+      "source": "read"
+    },
+    {
+      "id": "request",
+      "title": "read(fd, &b, 1)",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 2,
+        "layer": "Application"
+      },
+      "description": "The file descriptor identifies an open file. The address points to an unsigned char called b. The final argument requests one byte.",
+      "source": "read"
+    },
+    {
+      "id": "check",
+      "title": "Check the count",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 3,
+        "layer": "Application"
+      },
+      "description": "Store the return value in a signed ssize_t. A result of 1 means b is ready. Zero means end of file here. A negative result signals an error.",
+      "source": "read"
+    },
+    {
+      "id": "byte",
+      "title": "b contains 41",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 4,
+        "layer": "Application"
+      },
+      "description": "The count is 1, but the data is 41. The program finds the value in its buffer. These two results travel by different routes.",
+      "source": "read"
+    },
+    {
+      "id": "operand",
+      "title": "Use b as a number",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 1,
+        "layer": "Application"
+      },
+      "description": "The input is one binary byte, 0x29. It is not the two text characters “4” and “1”. We will keep the result in a wider unsigned integer.",
+      "source": "isa"
+    },
+    {
+      "id": "expression",
+      "title": "b + 1u",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 2,
+        "layer": "Application"
+      },
+      "description": "The C expression asks for unsigned addition. The value of b comes from the file, so a normal compiler cannot replace this expression with the constant 42.",
+      "source": "isa"
+    },
+    {
+      "id": "compute",
+      "title": "41 + 1",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 3,
+        "layer": "Application"
+      },
+      "description": "The processor can do this calculation in user mode. Once the operand is available, addition itself requires no system call.",
+      "source": "isa"
+    },
+    {
+      "id": "answer",
+      "title": "The answer is 42",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 4,
+        "layer": "Application"
+      },
+      "description": "The result is 0x2A. It fits in one byte, but the program keeps a wider result, so even an input of 255 could produce 256. The original file remains unchanged.",
+      "source": "isa"
+    },
+    {
+      "id": "header",
+      "title": "Header declaration",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 1,
+        "layer": "Build tools"
+      },
+      "description": "Including unistd.h makes the declaration of read available during compilation. Building the program does not read the example byte.",
+      "source": "gcc"
+    },
+    {
+      "id": "call",
+      "title": "Compile the call",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 2,
+        "layer": "Build tools"
+      },
+      "description": "The compiler arranges the arguments according to the target calling convention and emits a call to the external read function.",
+      "source": "gcc"
+    },
+    {
+      "id": "relocation",
+      "title": "Assemble the call",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 3,
+        "layer": "Build tools"
+      },
+      "description": "The assembler creates object code. A relocation records where a reference to the external function still needs to be resolved.",
+      "source": "gcc"
+    },
+    {
+      "id": "libc",
+      "title": "Link with libc",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 4,
+        "layer": "Build tools"
+      },
+      "description": "The linker connects the call to a C library implementation. With dynamic linking, the loader can finish resolving the address when the program runs.",
+      "source": "abi"
+    },
+    {
+      "id": "source",
+      "title": "Unsigned expression",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 1,
+        "layer": "Build tools"
+      },
+      "description": "The compiler sees a one-byte object and an unsigned constant. It knows their types even though the input value is unknown.",
+      "source": "gcc"
+    },
+    {
+      "id": "optimize",
+      "title": "Choose instructions",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 2,
+        "layer": "Build tools"
+      },
+      "description": "One possible RISC-V translation loads the byte without sign extension and uses an immediate addition. Exact code depends on the target and optimization settings.",
+      "source": "isa"
+    },
+    {
+      "id": "assemble",
+      "title": "Encode the add",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 3,
+        "layer": "Build tools"
+      },
+      "description": "The assembler converts instruction mnemonics, register names and constants into machine code. A compressed encoding may be available on some targets.",
+      "source": "gcc"
+    },
+    {
+      "id": "executable",
+      "title": "Executable code",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 4,
+        "layer": "Build tools"
+      },
+      "description": "Linking places the arithmetic code and the call site in the same executable. The local addition needs no separate arithmetic library call in this example.",
+      "source": "gcc"
+    },
+    {
+      "id": "args",
+      "title": "Argument registers",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 1,
+        "layer": "Machine interface"
+      },
+      "description": "On RISC-V Linux the library wrapper places the descriptor, buffer address and byte count in a0, a1 and a2. Register a7 selects the system call.",
+      "source": "abi"
+    },
+    {
+      "id": "ecall",
+      "title": "ECALL",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 2,
+        "layer": "Machine interface"
+      },
+      "description": "The wrapper executes ECALL. This transfers control to the execution environment, giving Linux a chance to handle the request.",
+      "source": "abi"
+    },
+    {
+      "id": "vfs",
+      "title": "Open file lookup",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 3,
+        "layer": "Machine interface"
+      },
+      "description": "Linux uses the descriptor to find the open file. The virtual filesystem provides a common interface to the underlying filesystem’s read implementation.",
+      "source": "vfs"
+    },
+    {
+      "id": "return",
+      "title": "Count in a0",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 4,
+        "layer": "Machine interface"
+      },
+      "description": "The successful system call returns 1 in a0. The library passes that count to the caller. The kernel has already placed the byte at the requested address.",
+      "source": "abi"
+    },
+    {
+      "id": "address",
+      "title": "Buffer address",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 1,
+        "layer": "Machine interface"
+      },
+      "description": "Suppose t1 holds the address of b. The load instruction will use that address after the caller has verified the byte count.",
+      "source": "isa"
+    },
+    {
+      "id": "load",
+      "title": "LBU t0, 0(t1)",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 2,
+        "layer": "Machine interface"
+      },
+      "description": "Load Byte Unsigned reads eight bits at the address in t1 and fills the upper bits of t0 with zero. The register now holds 41.",
+      "source": "isa"
+    },
+    {
+      "id": "addi",
+      "title": "ADDI t0, t0, 1",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 3,
+        "layer": "Machine interface"
+      },
+      "description": "The source register supplies 41. The instruction supplies a small signed constant, here +1. The result goes back into t0.",
+      "source": "isa"
+    },
+    {
+      "id": "register",
+      "title": "t0 holds 42",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 4,
+        "layer": "Machine interface"
+      },
+      "description": "The instruction changes the destination register. There is no store to b, so the original byte in memory can still be 41.",
+      "source": "isa"
+    },
+    {
+      "id": "page",
+      "title": "File page cache",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 1,
+        "layer": "Execution"
+      },
+      "description": "For an ordinary buffered read, Linux looks for the file data in the page cache. A valid, current page can satisfy the request without device I/O.",
+      "source": "page"
+    },
+    {
+      "id": "device",
+      "title": "Cache miss",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 2,
+        "layer": "Execution"
+      },
+      "description": "On a miss in this example the filesystem requests data from storage. A one-byte read can cause a much larger transfer. Follow the cache-hit link to skip this step.",
+      "source": "page"
+    },
+    {
+      "id": "dma",
+      "title": "Device transfer",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 3,
+        "layer": "Execution"
+      },
+      "description": "A DMA-capable controller transfers data into memory using mappings prepared by its driver. The CPU can do other work while the transfer completes.",
+      "source": "dma"
+    },
+    {
+      "id": "copy",
+      "title": "Copy to user space",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 4,
+        "layer": "Execution"
+      },
+      "description": "Once the page is ready, the buffered read copies the requested byte into b. A page-cache hit reaches this copy without a new storage transfer.",
+      "source": "page"
+    },
+    {
+      "id": "decode",
+      "title": "Decode the load",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 1,
+        "layer": "Execution"
+      },
+      "description": "In this illustrative processor, decoding LBU selects a byte load and an address calculation. The instruction set defines the outcome, not the internal pipeline.",
+      "source": "isa"
+    },
+    {
+      "id": "dcache",
+      "title": "CPU data cache",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 2,
+        "layer": "Execution"
+      },
+      "description": "The CPU looks for the memory line containing b. This hardware cache is distinct from the Linux file page cache. On a miss, the memory hierarchy supplies the line.",
+      "source": "cache"
+    },
+    {
+      "id": "alu",
+      "title": "Integer ALU",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 3,
+        "layer": "Execution"
+      },
+      "description": "After the load makes 41 available, the integer arithmetic unit adds the immediate 1. A processor can forward the value or wait for it to be written back.",
+      "source": "adder"
+    },
+    {
+      "id": "writeback",
+      "title": "Register writeback",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 4,
+        "layer": "Execution"
+      },
+      "description": "The datapath selects the sum and enables a write to the destination. This is one possible implementation of the visible register change.",
+      "source": "logic"
+    },
+    {
+      "id": "bits",
+      "title": "Address bits",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 1,
+        "layer": "Digital logic"
+      },
+      "description": "Zoom in on the CPU access to the copied byte. In a simple indexed cache, some address bits select a set, others identify the tag and byte offset.",
+      "source": "cache"
+    },
+    {
+      "id": "compare",
+      "title": "Tag comparison",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 2,
+        "layer": "Digital logic"
+      },
+      "description": "Equality logic checks the requested tag against a stored tag. A matching tag and a valid entry identify a hit for this simple read.",
+      "source": "cache"
+    },
+    {
+      "id": "mux",
+      "title": "Byte selector",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 3,
+        "layer": "Digital logic"
+      },
+      "description": "A multiplexer uses the byte offset to choose eight bits from the selected line. On a miss the processor first needs the missing data.",
+      "source": "cache"
+    },
+    {
+      "id": "extend",
+      "title": "Zero extension",
+      "coordinates": {
+        "path": "Read a byte",
+        "stage": 4,
+        "layer": "Digital logic"
+      },
+      "description": "The selected bits are 00101001. Wiring zeros to the higher positions gives the wider unsigned operand 41.",
+      "source": "isa"
+    },
+    {
+      "id": "gates",
+      "title": "CMOS switches",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 1,
+        "layer": "Digital logic"
+      },
+      "description": "Transistor networks implement gates using voltage levels. For the low bit of 41 + 1, both input bits are high and the incoming carry is low.",
+      "source": "adder"
+    },
+    {
+      "id": "xor",
+      "title": "Sum and carry",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 2,
+        "layer": "Digital logic"
+      },
+      "description": "A full adder combines two operand bits and a carry. At bit zero, 1 + 1 + 0 gives sum 0 and carry 1.",
+      "source": "adder"
+    },
+    {
+      "id": "carry",
+      "title": "Next bit",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 3,
+        "layer": "Digital logic"
+      },
+      "description": "Bit one receives that carry. Its two input bits are both zero, so its sum becomes 1 and its outgoing carry is 0. Faster circuits can compute carries in parallel.",
+      "source": "adder"
+    },
+    {
+      "id": "latch",
+      "title": "Capture 00101010",
+      "coordinates": {
+        "path": "Add one",
+        "stage": 4,
+        "layer": "Digital logic"
+      },
+      "description": "A clocked storage element can capture the stable result. The low eight bits are now 00101010, or 42. This closes the path from a file byte to a stored sum.",
+      "source": "logic"
+    }
+  ],
+  "links": [
+    {
+      "from": "start",
+      "relation": "requests",
+      "to": "request"
+    },
+    {
+      "from": "request",
+      "relation": "returns a count for",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "relation": "on success gives",
+      "to": "byte"
+    },
+    {
+      "from": "operand",
+      "relation": "enters",
+      "to": "expression"
+    },
+    {
+      "from": "expression",
+      "relation": "evaluates as",
+      "to": "compute"
+    },
+    {
+      "from": "compute",
+      "relation": "produces",
+      "to": "answer"
+    },
+    {
+      "from": "header",
+      "relation": "declares the target of",
+      "to": "call"
+    },
+    {
+      "from": "call",
+      "relation": "becomes",
+      "to": "relocation"
+    },
+    {
+      "from": "relocation",
+      "relation": "is resolved through",
+      "to": "libc"
+    },
+    {
+      "from": "source",
+      "relation": "is lowered during",
+      "to": "optimize"
+    },
+    {
+      "from": "optimize",
+      "relation": "leads to",
+      "to": "assemble"
+    },
+    {
+      "from": "assemble",
+      "relation": "is placed in",
+      "to": "executable"
+    },
+    {
+      "from": "args",
+      "relation": "supply",
+      "to": "ecall"
+    },
+    {
+      "from": "ecall",
+      "relation": "enters Linux for",
+      "to": "vfs"
+    },
+    {
+      "from": "vfs",
+      "relation": "returns via",
+      "to": "return"
+    },
+    {
+      "from": "address",
+      "relation": "is used by",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "relation": "feeds",
+      "to": "addi"
+    },
+    {
+      "from": "addi",
+      "relation": "updates",
+      "to": "register"
+    },
+    {
+      "from": "page",
+      "relation": "on a miss needs",
+      "to": "device"
+    },
+    {
+      "from": "device",
+      "relation": "can trigger",
+      "to": "dma"
+    },
+    {
+      "from": "dma",
+      "relation": "makes data available for",
+      "to": "copy"
+    },
+    {
+      "from": "decode",
+      "relation": "initiates access to",
+      "to": "dcache"
+    },
+    {
+      "from": "dcache",
+      "relation": "supplies a byte to",
+      "to": "alu"
+    },
+    {
+      "from": "alu",
+      "relation": "feeds",
+      "to": "writeback"
+    },
+    {
+      "from": "bits",
+      "relation": "select a set for",
+      "to": "compare"
+    },
+    {
+      "from": "compare",
+      "relation": "on a hit enables",
+      "to": "mux"
+    },
+    {
+      "from": "mux",
+      "relation": "feeds",
+      "to": "extend"
+    },
+    {
+      "from": "gates",
+      "relation": "implement",
+      "to": "xor"
+    },
+    {
+      "from": "xor",
+      "relation": "generates a carry for",
+      "to": "carry"
+    },
+    {
+      "from": "carry",
+      "relation": "contributes to",
+      "to": "latch"
+    },
+    {
+      "from": "byte",
+      "relation": "becomes the input to",
+      "to": "operand"
+    },
+    {
+      "from": "request",
+      "relation": "is compiled as",
+      "to": "call"
+    },
+    {
+      "from": "expression",
+      "relation": "is represented by",
+      "to": "source"
+    },
+    {
+      "from": "libc",
+      "relation": "sets up",
+      "to": "args"
+    },
+    {
+      "from": "executable",
+      "relation": "contains a possible",
+      "to": "load"
+    },
+    {
+      "from": "vfs",
+      "relation": "checks the",
+      "to": "page"
+    },
+    {
+      "from": "page",
+      "relation": "on a hit goes directly to",
+      "to": "copy"
+    },
+    {
+      "from": "copy",
+      "relation": "precedes",
+      "to": "return"
+    },
+    {
+      "from": "return",
+      "relation": "is tested by",
+      "to": "check"
+    },
+    {
+      "from": "load",
+      "relation": "starts with",
+      "to": "decode"
+    },
+    {
+      "from": "addi",
+      "relation": "executes in",
+      "to": "alu"
+    },
+    {
+      "from": "writeback",
+      "relation": "makes visible",
+      "to": "register"
+    },
+    {
+      "from": "dcache",
+      "relation": "uses",
+      "to": "bits"
+    },
+    {
+      "from": "extend",
+      "relation": "supplies",
+      "to": "alu"
+    },
+    {
+      "from": "alu",
+      "relation": "is built from",
+      "to": "gates"
+    },
+    {
+      "from": "latch",
+      "relation": "implements storage for",
+      "to": "writeback"
+    },
+    {
+      "from": "register",
+      "relation": "explains",
+      "to": "answer"
+    }
+  ]
+}
