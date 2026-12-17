@@ -3,14 +3,10 @@ import { drawSun } from './reusables/drawLights'
 import { createPerlinGrassTexture } from './reusables/drawGround'
 import * as THREE from 'three'
 import {
-    onKeyDownWalking,
-    onKeyUpWalking,
-    updateObstacleBoxes,
-    walkingAnimationCallback,
-} from '../config/walking'
-import { instantiateCollision } from '../config/instantiateCollision'
+    setupOutdoorWalking,
+    updateOutdoorWalking,
+} from '../config/walkingControls'
 import { ThreeJSDrawing } from '../types'
-import { animateElevator } from './reusables/drawRoom'
 
 function drawTown(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     const floorGeometry = new THREE.PlaneGeometry(200, 200)
@@ -40,10 +36,9 @@ function drawTown(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
 
     scene.updateMatrixWorld(true)
 
-    instantiateCollision(threejsDrawing)
+    // Face the houses from the open end of Main Street.
+    setupOutdoorWalking(threejsDrawing, 15)
 }
-
-let lastTime = 0
 
 function animateTown(
     renderer: THREE.WebGLRenderer,
@@ -51,78 +46,13 @@ function animateTown(
     threejsDrawing: ThreeJSDrawing,
     camera: THREE.Camera,
 ) {
-    const scene = threejsDrawing.data.scene as THREE.Scene
-    const controls = threejsDrawing.data.controls as { object: THREE.Object3D }
-    if (!controls) {
-        console.warn('No controls found.')
-        return
-    }
-
-    if (!threejsDrawing.data.ready) return
-
-    const lift = threejsDrawing.data.elevator
-    const player = controls.object
-
-    //const elapsed = threejsDrawing.data.collision.clock.getDelta();
-    const elapsed = Math.min((timestamp - lastTime) / 1000, 0.1)
-    lastTime = timestamp
-
-    scene.updateMatrixWorld(true)
-
-    if (lift && lift instanceof THREE.Mesh) {
-        animateElevator(lift, player, elapsed)
-    }
-
-    updateObstacleBoxes(
-        (threejsDrawing.data.staticBoxes as unknown as THREE.Box3[]) ?? [],
-        (threejsDrawing.data.movingMeshes as THREE.Mesh[]) ?? [],
-        (threejsDrawing.data.obstacleBoxes as unknown as THREE.Box3[]) ?? [],
-    )
-
-    walkingAnimationCallback(
-        scene,
-        controls,
-        threejsDrawing.data.collision,
-        elapsed,
-        true,
-    )
-}
-
-function animationCallback(
-    renderer: THREE.WebGLRenderer,
-    timestamp: number,
-    threejsDrawing: ThreeJSDrawing,
-    camera: THREE.Camera,
-) {
-    if (!threejsDrawing.data.ready) return
-    if (
-        !threejsDrawing.data.staticBoxes ||
-        !threejsDrawing.data.movingMeshes ||
-        !threejsDrawing.data.worldMeshes
-    ) {
-        console.warn('No static boxes, moving meshes, or world meshes found.')
-        return
-    }
-    animateTown(renderer, timestamp, threejsDrawing, camera)
+    updateOutdoorWalking(threejsDrawing)
 }
 
 const townDrawing = {
     sceneElements: [],
     drawFuncs: [{ func: drawTown, dataSrc: null }],
-    eventListeners: {
-        keydown: (
-            event: KeyboardEvent,
-            stuff: { data: { keyManager: any } },
-        ) => {
-            const keyManager = stuff.data.keyManager
-            onKeyDownWalking(event, keyManager)
-        },
-        keyup: (event: KeyboardEvent, stuff: { data: { keyManager: any } }) => {
-            const keyManager = stuff.data.keyManager
-            onKeyUpWalking(event, keyManager)
-        },
-    },
-    animationCallback: animationCallback,
+    animationCallback: animateTown,
     data: {
         staticBoxes: [],
         movingMeshes: [],
@@ -137,4 +67,4 @@ const townDrawing = {
     },
 }
 
-export { townDrawing, drawTown, animateTown, animationCallback }
+export { townDrawing, drawTown, animateTown, animateTown as animationCallback }

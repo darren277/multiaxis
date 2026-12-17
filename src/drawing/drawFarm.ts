@@ -8,14 +8,10 @@ import {
     animateWater,
 } from './reusables/drawGround'
 import {
-    onKeyDownWalking,
-    onKeyUpWalking,
-    updateObstacleBoxes,
-    walkingAnimationCallback,
-} from '../config/walking'
-import { instantiateCollision } from '../config/instantiateCollision'
+    setupOutdoorWalking,
+    updateOutdoorWalking,
+} from '../config/walkingControls'
 import { ThreeJSDrawing } from '../types'
-import { animateElevator } from './reusables/drawRoom'
 
 const raycaster = new THREE.Raycaster()
 const mouse = new THREE.Vector2()
@@ -196,17 +192,18 @@ function drawFarm(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
 
     threejsDrawing.data.floor = terrain
     ;(threejsDrawing.data.floor as THREE.Object3D).userData.isGround = true
-    if (!threejsDrawing.data.worldMeshes) {
-        threejsDrawing.data.worldMeshes = []
-    }
-    threejsDrawing.data.worldMeshes.push(
-        threejsDrawing.data.floor as THREE.Object3D,
+    // The collision manager accepts individual meshes, not the tile group.
+    threejsDrawing.data.worldMeshes = terrain.children.filter(
+        (tile) => tile instanceof THREE.Mesh,
     )
 
     drawSun(scene, threejsDrawing)
     ;(scene as THREE.Scene).updateMatrixWorld(true)
 
-    instantiateCollision(threejsDrawing)
+    setupOutdoorWalking(
+        threejsDrawing,
+        (-(groundLayout.length - 1) * tileSize) / 2,
+    )
 }
 
 function onDoorClick(
@@ -244,65 +241,15 @@ function onDoorClick(
 
 let lastTime = 0
 
-function animateFarm(
-    renderer: THREE.WebGLRenderer,
-    timestamp: number,
-    threejsDrawing: ThreeJSDrawing,
-    camera: THREE.Camera,
-) {
-    const scene = threejsDrawing.data.scene
-    const controls = threejsDrawing.data.controls as { object: THREE.Object3D }
-    if (!controls) {
-        console.warn('No controls found.')
-        return
-    }
-
-    if (!threejsDrawing.data.ready) return
-
-    const lift = threejsDrawing.data.elevator
-    const player = controls.object
-
-    //const elapsed = threejsDrawing.data.collision.clock.getDelta();
-    const elapsed = Math.min((timestamp - lastTime) / 1000, 0.1)
-    lastTime = timestamp
-    ;(scene as THREE.Scene).updateMatrixWorld(true)
-
-    if (lift && lift instanceof THREE.Mesh) {
-        animateElevator(lift, player, elapsed)
-    }
-
-    updateObstacleBoxes(
-        (threejsDrawing.data.staticBoxes as unknown as THREE.Box3[]) ?? [],
-        (threejsDrawing.data.movingMeshes as THREE.Mesh[]) ?? [],
-        (threejsDrawing.data.obstacleBoxes as unknown as THREE.Box3[]) ?? [],
-    )
-
-    walkingAnimationCallback(
-        scene as THREE.Scene,
-        controls,
-        threejsDrawing.data.collision,
-        elapsed,
-        true,
-    )
-}
-
 const farmDrawing = {
     sceneElements: [],
     drawFuncs: [{ func: drawFarm, dataSrc: null, dataType: 'gltf' }],
     eventListeners: {
         click: (event: MouseEvent, data: any) => {
             const renderer = data.renderer
-            const threejsDrawing = data.threejsDrawing
+            if (event.target !== renderer.domElement) return
             const camera = data.camera
             onDoorClick(event, renderer, camera)
-        },
-        keydown: (event: KeyboardEvent, stuff: any) => {
-            const keyManager = stuff.data.keyManager
-            onKeyDownWalking(event, keyManager)
-        },
-        keyup: (event: KeyboardEvent, stuff: any) => {
-            const keyManager = stuff.data.keyManager
-            onKeyUpWalking(event, keyManager)
         },
     },
     animationCallback: (
@@ -312,9 +259,10 @@ const farmDrawing = {
         camera: THREE.Camera,
     ) => {
         const delta = Math.min((timestamp - lastTime) / 1000, 0.1)
+        lastTime = timestamp
         animateDoors(delta)
         animateWater(renderer, timestamp, threejsDrawing, camera)
-        animateFarm(renderer, timestamp, threejsDrawing, camera)
+        updateOutdoorWalking(threejsDrawing)
     },
     data: {
         staticBoxes: [],
