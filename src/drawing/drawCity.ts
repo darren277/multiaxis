@@ -1,3 +1,4 @@
+import { CityCollision } from '../config/cityCollision'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { PhysicsConfig } from '../config/collisionManager'
@@ -14,8 +15,6 @@ const sidewalks = [
     'Object_231',
     'Object_232',
 ]
-const obstacles = ['Object_59', 'Object_124', 'Object_205']
-
 function addCredits(parent: HTMLElement) {
     const button = document.createElement('button')
     button.type = 'button'
@@ -49,29 +48,6 @@ function addCredits(parent: HTMLElement) {
     button.addEventListener('click', () => dialog.showModal())
     parent.append(button, dialog)
     return dialog
-}
-
-function wallBoxes(mesh: THREE.Mesh, boxes: THREE.Box3[]) {
-    const geometry = mesh.geometry
-    const count = geometry.index?.count ?? geometry.attributes.position.count
-    const face = new THREE.Triangle()
-    const normal = new THREE.Vector3()
-    for (let i = 0; i < count; i += 3) {
-        mesh.getVertexPosition(
-            geometry.index?.getX(i) ?? i,
-            face.a,
-        ).applyMatrix4(mesh.matrixWorld)
-        mesh.getVertexPosition(
-            geometry.index?.getX(i + 1) ?? i + 1,
-            face.b,
-        ).applyMatrix4(mesh.matrixWorld)
-        mesh.getVertexPosition(
-            geometry.index?.getX(i + 2) ?? i + 2,
-            face.c,
-        ).applyMatrix4(mesh.matrixWorld)
-        if (Math.abs(face.getNormal(normal).y) > 0.5) continue
-        boxes.push(new THREE.Box3().setFromPoints([face.a, face.b, face.c]))
-    }
 }
 
 async function drawCity(scene: THREE.Scene, drawing: ThreeJSDrawing) {
@@ -134,12 +110,8 @@ async function drawCity(scene: THREE.Scene, drawing: ThreeJSDrawing) {
     }
 
     drawing.data.worldMeshes = ground
-    for (const name of obstacles) {
-        const mesh = model.getObjectByName(name)
-        if (mesh instanceof THREE.Mesh)
-            wallBoxes(mesh, drawing.data.staticBoxes)
-    }
-    instantiateCollision(drawing, 0)
+    const surface = new CityCollision(model)
+    instantiateCollision(drawing, 0, surface)
     const ray = new THREE.Raycaster(
         new THREE.Vector3(-20, 5, 0),
         new THREE.Vector3(0, -1, 0),
