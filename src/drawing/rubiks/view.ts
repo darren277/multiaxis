@@ -59,7 +59,11 @@ export class CubeView {
                 )
                 tile.quaternion.setFromUnitVectors(axes[2], normal)
                 tile.position.copy(normal).multiplyScalar(0.501)
-                tile.userData = { id, normal }
+                tile.userData = {
+                    id,
+                    normal,
+                    color: tile.material.color.clone(),
+                }
                 group.add(tile)
                 this.stickers.push(tile)
             })
@@ -92,6 +96,21 @@ export class CubeView {
             this.labels.add(sprite)
         }
         this.labels.visible = false
+    }
+    highlightLayer(move?: string) {
+        const turn = move ? rotation(move) : null
+        for (const tile of this.stickers) {
+            tile.material.color.copy(tile.userData.color)
+            tile.material.emissive.setHex(0)
+            const piece = this.state[tile.userData.id]
+            if (
+                turn &&
+                turn.layer !== null &&
+                piece.pos[turn.axis] !== turn.layer
+            ) {
+                tile.material.color.multiplyScalar(0.36)
+            }
+        }
     }
     toggleLabels() {
         return (this.labels.visible = !this.labels.visible)
