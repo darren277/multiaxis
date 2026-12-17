@@ -182,7 +182,11 @@ export async function contentLoadedCallback(
     // addListeners(threeJSDrawing, { scene, controls, renderer })
     // Params: threeJSDrawing (ThreeJSDrawing), context (object with scene, controls, renderer)
     // Returns: void (adds event listeners to the scene, controls, and renderer)
-    addListeners(threeJSDrawing)
+    if (query.nav === 'edit') {
+        const { mountNavigationEditor } = await import('../navigation/editor')
+        mountNavigationEditor(drawingName, threeJSDrawing)
+    }
+    addListeners(threeJSDrawing, query.nav === true)
 
     addOptionals(scene, threeJSDrawing, query, debug)
 
