@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import {
     CollisionManager,
+    type WalkingSurface,
     InputManager,
     spatialHashStaticBoxes,
 } from '../config/collisionManager'
@@ -55,6 +56,7 @@ export function makeLegacyKeyManager(input: InputManager): KeyManager {
 export function instantiateCollision(
     threejsDrawing: ThreeJSDrawing,
     groundY?: number,
+    surface?: WalkingSurface,
 ) {
     const playerObject = (threejsDrawing.data.controls as { object: any })
         .object
@@ -96,6 +98,7 @@ export function instantiateCollision(
         targets: { worldMeshes, staticBoxes, movingMeshes },
         debugArrow: debugRayHelper,
         groundY,
+        surface,
     })
     //const collision = makeCollisionManager(playerObject, threejsDrawing.data.scene, { debugRay: true });
 

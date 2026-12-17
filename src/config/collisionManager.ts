@@ -312,6 +312,13 @@ function getCameraRelativeDirection(
 // ----------------------
 // 5. CollisionSystem – all geometric tests live here
 // ----------------------
+type GroundContact = Pick<THREE.Intersection, 'point' | 'object'>
+
+export interface WalkingSurface {
+    slide(position: THREE.Vector3, velocity: THREE.Vector3, dt: number): void
+    groundAt(position: THREE.Vector3): GroundContact | undefined
+}
+
 export interface CollisionTargets {
     worldMeshes: THREE.Mesh[] // things you can walk on
     staticBoxes: THREE.Box3[] // walls, rocks, buildings
@@ -328,6 +335,7 @@ export class CollisionSystem {
         private readonly cfg = PhysicsConfig,
         private readonly dbg?: THREE.ArrowHelper,
         private readonly groundY = GROUND_Y,
+        private readonly surface?: WalkingSurface,
     ) {}
 
     /* ─── public API ──────────────────────────────────────────────── */
@@ -340,6 +348,7 @@ export class CollisionSystem {
     }
 
     slideHorizontal(p: THREE.Object3D, v: THREE.Vector3, dt: number) {
+        if (this.surface) return this.surface.slide(p.position, v, dt)
         if (!this._collides(this._nextPos(p, v.x, 0, dt)))
             p.position.x += v.x * dt
         if (!this._collides(this._nextPos(p, 0, v.z, dt)))
@@ -357,7 +366,9 @@ export class CollisionSystem {
         this._setRayFromFeet(p)
         this._showDebugRay()
 
-        const hit = this._firstWalkableHit(p, meshes)
+        const hit = this.surface
+            ? this.surface.groundAt(p.position)
+            : this._firstWalkableHit(p, meshes)
 
         // Only a downward landing establishes support. Clear it on takeoff
         // or when walking past the edge, even while still near the slab.
@@ -441,7 +452,7 @@ export class CollisionSystem {
     private _land(
         p: THREE.Object3D,
         v: THREE.Vector3,
-        hit: THREE.Intersection,
+        hit: GroundContact,
         setCanJump: (b: boolean) => void,
     ) {
         // The player's center should be their half-height (PLAYER_SIZE) above the ground.
@@ -484,6 +495,7 @@ export interface CollisionManagerArgs {
     targets: CollisionTargets // scene geometry
     debugArrow?: THREE.ArrowHelper
     groundY?: number
+    surface?: WalkingSurface
 }
 
 export class CollisionManager {
@@ -498,6 +510,7 @@ export class CollisionManager {
             PhysicsConfig,
             args.debugArrow,
             args.groundY,
+            args.surface,
         )
 
         // For backwards compatibility, store the player object
