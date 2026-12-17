@@ -28,6 +28,7 @@
     "@tweenjs/tween.js": "^25.0.0",
     "3d-force-graph": "^1.77.0",
     "ammo.js": "^0.0.10",
+    "cube-solver": "2.4.1",
     "d3-force-3d": "^3.0.6",
     "d3-hierarchy": "^3.1.2",
     "lil-gui": "^0.20.0",
