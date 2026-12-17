@@ -107,7 +107,7 @@ function animationCallback(
 }
 
 const townDrawing = {
-    sceneElements: async () => Promise.resolve({} as ThreeJSDrawing),
+    sceneElements: [],
     drawFuncs: [{ func: drawTown, dataSrc: null }],
     eventListeners: {
         keydown: (
