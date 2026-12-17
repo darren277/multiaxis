@@ -228,21 +228,14 @@ export class InputManager {
     }
 
     update(controls?: any) {
-        // forward/back & strafe left/right (local XZ plane)
+        const keys = this.keys
+        const moveWithArrows = !this.isShiftDown
         const forward =
-            (this.keys['KeyW'] || this.keys['ArrowUp'] ? 1 : 0) -
-            (this.keys['KeyS'] || this.keys['ArrowDown'] ? 1 : 0)
-        let strafe =
-            (this.keys['KeyD'] || this.keys['ArrowRight'] ? 1 : 0) -
-            (this.keys['KeyA'] || this.keys['ArrowLeft'] ? 1 : 0)
-
-        // If rotating POV with Shift + Arrow keys, prevent strafe
-        if (
-            this.isShiftDown &&
-            (this.keys['ArrowLeft'] || this.keys['ArrowRight'])
-        ) {
-            strafe = 0
-        }
+            (keys.KeyW || (moveWithArrows && keys.ArrowUp) ? 1 : 0) -
+            (keys.KeyS || (moveWithArrows && keys.ArrowDown) ? 1 : 0)
+        const strafe =
+            (keys.KeyD || (moveWithArrows && keys.ArrowRight) ? 1 : 0) -
+            (keys.KeyA || (moveWithArrows && keys.ArrowLeft) ? 1 : 0)
 
         this.direction.set(strafe, 0, forward)
         if (this.direction.lengthSq() > 0) this.direction.normalize()
@@ -285,9 +278,17 @@ export class PhysicsSystem {
         this.velocity.y = this.cfg.JUMP_VELOCITY
     }
 
-    rotateY(yawObject: THREE.Object3D, angle: number) {
-        yawObject.rotation.y += angle
-        yawObject.updateMatrixWorld() // ensure the new rotation is applied
+    look(camera: THREE.Object3D, yaw: number, pitch: number) {
+        // Match PointerLockControls: world-up yaw, local pitch, no roll.
+        const rotation = camera.rotation
+        if (rotation.order !== 'YXZ') rotation.reorder('YXZ')
+        // Leave a horizontal heading for walking near vertical views.
+        const limit = Math.PI / 2 - 0.001
+        rotation.set(
+            THREE.MathUtils.clamp(rotation.x + pitch, -limit, limit),
+            rotation.y + yaw,
+            0,
+        )
     }
 }
 
@@ -526,22 +527,22 @@ export class CollisionManager {
         // 1. INPUT → direction vector & jump flag
         this.input.update(controls)
 
+        if (this.input.isShiftDown) {
+            const keys = this.input.keys
+            const yaw = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)
+            const pitch = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0)
+            if (yaw || pitch) {
+                const step = turnSpeed * delta
+                this.physics.look(yawObject, yaw * step, pitch * step)
+            }
+        }
+
         // 2. PHYSICS – horizontal movement from input
         const cameraDir = getCameraRelativeDirection(
             yawObject,
             this.input.direction,
         )
         this.physics.applyHorizontal(cameraDir)
-
-        // Apply rotation if shift key and left/right arrows are pressed
-        if (
-            this.input.isShiftDown &&
-            (this.input.keys['ArrowLeft'] || this.input.keys['ArrowRight'])
-        ) {
-            const angle =
-                (this.input.keys['ArrowLeft'] ? -1 : 1) * turnSpeed * delta
-            this.physics.rotateY(yawObject, angle)
-        }
 
         // 3. JUMP impulse
         if (this.input.consumeJump()) {
