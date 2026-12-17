@@ -521,6 +521,18 @@ export class CollisionManager {
         return this.input
     }
 
+    /** A marker preview starts independently of the previous jump or lift. */
+    resetMotion() {
+        const data = this.player.userData
+        if (data.currentPlatform) data.currentPlatform.userData.rider = null
+        data.currentPlatform = null
+        data.currentGround = null
+        this.physics.velocity.set(0, 0, 0)
+        this.input.consumeJump()
+        this.input.canJump = false
+        this.clock.getDelta()
+    }
+
     /** Call from render loop. */
     update(controls?: any, dt?: number, ignore: any = null) {
         const yawObject = getYawObject(controls)
