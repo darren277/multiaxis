@@ -72,6 +72,21 @@ export class CubeController {
             this.steps.slice(0, this.index).map((s) => s.move),
         )
     }
+    // Preserve both the position and the redo branch while studying a lesson.
+    bookmark() {
+        const prefix = this.prefix.slice(),
+            steps = this.steps.slice(),
+            index = this.index
+        const timing = {
+            moveDuration: this.duration,
+            pauseBetweenMoves: this.gap,
+        }
+        return () => {
+            this.setState({ version: 1, moves: prefix })
+            this.load(steps, timing)
+            this.seek(index)
+        }
+    }
     getState() {
         return { version: 1, moves: this.getHistory() }
     }
