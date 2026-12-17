@@ -226,7 +226,7 @@ export class CubeView {
                     e.stopImmediatePropagation()
                     return
                 }
-                if (e.button !== 0 || cube.busy) return
+                if (e.button !== 0 || cube.busy || cube.guided) return
                 const hit = this.pick(e)
                 if (!hit) return
                 e.stopImmediatePropagation()
@@ -264,7 +264,12 @@ export class CubeView {
         canvas.addEventListener('pointermove', (e) => {
             if (!drag) {
                 clear()
-                if (!cube.busy && !e.buttons && e.pointerType === 'mouse') {
+                if (
+                    !cube.guided &&
+                    !cube.busy &&
+                    !e.buttons &&
+                    e.pointerType === 'mouse'
+                ) {
                     hover = this.pick(e)?.object
                     if (hover) {
                         hover.material.emissive.setHex(0x404040)
