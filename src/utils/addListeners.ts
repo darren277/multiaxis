@@ -10,13 +10,15 @@ export type EventListenerContext = {
     data: any // Additional data if needed
 }
 
-export function addListeners(threejsDrawing: ThreeJSDrawing) {
+export function addListeners(threejsDrawing: ThreeJSDrawing, navigation = false) {
     const { scene, renderer, camera, controls } = threejsDrawing.data
 
     // Add event listener for navigation
-    window.addEventListener('click', (event) => {
-        onClickNav(event, scene, renderer, camera)
-    })
+    if (navigation) {
+        renderer.domElement.addEventListener('click', (event: MouseEvent) => {
+            onClickNav(event, scene, renderer, camera)
+        })
+    }
 
     // Setup UI listeners
     //attachUIListeners(uiPanelConfig, uiState);

@@ -12,7 +12,7 @@ export function addOptionals(
     debugMode = false,
 ) {
     // Add navigation cubes if defined
-    if (queryOptions.nav) {
+    if (queryOptions.nav === true) {
         addNavigation(threejsDrawing)
     }
     if (debugMode) {

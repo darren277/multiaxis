@@ -7,6 +7,6 @@ export function addNavigation(threejsDrawing: ThreeJSDrawing) {
     // NAV CUBE //
     //drawNavCubes(scene, threejsDrawing, CUBE_DEFS);
     const allCubeDefs = ALL_CUBE_DEFS
-    const cubeDefs = allCubeDefs[threejsDrawing.name] || allCubeDefs['default']
+    const cubeDefs = allCubeDefs[threejsDrawing.name] || allCubeDefs['default'] || []
     drawNavCubes(scene, threejsDrawing, cubeDefs)
 }
