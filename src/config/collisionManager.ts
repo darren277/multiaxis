@@ -327,6 +327,7 @@ export class CollisionSystem {
     constructor(
         private readonly cfg = PhysicsConfig,
         private readonly dbg?: THREE.ArrowHelper,
+        private readonly groundY = GROUND_Y,
     ) {}
 
     /* ─── public API ──────────────────────────────────────────────── */
@@ -464,7 +465,7 @@ export class CollisionSystem {
         v: THREE.Vector3,
         setCanJump: (b: boolean) => void,
     ) {
-        const minY = GROUND_Y + this.cfg.PLAYER_SIZE
+        const minY = this.groundY + this.cfg.PLAYER_SIZE
         if (p.position.y < minY) {
             p.position.y = minY
             v.y = 0
@@ -482,6 +483,7 @@ export interface CollisionManagerArgs {
     player: THREE.Object3D // the avatar/camera wrapper
     targets: CollisionTargets // scene geometry
     debugArrow?: THREE.ArrowHelper
+    groundY?: number
 }
 
 export class CollisionManager {
@@ -492,7 +494,11 @@ export class CollisionManager {
     public player: THREE.Object3D // the avatar/camera wrapper
 
     constructor(private readonly args: CollisionManagerArgs) {
-        this.collision = new CollisionSystem(PhysicsConfig, args.debugArrow)
+        this.collision = new CollisionSystem(
+            PhysicsConfig,
+            args.debugArrow,
+            args.groundY,
+        )
 
         // For backwards compatibility, store the player object
         this.player = args.player

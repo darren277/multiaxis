@@ -52,7 +52,10 @@ export function makeLegacyKeyManager(input: InputManager): KeyManager {
     }
 }
 
-export function instantiateCollision(threejsDrawing: ThreeJSDrawing) {
+export function instantiateCollision(
+    threejsDrawing: ThreeJSDrawing,
+    groundY?: number,
+) {
     const playerObject = (threejsDrawing.data.controls as { object: any })
         .object
 
@@ -92,6 +95,7 @@ export function instantiateCollision(threejsDrawing: ThreeJSDrawing) {
         player: playerObject,
         targets: { worldMeshes, staticBoxes, movingMeshes },
         debugArrow: debugRayHelper,
+        groundY,
     })
     //const collision = makeCollisionManager(playerObject, threejsDrawing.data.scene, { debugRay: true });
 
