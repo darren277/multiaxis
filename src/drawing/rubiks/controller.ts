@@ -38,6 +38,7 @@ export class CubeController {
             throw Error('Speed must be positive.')
         this.rate = value
     }
+    guided = false
     repeat = false
     playing = false
     change = () => {}
@@ -61,7 +62,7 @@ export class CubeController {
         return !!this.active || this.playing
     }
     get canTurn() {
-        return !this.playing && (!this.active || this.manual)
+        return !this.guided && !this.playing && (!this.active || this.manual)
     }
     get current() {
         return this.active?.move
