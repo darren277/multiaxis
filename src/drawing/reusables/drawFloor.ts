@@ -117,7 +117,7 @@ export function drawElevator(
     } = {},
 ) {
     const geo = new THREE.BoxGeometry(size, thick, size)
-    // move geometry so its top sits at geo origin (easier math)
+    // The lift position tracks the bottom of the slab.
     geo.translate(0, thick / 2, 0)
 
     const lift = new THREE.Mesh(geo, material)
@@ -131,24 +131,9 @@ export function drawElevator(
         state: 'down', // 'down' | 'moving' | 'up'
         box: new THREE.Box3().setFromObject(lift),
         rider: null,
-        offsetY: 0, // offset from lift to player
         isPlatform: true,
         boxNeedsRefresh: true,
     }
 
     return lift
-}
-
-const downRay = new THREE.Raycaster()
-const DOWN = new THREE.Vector3(0, -1, 0)
-const STEP_FAR = 2.0 // enough to hit a 0.2m slab
-// (If you later allow crouching, compute STEP_FAR from player height.)
-
-export function playerOnPlatform(
-    platform: THREE.Object3D,
-    player: THREE.Object3D,
-) {
-    downRay.set(player.position, DOWN)
-    downRay.far = STEP_FAR
-    return downRay.intersectObject(platform, false).length > 0
 }

@@ -274,8 +274,8 @@ export class PhysicsSystem {
         this.velocity.y -= this.cfg.GRAVITY * dt
     }
 
-    jump() {
-        this.velocity.y = this.cfg.JUMP_VELOCITY
+    jump(platformSpeed = 0) {
+        this.velocity.y = this.cfg.JUMP_VELOCITY + platformSpeed
     }
 
     look(camera: THREE.Object3D, yaw: number, pitch: number) {
@@ -354,15 +354,22 @@ export class CollisionSystem {
         setCanJump: (b: boolean) => void,
     ) {
         this._integrateY(p, v, dt)
-        const foot = this._setRayFromFeet(p)
+        this._setRayFromFeet(p)
         this._showDebugRay()
 
-        this._maybeDetach(p, foot)
         const hit = this._firstWalkableHit(p, meshes)
 
+        // Only a downward landing establishes support. Clear it on takeoff
+        // or when walking past the edge, even while still near the slab.
+        const previous = p.userData.currentPlatform
+        if (previous && (v.y > 0 || hit?.object !== previous)) {
+            previous.userData.rider = null
+            p.userData.currentPlatform = null
+        }
         if (hit && v.y <= 0) {
             this._land(p, v, hit, setCanJump)
         } else {
+            p.userData.currentGround = null
             this._clampToPlane(p, v, setCanJump)
         }
     }
@@ -391,7 +398,8 @@ export class CollisionSystem {
         )
 
         for (const ob of this.obstacleBoxes) {
-            // We only care about potential collisions to reduce log spam
+            // Contact at the soles must not block walking across a platform.
+            if (playerBox.min.y >= ob.max.y - 1e-6) continue
             if (playerBox.intersectsBox(ob)) {
                 return true
             }
@@ -424,32 +432,9 @@ export class CollisionSystem {
         this.dbg.setLength(this.ray.far)
     }
 
-    private _maybeDetach(p: THREE.Object3D, foot: THREE.Vector3) {
-        const plat = p.userData.currentPlatform
-        if (!plat) return
-        const box = new THREE.Box3().setFromCenterAndSize(
-            foot,
-            new THREE.Vector3(
-                this.cfg.PLAYER_SIZE * 0.6,
-                0.1,
-                this.cfg.PLAYER_SIZE * 0.6,
-            ),
-        )
-        if (!box.intersectsBox(plat.userData.box)) {
-            p.userData.currentPlatform = null
-            plat.userData.rider = null
-        }
-    }
-
-    private _rayTargets(p: THREE.Object3D, meshes: THREE.Mesh[]) {
-        return p.userData.currentPlatform
-            ? [...meshes, p.userData.currentPlatform]
-            : meshes
-    }
-
     private _firstWalkableHit(p: THREE.Object3D, meshes: THREE.Mesh[]) {
         return this.ray
-            .intersectObjects(this._rayTargets(p, meshes), true)
+            .intersectObjects(meshes, true)
             .find((h) => isGroundHit(h) && faceNormal(h).y > 0.01)
     }
 
@@ -546,7 +531,7 @@ export class CollisionManager {
 
         // 3. JUMP impulse
         if (this.input.consumeJump()) {
-            this.physics.jump()
+            this.physics.jump(yawObject.userData.currentPlatform?.userData.vy)
         }
 
         // 4. GRAVITY continuous acceleration
