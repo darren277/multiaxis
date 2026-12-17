@@ -30,6 +30,37 @@ body:has(.cube-ui) header select{max-width:46vw}
 .cube-help strong{display:block;color:var(--accent);margin:7px 0 2px}
 .cube-dock{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:min(620px,96%)}
 .cube-tools button:nth-child(4){margin-left:auto}
+.cube-ui .cube-tools{flex-wrap:wrap}
+.guided form,.guided .cube-info,.guided button[data-action=repeat],.guided .cube-cue{display:none}
+.guide-bar,.guide-formula,.guide-step{display:flex;align-items:center;gap:8px}
+.guide-bar select:nth-child(2){flex:1;min-width:0}
+.guide-goal{margin:8px 0;color:#e2eaf6;min-height:42px}
+.guide-why{font-weight:600;color:var(--accent);min-height:40px}
+.guide-step{background:#101925;border-radius:8px;padding:6px 9px;min-height:54px;gap:12px}
+.guide-step b{color:#ffcf84;min-width:108px}
+.guide-formula{height:33px;justify-content:center;gap:4px;font:600 14px monospace}
+.guide-formula span{padding:2px 5px}
+.guide-formula .now{color:#081421;background:var(--accent);border-radius:4px}
+.cube-guide details{color:#c3d2e6;font-size:13px;max-height:130px;overflow:auto}
+.cube-guide summary{cursor:pointer}
+.cube-guide details div{margin-bottom:9px}
+.guided .cube-line{margin:6px 0}
+.guided .cube-transport button[data-action=next]{min-width:99px}
+@media(max-width:540px){
+.guide-bar{gap:3px}
+.guide-bar select{min-width:0;max-width:54%}
+.guide-step b{min-width:70px}
+.guide-goal,.guide-why{min-height:36px;margin:4px 0}
+.guide-formula{gap:2px;font-size:12px}
+.guide-formula span{padding:2px 4px}
+.guided .cube-transport button[data-action=next]{min-width:72px}
+}
+@media(max-height:640px){
+.guide-goal,.guide-why,.guide-step{min-height:0;margin:4px 0}
+.guided .cube-line{display:none}
+.cube-guide{max-height:34vh;overflow:auto}
+.guided .cube-transport{margin-top:5px}
+}
 .cube-ui form{margin:10px 0 6px}
 .cube-ui input{flex:1;min-width:0;background:#111a26;cursor:text;font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em}
 .cube-line{min-height:32px}
