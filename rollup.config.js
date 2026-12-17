@@ -20,6 +20,7 @@ export default {
 
         manualChunks(id) {
             if (id.replaceAll('\\', '/').includes('node_modules/cube-solver/')) return 'cube-solver';
+            if (id.replaceAll('\\', '/').includes('node_modules/chess.js/')) return 'chess.js';
             if (id.includes('node_modules')) return 'vendor';   // shared libs
             if (id.includes('/src/config/')) return 'config';   // eager config
             // every other file keeps default: 1 chunk per dynamic import
