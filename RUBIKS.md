@@ -74,3 +74,21 @@ Use `c.load([{move:'F'}, {move:'U'}])` to prepare a sequence without playing. Ca
 - `/threejs/rubiks?scramble=25` generates a fresh scramble at each load. Share the resulting position for a repeatable link.
 
 The existing Rollup build emits the cube and solver as separate chunks. Deploy the new entry file and its chunks together.
+
+## Guided solves
+
+Choose **Tutorial** on a scrambled cube to learn from that position. A solved cube opens a repeatable practice scramble. Each stage shows the goal, a highlighted layer, the current algorithm, an explanation before each turn and a checkpoint. Choose **Step** for one turn or **Play** to run the current stage. Inspect the underside by dragging the cube during a lesson. Use **Home** to return to the reference view. **Exit** and **Finish** restore the original cube and history.
+
+Both routes build the white cross and corners underneath, then solve the middle edges and make the yellow cross. The sheet starts with white on top and asks for a flip before the middle layer. The tutorial keeps yellow up from the first layer so the two routes share a common start.
+
+| Stage | Beginner | Cheat sheet |
+|---|---|---|
+| 5 | Match yellow edges to centres | Turn all yellow corners upward |
+| 6 | Put corners in the correct slots | Cycle corners while keeping yellow up |
+| 7 | Twist individual corners | Exchange the last edges with middle-slice turns |
+
+The sheet uses `i` for inverse. The player uses primes, and `Ui2` becomes `U2`. With clockwise turns defined facing the named side, the verified left insertion is `U' L' U L U F U' F'`. Opposite edge swaps use a single final `M2`. The adjacent-swap pattern includes a final `U` for alignment.
+
+Use `?tutorial=beginner` or `?tutorial=sheet&stage=5`. Add `setup` for a particular position. Share captures the starting scramble and selected stage. Switching methods reconstructs the start of the corresponding stage from the same scramble. The last three stages have different prerequisites.
+
+For scripted lessons, import `tutorial` from `src/drawing/rubiks/tutorial.ts`. Call `tutorial(cube.getHistory(), 'beginner')` or `tutorial(cube.getHistory(), 'sheet')` to get seven stages with goals, checks and annotated turns. Already-completed stages may have no turns.
