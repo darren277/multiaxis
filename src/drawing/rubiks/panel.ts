@@ -1,3 +1,4 @@
+import { mountGuide } from './guide'
 import { Spherical, Vector3, type PerspectiveCamera } from 'three'
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { parse, randomMoves, turns } from './model'
@@ -82,6 +83,7 @@ export function panel(
             <button data-action="scramble">Scramble</button>
             <button data-action="solve">Solve</button>
             <button data-action="reset">Reset</button>
+            <button class="accent" data-action="tutorial">Tutorial</button>
             <button data-action="lesson">Learn R U R′ U′</button>
             <button data-action="collapse" aria-label="Toggle playback panel" aria-expanded="true">−</button>
         </div>
@@ -147,12 +149,15 @@ export function panel(
     window.addEventListener('resize', layout)
     layout()
     if (host.clientHeight < 450) showPanel(false)
+    const guide = mountGuide(ui, cube, view, () => btn('home').click())
     btn('share').onclick = async () => {
         const url = new URL(location.href)
         const history = cube.getHistory()
         const before = history.slice(0, history.length - cube.index)
         const moves = cube.steps.map((s) => s.move)
         for (const key of [
+            'tutorial',
+            'stage',
             'setup',
             'algorithm',
             'scramble',
@@ -160,8 +165,9 @@ export function panel(
             'speed',
         ])
             url.searchParams.delete(key)
-        if (before.length) url.searchParams.set('setup', before.join('_'))
-        if (moves.length) {
+        if (cube.guided) guide.share(url)
+        else if (before.length) url.searchParams.set('setup', before.join('_'))
+        if (!cube.guided && moves.length) {
             url.searchParams.set('algorithm', moves.join('_'))
             url.searchParams.set('speed', String(cube.speed))
         }
@@ -235,6 +241,7 @@ export function panel(
                         ? '180°'
                         : '↷')
                 : ''
+        guide.update()
         const step = steps[focus]
         info.textContent = step
             ? step.description || describe(current || step.move)
@@ -297,8 +304,10 @@ export function panel(
     }
     const play = () => (cube.playing ? cube.pause() : cube.play())
     btn('play').onclick = play
-    btn('prev').onclick = () => cube.undo()
-    btn('next').onclick = () => cube.redo()
+    const back = () => (cube.guided ? guide.previous() : cube.undo())
+    const forward = () => (cube.guided ? guide.next() : cube.redo())
+    btn('prev').onclick = () => back()
+    btn('next').onclick = () => forward()
     btn('first').onclick = () => cube.seek(0)
     window.addEventListener('keydown', (e) => {
         if (!controls.enabled || e.altKey || e.defaultPrevented) return
@@ -310,14 +319,14 @@ export function panel(
             return
         const key = e.key.toLowerCase()
         if (e.ctrlKey || e.metaKey) {
-            if (key === 'z' && !e.shiftKey) cube.undo()
-            else if (key === 'y' || (key === 'z' && e.shiftKey)) cube.redo()
+            if (key === 'z' && !e.shiftKey) back()
+            else if (key === 'y' || (key === 'z' && e.shiftKey)) forward()
             else return
         } else if (key === 'home') btn('home').click()
         else if (key === ' ') {
             if (!e.repeat) void play()
-        } else if (key === '[') cube.undo()
-        else if (key === ']') cube.redo()
+        } else if (key === '[') back()
+        else if (key === ']') forward()
         else if (key.startsWith('arrow')) {
             const s = new Spherical().setFromVector3(camera.position)
             s.theta +=
@@ -340,7 +349,16 @@ export function panel(
             setup.push(...randomMoves(Number(params.get('scramble'))))
         const moves = parse(params.get('algorithm') || '')
         if (setup.length) cube.setState({ version: 1, moves: setup })
-        if (moves.length) {
+        const method = params.get('tutorial')
+        if (method === 'sheet' || method === 'beginner') {
+            const chapter = Number(params.get('stage')) - 1
+            guide.open(
+                method,
+                Number.isInteger(chapter) && chapter >= 0 && chapter < 7
+                    ? chapter
+                    : 0,
+            )
+        } else if (moves.length) {
             input.value = moves.join(' ')
             cube.load(moves.map((move) => ({ move })))
             if (params.get('autoplay') === 'true') void cube.play()
