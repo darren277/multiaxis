@@ -1,5 +1,15 @@
 # multiaxis
 
+## Navigation editor
+
+Open `/threejs/town?nav=edit&controls=walking` or substitute `farm`, `complex` or `city`. Use the editor's scene selector to keep editing as you change scenes.
+
+- In **Walking**, stand at the arrival point, face the desired direction and press **P**. Press **Esc** to edit the new marker. **Recapture** overwrites the selected pose. **Go to** previews it.
+- In **Orbit**, use **Place marker** or **Move**, then click a floor or road. **Focus** centers the camera on the selected pin. Amber indicates the selection, cyan indicates other markers. The ring shows the radius.
+- Positions use world coordinates at foot level. Yaw starts at negative Z and turns left in degrees. Positive pitch looks up. Walking captures the current height even during a jump. Orbit placement starts level.
+- **Destination** records a one-way link to a marker by ID. Set the reverse link separately if needed. Links and radii are authoring data for future travel. The legacy `nav=true` cubes remain separate.
+- Drafts autosave in this browser for this origin. **Export JSON** backs up all four scenes. **Import JSON** replaces the full draft after confirmation. Exports can transfer work between localhost and the hosted site.
+
 ## Infographics
 
 [History of Intellectual Development](http://127.0.0.1:8188/infographics.html?id=history-of-intellectual-development)
