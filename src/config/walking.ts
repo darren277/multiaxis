@@ -121,9 +121,9 @@ export function addObstacle(
 
         //createBox3Helper(box, scene);
 
-        // Make the box taller to ensure it collides with the player,
-        // even if the mesh's base is at y=0.
-        box.max.y += 3 // Add 3 units to the top of the box.
+        // A walkable deck must end at the same height as its landing surface.
+        // Keep the extra clearance only for non-platform obstacles.
+        if (!source.userData.isPlatform) box.max.y += 3
 
         source.userData.box = box
         threejsDrawing.data.staticBoxes.push(box)

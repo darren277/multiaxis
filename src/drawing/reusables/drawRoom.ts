@@ -135,40 +135,12 @@ function drawRoom(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     //extractPerTriangle(threejsDrawing, ballMesh as THREE.Mesh);
 
     // Draw second floor walkway...
-    threejsDrawing.data.secondFloorWalkway = drawPerimeterWalkway(
-        scene,
-        woodMat,
-        200,
-        25,
-        50,
-    )
-    const {
-        east,
-        west,
-        north,
-        south,
-    }: {
-        east: THREE.Mesh
-        west: THREE.Mesh
-        north: THREE.Mesh
-        south: THREE.Mesh
-    } = threejsDrawing.data.secondFloorWalkway
-    addObstacle(threejsDrawing, east, scene)
-    //extractPerTriangle(threejsDrawing, east as THREE.Mesh);
-    addObstacle(threejsDrawing, west, scene)
-    //extractPerTriangle(threejsDrawing, west as THREE.Mesh);
-    addObstacle(threejsDrawing, north, scene)
-    //extractPerTriangle(threejsDrawing, north as THREE.Mesh);
-    addObstacle(threejsDrawing, south, scene)
-    //extractPerTriangle(threejsDrawing, south as THREE.Mesh);
-    threejsDrawing.data.worldMeshes.push(east)
-    threejsDrawing.data.worldMeshes.push(west)
-    threejsDrawing.data.worldMeshes.push(north)
-    threejsDrawing.data.worldMeshes.push(south)
-    ;[east, west, north, south].forEach((mesh) => {
-        mesh.userData.isGround = true
-        mesh.userData.isPlatform = true
-    })
+    const walkway = drawPerimeterWalkway(scene, woodMat, 200, 25, 50)
+    threejsDrawing.data.secondFloorWalkway = walkway
+    for (const deck of Object.values(walkway)) {
+        addObstacle(threejsDrawing, deck, scene)
+        threejsDrawing.data.worldMeshes.push(deck)
+    }
 
     const elevator = drawElevator(scene, woodMat, {
         size: 20,

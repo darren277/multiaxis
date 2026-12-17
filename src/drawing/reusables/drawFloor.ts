@@ -102,7 +102,12 @@ export function drawPerimeterWalkway(
     east.position.x = half - rimWidth / 2
     scene.add(east)
 
-    return { south, north, east, west } // handy for collision boxes
+    const walkway = { south, north, east, west }
+    for (const deck of Object.values(walkway)) {
+        deck.userData.isGround = true
+        deck.userData.isPlatform = true
+    }
+    return walkway
 }
 
 export function drawElevator(
