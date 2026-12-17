@@ -1,7 +1,12 @@
 import { expect, it } from 'vitest'
 import { MeshBasicMaterial, PerspectiveCamera, Scene } from 'three'
 import { CollisionManager, PhysicsConfig } from '../src/config/collisionManager'
-import { drawElevator } from '../src/drawing/reusables/drawFloor'
+import { addObstacle } from '../src/config/walking'
+import type { ThreeJSDrawing } from '../src/threejsDrawing'
+import {
+    drawElevator,
+    drawPerimeterWalkway,
+} from '../src/drawing/reusables/drawFloor'
 import { animateElevator } from '../src/drawing/reusables/drawRoom'
 
 it.each([20, 60, 120])(
@@ -66,5 +71,44 @@ it.each([20, 60, 120])(
         expect(player.position.x).toBeGreaterThan(10)
         expect(player.userData.currentPlatform).toBeNull()
         expect(lift.userData.rider).toBeNull()
+    },
+)
+
+it.each(['north', 'south', 'east', 'west'] as const)(
+    'can walk after landing on the %s walkway without jumping again',
+    (side) => {
+        const scene = new Scene()
+        const decks = drawPerimeterWalkway(
+            scene,
+            new MeshBasicMaterial(),
+            200,
+            25,
+            50,
+        )
+        const deck = decks[side]
+        const targets = {
+            staticBoxes: [],
+            movingMeshes: [],
+            worldMeshes: Object.values(decks),
+        }
+        const drawing = { data: targets } as unknown as ThreeJSDrawing
+        for (const mesh of targets.worldMeshes)
+            addObstacle(drawing, mesh, scene)
+
+        const player = new PerspectiveCamera()
+        player.position.copy(deck.position)
+        player.position.y = 92
+        const collision = new CollisionManager({ player, targets })
+        const tick = () => collision.update({ object: player }, 1 / 60)
+        for (let i = 0; i < 180; i++) tick()
+        expect(player.userData.currentPlatform).toBe(deck)
+        const landing = player.position.clone()
+        collision.keyManager.setKeyState('KeyD', true)
+        for (let i = 0; i < 15; i++) tick()
+        expect(player.position.x - landing.x).toBeCloseTo(
+            PhysicsConfig.SPEED / 4,
+        )
+        expect(player.position.y).toBeCloseTo(landing.y)
+        expect(player.userData.currentPlatform).toBe(deck)
     },
 )
