@@ -185,8 +185,7 @@ export const PhysicsConfig = {
     GRAVITY: 9.81, // m/s²
     SPEED: 20, // walk speed (m/s)
     TURN_SPEED: Math.PI, // rad/s
-    //JUMP_VELOCITY: 20,      // m/s (initial upward impulse)
-    JUMP_VELOCITY: 12, // m/s (initial upward impulse)
+    JUMP_VELOCITY: 12.5, // m/s (initial upward impulse)
 } as const
 
 // ----------------------
