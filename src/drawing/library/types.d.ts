@@ -6,6 +6,14 @@ type Resource = {
     word_count: number
     personal_rating: number
     description: string
+    // One-based. Room is a label in the current single-room scene.
+    physicalLocation?: {
+        room?: string
+        row?: number
+        bookcase: number
+        shelf: number
+        position: number
+    }
 }
 
 type Library = {

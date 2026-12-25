@@ -1,3 +1,4 @@
+import { physicalLayout } from './physicalLayout'
 import * as THREE from 'three'
 import {
     CSS2DObject,
@@ -185,17 +186,6 @@ function createLights(scene: THREE.Scene) {
     scene.add(dirLight)
 }
 
-const SHELVES_PER_CASE = 6
-
-function calculateNumberOfShelves(library: Library): number {
-    // 20 cases per row x 10 rows = 200 cases...
-    // 200 cases * 6 shelves = 1200 shelves
-    const { numberOfRows, numberOfCases, spaceBetweenRows, spaceBetweenCases } =
-        library
-    const shelves = numberOfRows * numberOfCases * SHELVES_PER_CASE
-    return shelves
-}
-
 const DATA = {
     library: {
         bookcase: {
@@ -275,6 +265,13 @@ const DATA = {
             author: 'Robert C. Martin',
             year: 2008,
             dewey: '005.1 MAR',
+            physicalLocation: {
+                room: 'Study',
+                row: 1,
+                bookcase: 8,
+                shelf: 4,
+                position: 3,
+            },
             word_count: 120000,
             personal_rating: 9.0,
             description: 'A guide to writing clean, maintainable code.',
@@ -284,6 +281,13 @@ const DATA = {
             author: 'Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides',
             year: 1994,
             dewey: '005.1 GAM',
+            physicalLocation: {
+                room: 'Study',
+                row: 1,
+                bookcase: 8,
+                shelf: 4,
+                position: 8,
+            },
             word_count: 100000,
             personal_rating: 9.0,
             description:
@@ -449,6 +453,7 @@ function drawResources(
         }
     })
 
+    const physical = physicalLayout(resources, library, row1StartX, row0StartZ)
     const arrangements = [
         ['Title (A–Z)', sortAlphabeticallyByName],
         ['Author surname (A–Z)', sortAlphabeticallyByAuthorSurname],
@@ -459,6 +464,7 @@ function drawResources(
             (books: Resource[]) => sortByPersonalRating(books).reverse(),
         ],
         ['Word count (shortest first)', sortByWordCount],
+        ['Physical', null],
     ] as const
     const menu = document.createElement('label')
     menu.textContent = 'Arrange by '
@@ -476,16 +482,19 @@ function drawResources(
 
     function arrange() {
         const sort = arrangements[select.selectedIndex][1]
-        const sorted = sort([...resources])
+        const sorted = sort ? sort([...resources]) : resources
         sorted.forEach((resource, i) => {
-            const { x, y, z } = calculatePositionOfResource(
-                resource,
-                library,
-                row1StartX,
-                row0StartZ,
-                i,
-                sorted.length,
-            )
+            const saved = sort ? undefined : physical.get(resource)
+            const { x, y, z } =
+                saved ??
+                calculatePositionOfResource(
+                    resource,
+                    library,
+                    row1StartX,
+                    row0StartZ,
+                    i,
+                    sorted.length,
+                )
             const mesh = meshes.get(resource)!
             mesh.position.set(x, y, z)
             mesh.updateMatrixWorld()
@@ -541,6 +550,9 @@ function drawResources(
             '/10 · ' +
             resource.word_count.toLocaleString() +
             ' words'
+        overlay.querySelector('#overlayLocation')!.textContent =
+            'Physical location · ' +
+            (physical.get(resource)?.address ?? 'No space available')
         overlay.querySelector('#overlayBody')!.textContent =
             resource.description || 'No description yet.'
         overlay.style.display = 'block'
