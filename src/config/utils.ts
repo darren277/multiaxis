@@ -144,7 +144,7 @@ function parseQueryParams(queryString: string) {
                     `Invalid value for ${key}: ${value}. Expected 'true' or 'false'.`,
                 )
             }
-        } else if (key === 'prev') {
+        } else if (key === 'prev' || key === 'arrival') {
             queryParams[key] = value
         } else {
             console.warn(`Unknown query parameter: ${key}`)
