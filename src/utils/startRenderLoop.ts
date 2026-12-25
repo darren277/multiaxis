@@ -4,6 +4,7 @@ import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js'
 import { Group } from '@tweenjs/tween.js'
 
 type Renderables = {
+    updateTravel?: () => void
     scene: THREE.Scene
     camera: THREE.Camera
     controls?: any // OrbitControls or similar
@@ -53,6 +54,8 @@ export function startRenderLoop(
                 camera,
             )
         }
+
+        renderables.updateTravel?.()
 
         // Update camera projection if needed
         if (

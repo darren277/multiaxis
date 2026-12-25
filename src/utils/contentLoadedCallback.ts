@@ -208,6 +208,7 @@ export async function contentLoadedCallback(
     // Params: renderer (THREE.WebGLRenderer), renderables (object with scene, camera, controls, stats, css2DRenderer, css3DRenderer, threejsDrawing, tweenUpdate)
     // Returns: void (starts the render loop for the Three.js scene)
     startRenderLoop(renderer, {
+        updateTravel,
         scene,
         camera,
         controls,
