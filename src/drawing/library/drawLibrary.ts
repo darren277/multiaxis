@@ -1,7 +1,7 @@
 import { sortByLcc } from './lcc'
 import { bookSearch } from './bookSearch'
 import { GROUND_Y, PhysicsConfig } from '../../config/collisionManager'
-import { loadCollection } from './loadCollection'
+import { mountCollectionPicker } from './collectionPicker'
 import { physicalLayout } from './physicalLayout'
 import * as THREE from 'three'
 import {
@@ -270,31 +270,25 @@ function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     scene.updateMatrixWorld(true)
     instantiateCollision(threejsDrawing)
 
-    return loadCollection().then(
-        (resources) => {
-            drawResources(
-                scene,
-                library,
-                resources,
-                row1StartX,
-                row0StartZ,
-                camera as THREE.Camera,
-                renderer as THREE.WebGLRenderer,
-                threejsDrawing.data.controls,
-                () => threejsDrawing.data.collision?.resetMotion(),
-            )
-        },
-        (error: Error) => {
-            const message = document.createElement('p')
-            message.setAttribute('role', 'alert')
-            message.style.cssText =
-                'background:#172134;color:white;padding:8px;max-width:24rem'
-            message.textContent =
-                'Cannot load data/library.json. ' + error.message
-            document.getElementById('ui-container')?.append(message)
-            console.error(error)
-        },
-    )
+    const ui =
+        document.getElementById('ui-container') ?? document.createElement('div')
+    let dispose: (() => number) | undefined
+    return mountCollectionPicker(ui, (resources) => {
+        const arrangement = dispose?.() ?? 0
+        dispose = drawResources(
+            scene,
+            library,
+            resources,
+            row1StartX,
+            row0StartZ,
+            camera as THREE.Camera,
+            renderer as THREE.WebGLRenderer,
+            threejsDrawing.data.controls,
+            () => threejsDrawing.data.collision?.resetMotion(),
+            arrangement,
+            ui,
+        )
+    })
 }
 
 const raycaster = new THREE.Raycaster()
@@ -310,10 +304,15 @@ function drawResources(
     renderer: THREE.WebGLRenderer,
     controls: any,
     resetMotion: () => void,
+    arrangement: number,
+    ui: HTMLElement,
 ) {
     const canvas = renderer.domElement
     const labels = new Map<Resource, HTMLButtonElement>()
-    const meshes = new Map<Resource, THREE.Mesh>()
+    const meshes = new Map<
+        Resource,
+        THREE.Mesh<THREE.SphereGeometry, THREE.MeshStandardMaterial>
+    >()
     resources.forEach((resource) => {
         // simple sphere for now...
         const sphere = new THREE.Mesh(
@@ -379,10 +378,10 @@ function drawResources(
         option.textContent = title
         select.add(option)
     }
-    select.selectedIndex = 0
+    select.selectedIndex = arrangement
     menu.append(select)
     const search = bookSearch(sortAlphabeticallyByName([...resources]), visit)
-    document.getElementById('ui-container')?.append(menu, search)
+    ui.append(menu, search)
 
     function arrange() {
         const sort = arrangements[select.selectedIndex][1]
@@ -410,8 +409,18 @@ function drawResources(
     })
     arrange()
 
-    const overlay = document.getElementById('resourceOverlay')
-    if (!overlay) return
+    // Older hosted templates have a partial overlay or none at all.
+    const overlay =
+        document.getElementById('resourceOverlay') ??
+        document.createElement('div')
+    if (!overlay.querySelector('#overlayCloseButton')) {
+        overlay.id = 'resourceOverlay'
+        overlay.setAttribute('role', 'region')
+        overlay.setAttribute('aria-labelledby', 'overlayTitle')
+        overlay.innerHTML =
+            '<button type="button" class="close" id="overlayCloseButton" aria-label="Close book details">×</button><h2 id="overlayTitle"></h2><p id="overlayAuthorYear"></p><p id="overlayCatalog"></p><p id="overlayLocation"></p><div id="overlayBody"></div>'
+        ui.append(overlay)
+    }
     let selected: Resource | undefined
     const locate = document.createElement('button')
     locate.type = 'button'
@@ -421,9 +430,11 @@ function drawResources(
         if (selected) visit(selected)
     }
     overlay.append(locate)
+    const stop = (event: Event) => event.stopPropagation()
+    const events = ['pointerdown', 'click', 'keydown', 'keyup']
     for (const panel of [overlay, menu]) {
-        for (const type of ['pointerdown', 'click', 'keydown', 'keyup']) {
-            panel.addEventListener(type, (event) => event.stopPropagation())
+        for (const type of events) {
+            panel.addEventListener(type, stop)
         }
     }
     overlay.querySelector<HTMLButtonElement>('#overlayCloseButton')!.onclick =
@@ -435,7 +446,7 @@ function drawResources(
         }
 
     const targets = Array.from(meshes.values())
-    canvas.addEventListener('click', (event) => {
+    function pick(event: MouseEvent) {
         if (controls?.isLocked) {
             mouse.set(0, 0)
         } else {
@@ -450,7 +461,28 @@ function drawResources(
         if (!hit) return
         event.stopPropagation()
         showBook(hit.object.userData.resource)
-    })
+    }
+    canvas.addEventListener('click', pick)
+
+    // Replace only book-specific objects. Keep the room, camera and collision state.
+    return () => {
+        canvas.removeEventListener('click', pick)
+        for (const type of events) overlay.removeEventListener(type, stop)
+        overlay.style.display = 'none'
+        overlay.querySelector<HTMLButtonElement>(
+            '#overlayCloseButton',
+        )!.onclick = null
+        locate.remove()
+        menu.remove()
+        search.remove()
+        for (const label of labels.values()) label.remove()
+        for (const mesh of meshes.values()) {
+            mesh.removeFromParent()
+            mesh.geometry.dispose()
+            mesh.material.dispose()
+        }
+        return select.selectedIndex
+    }
 
     function visit(resource: Resource) {
         showBook(resource)
@@ -474,7 +506,6 @@ function drawResources(
     }
 
     function showBook(resource: Resource) {
-        if (!overlay) return
         if (controls?.isLocked) controls.unlock()
         if (selected) labels.get(selected)?.classList.remove('selected-book')
         selected = resource
