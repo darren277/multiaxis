@@ -17,6 +17,9 @@ if env == 'local':
 HOST = 'localhost'
 PORT = 8000
 
+# Drawings served from dist/ (npm run build).
+BUNDLED = ('infographics', 'complex', 'library', 'multiaxis', 'force3d')
+
 THREEJS_VERSION = '0.169.0'
 # "0.175.0"
 
@@ -59,6 +62,13 @@ def populate_importmaps(animation: str, threejs_version: str):
     return force3d_importmap if animation == 'force3d' else default_importmap
 
 
+def with_local_data(animation, viz):
+    """Add private files such as data/mynotes_force3d_local.json (gitignored) to the scene's data menu."""
+    suffix = f'_{animation}_local.json'
+    names = sorted(f[:-len('.json')] for f in os.listdir('data') if f.endswith(suffix))
+    return {**viz, 'data_sources': [*viz.get('data_sources', []), *names]} if names and animation != 'library' else viz
+
+
 def grouped_nav_items(nav_item_ordering):
     grouped_nav_items = defaultdict(list)
 
@@ -85,7 +95,7 @@ def serve_threejs(animation):
     css = FULLSCREEN_CSS
     fullscreen = True
 
-    viz = ANIMATIONS_DICT.get(animation, ANIMATIONS_DICT['multiaxis'])
+    viz = with_local_data(animation, ANIMATIONS_DICT.get(animation, ANIMATIONS_DICT['multiaxis']))
     data_selected_query_param = request.args.get('data_selected')
     data_selected = data_selected_query_param if data_selected_query_param else viz.get('data_sources', [None])[0] if len(viz.get('data_sources', [])) > 0 else None
     print('data_selected:', data_selected)
@@ -108,7 +118,7 @@ def serve_threejs(animation):
         threejs_drawings=viz,
         grouped_nav_items=ordered_grouped_nav_items,
         #main_js_path='./src/main.js',
-        main_js_path = '/scripts/bundled/main.js' if animation in ('infographics', 'complex', 'library') else '/src/main.js',
+        main_js_path = '/scripts/bundled/main.js' if animation in BUNDLED else '/src/main.js',
         data_selected=data_selected,
         importmap=json.dumps(importmap, indent=4),
     )
@@ -228,6 +238,7 @@ def serve_image(filename, ext):
 
 @app.route('/scripts/helvetiker_regular.typeface.json')
 @app.route('/threejs/scripts/helvetiker_regular.typeface.json')
+@app.route('/threejs/drawing/helvetiker_regular.typeface.json')
 def serve_helvetiker():
     """Serve the helvetiker_regular.typeface.json font file."""
     json_path = 'helvetiker_regular.typeface.json'

@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import typescript from '@rollup/plugin-typescript';
 import terser  from '@rollup/plugin-terser';
 import commonjs from '@rollup/plugin-commonjs';
@@ -37,6 +38,17 @@ export default {
                     file.endsWith('/navigation/navigation.json')
                 ) {
                     return { code: 'export default ' + JSON.stringify(JSON.parse(source)), map: null }
+                }
+            }
+        },
+        {
+            // 3d-force-graph brings a newer three than the other scenes use. Its
+            // helpers must share that copy: mixing two in one scene fails.
+            name: 'one-three-per-force-graph',
+            resolveId(source, importer = '') {
+                const file = importer.replaceAll('\\', '/')
+                if (/^three($|\/)/.test(source) && /node_modules\/three-(spritetext|forcegraph)\//.test(file)) {
+                    return this.resolve(source, resolve('node_modules/3d-force-graph/dist/3d-force-graph.mjs'), { skipSelf: true })
                 }
             }
         },

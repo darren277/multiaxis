@@ -321,7 +321,7 @@ ANIMATIONS_DICT = {
     'multiaxis':
         {
             'name': 'Multiaxis',
-            'data_sources': ['data', 'experimental', 'experimental_1'],
+            'data_sources': ['data', 'books_multiaxis', 'experimental', 'experimental_1'],
             'custom_meta': dict(),
             'category': 'Quantitative'
         },
@@ -457,7 +457,7 @@ ANIMATIONS_DICT = {
     'force3d':
         {
             'name': 'Force3D',
-            'data_sources': ['force3d', 'philpapers', 'math'],
+            'data_sources': ['force3d', 'books_force3d', 'philpapers', 'math'],
             'custom_meta': dict(),
             'category': 'Quantitative'
         },
