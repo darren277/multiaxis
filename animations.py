@@ -57,6 +57,7 @@ LIBRARY_RESOURCE_OVERLAYS = """
     <h2 id="overlayTitle"></h2>
     <p id="overlayAuthorYear"></p>
     <p id="overlayCatalog"></p>
+    <p id="overlayLocation"></p>
     <div id="overlayBody"></div>
 </div>
 """
