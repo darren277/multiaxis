@@ -182,9 +182,22 @@ export async function contentLoadedCallback(
     // addListeners(threeJSDrawing, { scene, controls, renderer })
     // Params: threeJSDrawing (ThreeJSDrawing), context (object with scene, controls, renderer)
     // Returns: void (adds event listeners to the scene, controls, and renderer)
+    let updateTravel: (() => void) | undefined
     if (query.nav === 'edit') {
         const { mountNavigationEditor } = await import('../navigation/editor')
         mountNavigationEditor(drawingName, threeJSDrawing)
+    } else if (
+        query.nav !== false &&
+        query.controls === 'walking' &&
+        threeJSDrawing.data.collision
+    ) {
+        // Wait for scene-specific ground, controls and default spawn to be ready.
+        const { mountTravel } = await import('../navigation/travel')
+        updateTravel = mountTravel(
+            drawingName,
+            threeJSDrawing,
+            typeof query.arrival === 'string' ? query.arrival : undefined,
+        )
     }
     addListeners(threeJSDrawing, query.nav === true)
 
