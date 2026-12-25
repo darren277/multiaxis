@@ -1,3 +1,4 @@
+import { loadCollection } from './loadCollection'
 import { physicalLayout } from './physicalLayout'
 import * as THREE from 'three'
 import {
@@ -186,123 +187,23 @@ function createLights(scene: THREE.Scene) {
     scene.add(dirLight)
 }
 
-const DATA = {
-    library: {
-        bookcase: {
-            width: 10,
-            height: 10,
-            depth: 0.5,
-        },
-        numberOfRows: 10,
-        numberOfCases: 15,
-        spaceBetweenRows: 10,
-        spaceBetweenCases: 0,
-        numberOfFloors: 1,
+const library: Library = {
+    bookcase: {
+        width: 10,
+        height: 10,
+        depth: 0.5,
     },
-    resources: [
-        {
-            name: 'Encyclopedia of Cognitive Science',
-            author: 'Robert A. Wilson',
-            year: 2003,
-            dewey: '153.3 WIL',
-            word_count: 100000,
-            personal_rating: 9.5,
-            description:
-                'A comprehensive overview of <strong>cognitive science</strong>, covering various aspects of the field.',
-        },
-        {
-            name: 'How to Read a Book',
-            author: 'Mortimer J. Adler',
-            year: 1940,
-            dewey: '001.4 ADL',
-            word_count: 50000,
-            personal_rating: 8.5,
-            description:
-                'A guide to reading comprehension and critical thinking.',
-        },
-        {
-            name: 'The Art of Computer Programming',
-            author: 'Donald E. Knuth',
-            year: 1968,
-            dewey: '005.1 KNU',
-            word_count: 200000,
-            personal_rating: 10,
-            description:
-                'A comprehensive series on algorithms and programming techniques.',
-        },
-        {
-            name: 'Introduction to the Theory of Computation',
-            author: 'Michael Sipser',
-            year: 1997,
-            dewey: '004.5 SIP',
-            word_count: 150000,
-            personal_rating: 9.0,
-            description:
-                'An introduction to the theory of computation, including automata and complexity.',
-        },
-        {
-            name: 'Artificial Intelligence: A Modern Approach',
-            author: 'Stuart Russell and Peter Norvig',
-            year: 1995,
-            dewey: '006.3 RUS',
-            word_count: 250000,
-            personal_rating: 9.5,
-            description:
-                'A comprehensive introduction to the field of artificial intelligence.',
-        },
-        {
-            name: 'The Pragmatic Programmer',
-            author: 'Andrew Hunt and David Thomas',
-            year: 1999,
-            dewey: '005.1 HUN',
-            word_count: 80000,
-            personal_rating: 8.0,
-            description:
-                'A guide to software development best practices and methodologies.',
-        },
-        {
-            name: 'Clean Code',
-            author: 'Robert C. Martin',
-            year: 2008,
-            dewey: '005.1 MAR',
-            physicalLocation: {
-                room: 'Study',
-                row: 1,
-                bookcase: 8,
-                shelf: 4,
-                position: 3,
-            },
-            word_count: 120000,
-            personal_rating: 9.0,
-            description: 'A guide to writing clean, maintainable code.',
-        },
-        {
-            name: 'Design Patterns',
-            author: 'Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides',
-            year: 1994,
-            dewey: '005.1 GAM',
-            physicalLocation: {
-                room: 'Study',
-                row: 1,
-                bookcase: 8,
-                shelf: 4,
-                position: 8,
-            },
-            word_count: 100000,
-            personal_rating: 9.0,
-            description:
-                'A guide to software design patterns and best practices.',
-        },
-    ],
+    numberOfRows: 10,
+    numberOfCases: 15,
+    spaceBetweenRows: 10,
+    spaceBetweenCases: 0,
+    numberOfFloors: 1,
 }
 
 function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     // Draw the floor
     //drawFloor(scene);
     drawRoom(scene, threejsDrawing)
-
-    const resources = DATA.resources
-    const library = DATA.library
 
     // row1StartX matches the hard‑coded −20 you used earlier.
     //const row1StartX = -20;
@@ -312,13 +213,13 @@ function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
 
     const row0StartZ = library.spaceBetweenCases - zStart // mirrors   zPos - 100   in your loop
 
-    const { width, height, depth } = DATA.library.bookcase
-    const rowCount = DATA.library.numberOfRows
-    const caseCount = DATA.library.numberOfCases
-    // -  const spaceBetweenRows   = DATA.library.spaceBetweenRows;   // 10
-    // -  const spaceBetweenCases  = DATA.library.spaceBetweenCases;  // 8
-    const caseSpacing = casePitchX(DATA.library) // 18
-    const rowSpacing = rowPitchZ(DATA.library) // 10.5
+    const { width, height, depth } = library.bookcase
+    const rowCount = library.numberOfRows
+    const caseCount = library.numberOfCases
+    // -  const spaceBetweenRows   = library.spaceBetweenRows;   // 10
+    // -  const spaceBetweenCases  = library.spaceBetweenCases;  // 8
+    const caseSpacing = casePitchX(library) // 18
+    const rowSpacing = rowPitchZ(library) // 10.5
 
     const yPos = 5
 
@@ -363,20 +264,34 @@ function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
         new ResizeObserver(resize).observe(canvas)
     }
 
-    drawResources(
-        scene,
-        library,
-        resources,
-        row1StartX,
-        row0StartZ,
-        camera as THREE.Camera,
-        renderer as THREE.WebGLRenderer,
-        threejsDrawing.data.controls,
-    )
-
+    // Complex enables walking immediately after calling drawLibrary.
     scene.updateMatrixWorld(true)
-
     instantiateCollision(threejsDrawing)
+
+    return loadCollection().then(
+        (resources) => {
+            drawResources(
+                scene,
+                library,
+                resources,
+                row1StartX,
+                row0StartZ,
+                camera as THREE.Camera,
+                renderer as THREE.WebGLRenderer,
+                threejsDrawing.data.controls,
+            )
+        },
+        (error: Error) => {
+            const message = document.createElement('p')
+            message.setAttribute('role', 'alert')
+            message.style.cssText =
+                'background:#172134;color:white;padding:8px;max-width:24rem'
+            message.textContent =
+                'Cannot load data/library.json. ' + error.message
+            document.getElementById('ui-container')?.append(message)
+            console.error(error)
+        },
+    )
 }
 
 const raycaster = new THREE.Raycaster()
@@ -398,7 +313,9 @@ function drawResources(
         // simple sphere for now...
         const sphere = new THREE.Mesh(
             new THREE.SphereGeometry(0.5, 16, 16),
-            new THREE.MeshStandardMaterial({ color: 0x00ff00 }),
+            new THREE.MeshStandardMaterial({
+                color: resource.markerColor ?? 0x00ff00,
+            }),
         )
 
         sphere.userData = { resource } // store whole record for later
@@ -430,27 +347,6 @@ function drawResources(
         const label = new CSS2DObject(div)
         label.position.y = 0.65
         sphere.add(label) // follows the sphere automatically
-
-        if ('Artificial Intelligence: A Modern Approach' === resource.name) {
-            sphere.material.color.set(0xff0000) // highlight it
-            console.log('Found the AI book! Color set to red.')
-        }
-        if ('The Art of Computer Programming' === resource.name) {
-            sphere.material.color.set(0x0000ff) // highlight it
-            console.log('Found the Knuth book! Color set to blue.')
-        }
-        if ('How to Read a Book' === resource.name) {
-            sphere.material.color.set(0x00ffff) // highlight it
-            console.log('Found the Adler book! Color set to cyan.')
-        }
-        if ('Encyclopedia of Cognitive Science' === resource.name) {
-            sphere.material.color.set(0xffff00) // highlight it
-            console.log('Found the Wilson book! Color set to yellow.')
-        }
-        if ('Introduction to the Theory of Computation' === resource.name) {
-            sphere.material.color.set(0xff00ff) // highlight it
-            console.log('Found the Sipser book! Color set to magenta.')
-        }
     })
 
     const physical = physicalLayout(resources, library, row1StartX, row0StartZ)
@@ -540,16 +436,21 @@ function drawResources(
         if (!overlay) return
         if (controls?.isLocked) controls.unlock()
         overlay.querySelector('#overlayTitle')!.textContent = resource.name
-        overlay.querySelector('#overlayAuthorYear')!.textContent =
-            resource.author + ' · ' + resource.year
-        overlay.querySelector('#overlayCatalog')!.textContent =
-            'Dewey ' +
-            resource.dewey +
-            ' · ' +
-            resource.personal_rating +
-            '/10 · ' +
-            resource.word_count.toLocaleString() +
-            ' words'
+        overlay.querySelector('#overlayAuthorYear')!.textContent = [
+            resource.author,
+            resource.year,
+        ]
+            .filter((value) => value != null && value !== '')
+            .join(' · ')
+        overlay.querySelector('#overlayCatalog')!.textContent = [
+            resource.dewey && 'Dewey ' + resource.dewey,
+            resource.personal_rating != null &&
+                resource.personal_rating + '/10',
+            resource.word_count != null &&
+                resource.word_count.toLocaleString() + ' words',
+        ]
+            .filter(Boolean)
+            .join(' · ')
         overlay.querySelector('#overlayLocation')!.textContent =
             'Physical location · ' +
             (physical.get(resource)?.address ?? 'No space available')

@@ -1,4 +1,4 @@
-import { Library, Resource } from './types'
+import { Resource } from './types'
 
 function sortAlphabeticallyByName(resources: Resource[]) {
     return resources.sort((a, b) => {
@@ -22,33 +22,36 @@ function sortAlphabeticallyByAuthorSurname(resources: Resource[]) {
             .trim()
             .split(/\s+/)
             .pop() || ''
-    return resources.sort((a, b) =>
-        surname(a.author).localeCompare(surname(b.author)),
-    )
+    return resources.sort((a, b) => {
+        if (!a.author || !b.author)
+            return Number(!!b.author) - Number(!!a.author)
+        return surname(a.author).localeCompare(surname(b.author))
+    })
 }
 
 function sortByYear(resources: Resource[]) {
     return resources.sort((a, b) => {
-        return a.year - b.year
+        return (a.year ?? Infinity) - (b.year ?? Infinity)
     })
 }
 
 function sortByWordCount(resources: Resource[]) {
     return resources.sort((a, b) => {
-        return a.word_count - b.word_count
+        return (a.word_count ?? Infinity) - (b.word_count ?? Infinity)
     })
 }
 
 function sortByPersonalRating(resources: Resource[]) {
     return resources.sort((a, b) => {
-        return a.personal_rating - b.personal_rating
+        return (
+            (a.personal_rating ?? -Infinity) - (b.personal_rating ?? -Infinity)
+        )
     })
 }
 
 function sortByDewey(resources: Resource[]) {
     // Compare decimal digits as fractions, then use the call-number suffix.
-    const parse = (value: string) =>
-        value.trim().match(/^(\d+(?:\.\d+)?)\s*(.*)$/)
+    const parse = (value = '') => value.trim().match(/^(\d+(?:\.\d+)?)\s*(.*)$/)
     return resources.sort((a, b) => {
         const left = parse(a.dewey)
         const right = parse(b.dewey)
