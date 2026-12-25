@@ -1,3 +1,4 @@
+import { bookHeight, installBookcases } from './bookcases'
 import { spineLabels } from './spineLabels'
 import type { Group } from '@tweenjs/tween.js'
 import { shelfMotion } from './shelfMotion'
@@ -20,167 +21,12 @@ import {
     sortByWordCount,
     sortByPersonalRating,
 } from './sortResources'
-import {
-    calculatePositionOfResource,
-    casePitchX,
-    rowPitchZ,
-    worldX,
-    worldZ,
-} from './calculatePosition'
-import {
-    onKeyDownWalking,
-    onKeyUpWalking,
-    walkingAnimationCallback,
-    addObstacle,
-} from '../../config/walking'
+import { calculatePositionOfResource } from './calculatePosition'
+import { onKeyDownWalking, onKeyUpWalking } from '../../config/walking'
 import { drawRoom, animateRoom } from '../reusables/drawRoom'
 import { ThreeJSDrawing } from '../../threejsDrawing'
 import { Library, Resource } from './types'
 import { instantiateCollision } from '../../config/instantiateCollision'
-
-function drawFloor(scene: THREE.Scene) {
-    const floorGeometry = new THREE.PlaneGeometry(200, 200)
-    const floorMaterial = new THREE.MeshStandardMaterial({
-        color: 0x888888,
-    })
-    const floor = new THREE.Mesh(floorGeometry, floorMaterial)
-    floor.rotation.x = -Math.PI / 2 // make it horizontal
-    floor.position.y = 0
-    floor.receiveShadow = true
-    scene.add(floor)
-}
-
-const textureLoader = new THREE.TextureLoader()
-
-const BOOK_CASE_TEXTURES = {
-    bookcase1: textureLoader.load('textures/bookcase1.png'),
-    bookcase2: textureLoader.load('textures/bookcase2.png'),
-    bookcase3: textureLoader.load('textures/bookcase3.png'),
-    bookcase4: textureLoader.load('textures/bookcase4.png'),
-    bookcase5: textureLoader.load('textures/bookcase5.png'),
-    bookcase6: textureLoader.load('textures/bookcase6.png'),
-}
-
-function createBookCaseMesh(
-    scene: THREE.Scene,
-    threejsDrawing: ThreeJSDrawing,
-    {
-        name,
-        textureName,
-        width = 10,
-        height = 10,
-        depth = 0.5,
-        position = new THREE.Vector3(),
-        rotation = new THREE.Vector3(),
-    }: {
-        name: string
-        textureName: keyof typeof BOOK_CASE_TEXTURES
-        width?: number
-        height?: number
-        depth?: number
-        position?: THREE.Vector3
-        rotation?: THREE.Vector3
-    },
-) {
-    // Load the bookcase texture
-    const bookCaseTexture = BOOK_CASE_TEXTURES[textureName]
-    console.log(`Loading texture: ${textureName}`, bookCaseTexture)
-
-    // Option A: Just a plane (front face)
-    // const geometry = new PlaneGeometry(width, height);
-    // const material = new MeshBasicMaterial({
-    //   map: bookCaseTexture,
-    //   side: DoubleSide
-    // });
-    // const bookCaseMesh = new Mesh(geometry, material);
-
-    // Option B: A thin box for a bit more realism
-    const boxGeometry = new THREE.BoxGeometry(width, height, depth)
-    // We'll put the texture on the front face only:
-    //  - For a quick approach, set 'map' for all faces or
-    //  - Create different materials for front/back/sides
-    const materials = [
-        new THREE.MeshBasicMaterial({ color: 0xcccccc }), // left
-        new THREE.MeshBasicMaterial({ color: 0xcccccc }), // right
-        new THREE.MeshBasicMaterial({ color: 0xcccccc }), // top
-        new THREE.MeshBasicMaterial({ color: 0xcccccc }), // bottom
-        new THREE.MeshBasicMaterial({ map: bookCaseTexture }), // front
-        new THREE.MeshBasicMaterial({ color: 0xcccccc }), // back
-    ]
-
-    const bookCaseMesh = new THREE.Mesh(boxGeometry, materials)
-
-    bookCaseMesh.name = name
-    // Position/rotate
-    bookCaseMesh.position.copy(position)
-    bookCaseMesh.rotation.set(rotation.x, rotation.y, rotation.z)
-
-    scene.add(bookCaseMesh)
-    addObstacle(threejsDrawing, bookCaseMesh, scene) // add to collision detection
-    //extractPerTriangle(threejsDrawing, bookCaseMesh as THREE.Mesh);
-    return bookCaseMesh
-}
-
-// Instantiate Some Bookcases in a Row or “Aisle”
-// Now we can create multiple shelves, labeling them book_case_1a, book_case_1b, etc. Suppose we have two bookcases in “Row 1”, spaced out along the x axis.
-
-function createBookCases(
-    scene: THREE.Scene,
-    threejsDrawing: ThreeJSDrawing,
-    width: number,
-    height: number,
-    depth: number,
-    row1StartX: number,
-    spaceBetween: number,
-    caseCount = 3,
-    y_pos = 5,
-    z_pos = 5,
-) {
-    let bookCaseI = 0
-
-    for (let i = 0; i < caseCount; i++) {
-        //const x_pos = row1StartX + i * spaceBetween;
-        const x_pos = row1StartX + i * spaceBetween // now 18 per case
-
-        createBookCaseMesh(scene, threejsDrawing, {
-            name: `book_case_1${String.fromCharCode(97 + i)}`, // e.g., 1a, 1b, 1c
-            textureName:
-                `bookcase${bookCaseI + 1}` as keyof typeof BOOK_CASE_TEXTURES,
-            width: width,
-            height: height,
-            depth: depth,
-            position: new THREE.Vector3(x_pos, y_pos, z_pos),
-        })
-
-        // draw reverse side...
-        const reverse_z_pos = z_pos - 0.5
-
-        const rotation = new THREE.Vector3(0, Math.PI, 0)
-
-        createBookCaseMesh(scene, threejsDrawing, {
-            name: `book_case_1${String.fromCharCode(97 + i)}_back`, // e.g., 1a, 1b, 1c
-            textureName:
-                `bookcase${bookCaseI + 1}` as keyof typeof BOOK_CASE_TEXTURES,
-            width: width,
-            height: height,
-            depth: depth,
-            position: new THREE.Vector3(x_pos, y_pos, reverse_z_pos),
-            rotation: rotation,
-        })
-
-        bookCaseI++
-
-        if (bookCaseI > 5) {
-            bookCaseI = 0
-        }
-    }
-    /*
-    Here we’re:
-        Spacing them out by 10 units in x.
-        Positioning them so their base is on the floor if the center is at y=5 and the height is 10.
-    You could similarly create additional rows, or place them in parallel aisles, and so on.
-    */
-}
 
 function createLights(scene: THREE.Scene) {
     // Ambient light
@@ -206,48 +52,63 @@ const library: Library = {
     numberOfFloors: 1,
 }
 
-function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
-    // Draw the floor
-    //drawFloor(scene);
-    drawRoom(scene, threejsDrawing)
-
-    // row1StartX matches the hard‑coded −20 you used earlier.
-    //const row1StartX = -20;
-    const row1StartX = -70
-    //const zStart = 100;
-    const zStart = 0
-
-    const row0StartZ = library.spaceBetweenCases - zStart // mirrors   zPos - 100   in your loop
-
-    const { width, height, depth } = library.bookcase
-    const rowCount = library.numberOfRows
-    const caseCount = library.numberOfCases
-    // -  const spaceBetweenRows   = library.spaceBetweenRows;   // 10
-    // -  const spaceBetweenCases  = library.spaceBetweenCases;  // 8
-    const caseSpacing = casePitchX(library) // 18
-    const rowSpacing = rowPitchZ(library) // 10.5
-
-    const yPos = 5
-
-    // Create the bookcases
-    for (let i = 0; i < rowCount; i++) {
-        //const zPos = (i+1)*spaceBetweenCases;   // 8 → wrong
-        const zPos = row0StartZ + i * rowSpacing // –92, –81.5, …
-        createBookCases(
-            scene,
-            threejsDrawing,
-            width,
-            height,
-            depth,
-            row1StartX,
-            //spaceBetweenRows,                       // 10 → wrong
-            caseSpacing, // 18 → matches placer
-            caseCount,
-            //zPos - 100                              // –92, –84, …
-            yPos,
-            zPos, // already absolute
-        )
+function toggle(
+    options: HTMLElement,
+    key: string,
+    title: string,
+    apply: (on: boolean) => void,
+    defaultOn = true,
+) {
+    const label = document.createElement('label')
+    const input = document.createElement('input')
+    input.type = 'checkbox'
+    input.checked = defaultOn
+    try {
+        const saved = localStorage.getItem(key)
+        if (saved !== null) input.checked = saved === 'on'
+    } catch {
+        /* storage may be disabled */
     }
+    input.onchange = () => {
+        apply(input.checked)
+        try {
+            localStorage.setItem(key, input.checked ? 'on' : 'off')
+        } catch {
+            /* session only */
+        }
+        input.blur()
+    }
+    label.append(input, ' ' + title)
+    options.append(label)
+    apply(input.checked)
+}
+
+function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
+    drawRoom(scene, threejsDrawing)
+    const row1StartX = -70
+    const row0StartZ = 0
+    const switchMode = installBookcases(
+        scene,
+        threejsDrawing,
+        library,
+        row1StartX,
+        row0StartZ,
+    )
+    const ui =
+        document.getElementById('ui-container') ?? document.createElement('div')
+    const mode = document.createElement('div')
+    mode.style.cssText =
+        'background:#172134;color:white;padding:6px 8px;border-radius:6px;font:13px system-ui'
+    toggle(
+        mode,
+        'multiaxis.library.legacy',
+        'Legacy textured bookcases',
+        switchMode,
+        false,
+    )
+    for (const type of ['pointerdown', 'click', 'keydown', 'keyup'])
+        mode.addEventListener(type, (event) => event.stopPropagation())
+    ui.append(mode)
 
     // Create lights
     createLights(scene)
@@ -274,8 +135,6 @@ function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     scene.updateMatrixWorld(true)
     instantiateCollision(threejsDrawing)
 
-    const ui =
-        document.getElementById('ui-container') ?? document.createElement('div')
     let dispose: (() => number) | undefined
     return mountCollectionPicker(ui, (resources) => {
         const arrangement = dispose?.() ?? 0
@@ -320,11 +179,16 @@ function drawResources(
     // Both halves of the case share one shelf address. Offset only the
     // geometry so the spine extends 0.16 units beyond each face.
     const depth = library.bookcase.depth
-    const geometry = new THREE.BoxGeometry(0.48, 1.52, 2 * depth + 0.32)
-    geometry.translate(0, -0.07, -depth / 2)
+    const height = bookHeight(library)
+    const geometry = new THREE.BoxGeometry(
+        0.48,
+        height - 0.01,
+        2 * depth + 0.32,
+    )
+    geometry.translate(0, 0, -depth / 2)
     // One shared trim mesh for the page edges and foil bands on both spines.
     const trim = mergeGeometries([
-        new THREE.BoxGeometry(0.38, 1.53, 2 * depth + 0.19),
+        new THREE.BoxGeometry(0.38, height, 2 * depth + 0.19),
         ...[-0.61, -0.52, 0.31, 0.57].map((y) =>
             new THREE.BoxGeometry(0.487, 0.032, 2 * depth + 0.33).translate(
                 0,
@@ -338,7 +202,7 @@ function drawResources(
             0,
         ),
     ])
-    trim.translate(0, -0.07, -depth / 2)
+    trim.translate(0, 0, -depth / 2)
     const foil = new THREE.MeshStandardMaterial({
         color: 0xffda92,
         roughness: 0.55,
@@ -391,37 +255,14 @@ function drawResources(
     const options = document.createElement('div')
     options.style.cssText =
         'display:flex;gap:14px;padding:7px 8px;background:#172134;color:white;font:13px system-ui;border-radius:6px;margin-top:5px'
-    function toggle(key: string, title: string, apply: (on: boolean) => void) {
-        const label = document.createElement('label')
-        const input = document.createElement('input')
-        input.type = 'checkbox'
-        input.checked = true
-        try {
-            input.checked = localStorage.getItem(key) !== 'off'
-        } catch {
-            /* storage may be disabled */
-        }
-        input.onchange = () => {
-            apply(input.checked)
-            try {
-                localStorage.setItem(key, input.checked ? 'on' : 'off')
-            } catch {
-                /* session only */
-            }
-            input.blur()
-        }
-        label.append(input, ' ' + title)
-        options.append(label)
-        apply(input.checked)
-    }
-    toggle('multiaxis.library.floating', 'Floating labels', (on) => {
+    toggle(options, 'multiaxis.library.floating', 'Floating labels', (on) => {
         if (on) for (const [resource, book] of meshes) addLabel(resource, book)
         else {
             for (const label of labels.values()) label.removeFromParent()
             labels.clear()
         }
     })
-    toggle('multiaxis.library.spines', 'Spine text', print.enable)
+    toggle(options, 'multiaxis.library.spines', 'Spine text', print.enable)
 
     function highlight(resource: Resource, active: boolean) {
         labels.get(resource)?.element.classList.toggle('selected-book', active)

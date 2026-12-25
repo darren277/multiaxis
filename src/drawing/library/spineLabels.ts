@@ -121,7 +121,7 @@ export function spineLabels(
             const material = spineMaterial(book.userData.resource)
             const faces = [1, -1].map((side) => {
                 const face = new THREE.Mesh(geometry, material)
-                face.position.set(0, -0.07, -depth / 2 + side * (depth + 0.17))
+                face.position.set(0, 0, -depth / 2 + side * (depth + 0.17))
                 if (side < 0) face.rotation.y = Math.PI
                 book.add(face)
                 face.updateMatrixWorld()

@@ -3,7 +3,7 @@ import { sortAlphabeticallyByName } from './sortResources'
 import type { Library, Resource } from './types'
 
 // Matches the six shelves in calculatePosition.ts. One slot per marker diameter.
-const shelvesPerCase = 6
+export const shelvesPerCase = 6
 
 export function physicalLayout(
     resources: Resource[],
