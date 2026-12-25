@@ -16,22 +16,15 @@ function sortAlphabeticallyByName(resources: Resource[]) {
 }
 
 function sortAlphabeticallyByAuthorSurname(resources: Resource[]) {
-    return resources.sort((a, b) => {
-        const surnameA = a.author
-            ? (a.author.split(' ').pop() || '').toLowerCase()
-            : ''
-        const surnameB = b.author
-            ? (b.author.split(' ').pop() || '').toLowerCase()
-            : ''
-
-        if (surnameA < surnameB) {
-            return -1
-        }
-        if (surnameA > surnameB) {
-            return 1
-        }
-        return 0
-    })
+    const surname = (author: string) =>
+        author
+            .split(/,| and | & /)[0]
+            .trim()
+            .split(/\s+/)
+            .pop() || ''
+    return resources.sort((a, b) =>
+        surname(a.author).localeCompare(surname(b.author)),
+    )
 }
 
 function sortByYear(resources: Resource[]) {
