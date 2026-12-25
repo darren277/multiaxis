@@ -19,6 +19,34 @@ ADVENTURE_NAVIGATION_OVERLAY = """
 """
 
 LIBRARY_CUSTOM_CSS = """
+    #bookSearch {
+        position: relative; z-index: 1;
+        margin-top: 5px; padding: 8px; border-radius: 6px;
+        background: #172134; color: white; font: 14px system-ui;
+    }
+    #bookSearch input {
+        width: 100%; padding: 8px; border: 0; border-radius: 4px;
+    }
+    #bookSearch > div {
+        width: min(270px, 76vw); max-height: 34vh; overflow: auto;
+    }
+    #bookSearch > div:not(:empty) { padding-top: 6px; }
+    #bookSearch small { display: block; color: #b7cce5; }
+    #bookSearch button {
+        display: block; width: 100%; text-align: left; padding: 8px;
+        background: transparent; color: white; border: 0; border-radius: 4px;
+        cursor: pointer; overflow-wrap: anywhere;
+    }
+    #bookSearch button:hover, #bookSearch button:focus { background: #324967; }
+    #resourceOverlay > button:not(.close) {
+        margin-top: 12px; background: #8ee5d1; color: #12283b; padding: 8px 14px;
+        border: 0; border-radius: 4px; font-weight: bold; cursor: pointer;
+    }
+    .label.selected-book {
+        outline: 3px solid #8ee5d1; background: #10233a !important;
+        z-index: 999 !important;
+    }
+
     #resourceOverlay {
         position: fixed;
         bottom:  20px;
