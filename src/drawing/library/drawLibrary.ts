@@ -1,6 +1,16 @@
 import * as THREE from 'three'
-import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
-import { sortAlphabeticallyByName } from './sortResources'
+import {
+    CSS2DObject,
+    type CSS2DRenderer,
+} from 'three/examples/jsm/renderers/CSS2DRenderer.js'
+import {
+    sortAlphabeticallyByName,
+    sortAlphabeticallyByAuthorSurname,
+    sortByYear,
+    sortByDewey,
+    sortByWordCount,
+    sortByPersonalRating,
+} from './sortResources'
 import {
     calculatePositionOfResource,
     casePitchX,
@@ -335,6 +345,20 @@ function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     const camera = threejsDrawing.data.camera
     const renderer = threejsDrawing.data.renderer
 
+    const labels = threejsDrawing.data.css2DRenderer as
+        CSS2DRenderer | undefined
+    if (labels) {
+        const canvas = (renderer as THREE.WebGLRenderer).domElement
+        Object.assign(labels.domElement.style, {
+            position: 'absolute',
+            inset: '0',
+        })
+        const resize = () =>
+            labels.setSize(canvas.clientWidth, canvas.clientHeight)
+        resize()
+        new ResizeObserver(resize).observe(canvas)
+    }
+
     drawResources(
         scene,
         library,
@@ -364,38 +388,33 @@ function drawResources(
     renderer: THREE.WebGLRenderer,
     controls: any,
 ) {
-    // Sort the resources alphabetically by name
-    const sorted = sortAlphabeticallyByName([...resources])
-
-    // keep a list so the raycaster only tests resource spheres
-    const resourceMeshes: THREE.Object3D<THREE.Object3DEventMap>[] = []
-
-    sorted.forEach((resource, i) => {
-        const { x, y, z } = calculatePositionOfResource(
-            resource,
-            library,
-            row1StartX,
-            row0StartZ,
-            i,
-            sorted.length,
-        )
-        console.log(`Resource: ${resource.name}, Position: (${x}, ${y}, ${z})`)
-
+    const canvas = renderer.domElement
+    const meshes = new Map<Resource, THREE.Mesh>()
+    resources.forEach((resource) => {
         // simple sphere for now...
         const sphere = new THREE.Mesh(
             new THREE.SphereGeometry(0.5, 16, 16),
             new THREE.MeshStandardMaterial({ color: 0x00ff00 }),
         )
 
-        sphere.position.set(x, y, z)
         sphere.userData = { resource } // store whole record for later
         scene.add(sphere)
 
-        resourceMeshes.push(sphere)
+        meshes.set(resource, sphere)
 
         // 2‑b  Label -------------------------------------------------------------
-        const div = document.createElement('div')
+        const div = document.createElement('button')
+        div.type = 'button'
         div.className = 'label'
+        div.style.pointerEvents = 'auto'
+        div.style.cursor = 'pointer'
+        div.style.border = 'none'
+        div.addEventListener('pointerdown', (event) => event.stopPropagation())
+        div.addEventListener('click', (event) => {
+            event.stopPropagation()
+            showBook(resource)
+            div.blur()
+        })
         div.textContent = resource.name // plain text or truncate if long
         div.style.padding = '2px 6px'
         div.style.borderRadius = '4px'
@@ -405,12 +424,7 @@ function drawResources(
         div.style.whiteSpace = 'nowrap'
 
         const label = new CSS2DObject(div)
-        //const y_delta = 0.2; // 0.2 units above sphere centre
-        const y_delta = 0
-        // and a bit in front
-        //const z_delta = 0.5 * Math.sqrt(2) * Math.sin(Math.PI / 4); // 0.5 units in front
-        const z_delta = 0
-        label.position.set(x, y + y_delta, z + z_delta)
+        label.position.y = 0.65
         sphere.add(label) // follows the sphere automatically
 
         if ('Artificial Intelligence: A Modern Approach' === resource.name) {
@@ -435,80 +449,104 @@ function drawResources(
         }
     })
 
-    console.log(
-        'Book-case centres X:',
-        [...Array(DATA.library.numberOfCases).keys()].map((i) =>
-            worldX(row1StartX, DATA.library, i),
-        ),
-    )
-
-    // 2‑c  Ray‑picking once per click -----------------------------------------
-    window.addEventListener('click', onClick, false)
-
-    function onClick(event: MouseEvent) {
-        const clickedElement = event.target as HTMLElement
-
-        const c = controls as { isLocked: boolean }
-
-        if (c && c.isLocked === true) {
-            mouse.x = 0
-            mouse.y = 0 // don't use the mouse position if pointer is locked
-        } else {
-            // If not locked, use the actual mouse position
-            const rect = renderer.domElement.getBoundingClientRect()
-            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
-            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
-        }
-
-        raycaster.setFromCamera(mouse, camera)
-        const hit = raycaster.intersectObjects(resourceMeshes, false)[0]
-
-        if (hit) {
-            // A 3D object was hit, show the overlay and stop the event
-            // from triggering pointer lock.
-            showOverlay(hit.object.userData.resource)
-            event.stopPropagation()
-        }
-
-        // 1. Check if the user clicked the close button.
-        if (clickedElement.id === 'overlayCloseButton') {
-            const overlay = document.getElementById('resourceOverlay')
-            if (overlay) overlay.style.display = 'none'
-
-            // Stop the event from doing anything else (like locking the pointer).
-            event.stopPropagation()
-            return
-        }
-
-        // 2. Check if the user clicked anywhere inside the overlay container.
-        //    If so, do nothing. This prevents re-opening the overlay when clicking its content.
-        if (clickedElement.closest('#resourceOverlay')) {
-            // We don't need to close it, just stop the event from proceeding.
-            event.stopPropagation()
-            return
-        }
+    const arrangements = [
+        ['Title (A–Z)', sortAlphabeticallyByName],
+        ['Author surname (A–Z)', sortAlphabeticallyByAuthorSurname],
+        ['Dewey Decimal', sortByDewey],
+        ['Publication year (oldest first)', sortByYear],
+        [
+            'Personal rating (highest first)',
+            (books: Resource[]) => sortByPersonalRating(books).reverse(),
+        ],
+        ['Word count (shortest first)', sortByWordCount],
+    ] as const
+    const menu = document.createElement('label')
+    menu.textContent = 'Arrange by '
+    menu.style.cssText =
+        'display:block;background:#172134;color:white;padding:8px;border-radius:6px'
+    const select = document.createElement('select')
+    for (const [title] of arrangements) {
+        const option = document.createElement('option')
+        option.textContent = title
+        select.add(option)
     }
-}
+    select.selectedIndex = 0
+    menu.append(select)
+    document.getElementById('ui-container')?.append(menu)
 
-function showOverlay(resource: Resource) {
+    function arrange() {
+        const sort = arrangements[select.selectedIndex][1]
+        const sorted = sort([...resources])
+        sorted.forEach((resource, i) => {
+            const { x, y, z } = calculatePositionOfResource(
+                resource,
+                library,
+                row1StartX,
+                row0StartZ,
+                i,
+                sorted.length,
+            )
+            const mesh = meshes.get(resource)!
+            mesh.position.set(x, y, z)
+            mesh.updateMatrixWorld()
+        })
+    }
+    select.addEventListener('change', () => {
+        arrange()
+        select.blur()
+    })
+    arrange()
+
     const overlay = document.getElementById('resourceOverlay')
     if (!overlay) return
+    for (const panel of [overlay, menu]) {
+        for (const type of ['pointerdown', 'click', 'keydown', 'keyup']) {
+            panel.addEventListener(type, (event) => event.stopPropagation())
+        }
+    }
+    overlay.querySelector<HTMLButtonElement>('#overlayCloseButton')!.onclick =
+        () => {
+            overlay.style.display = 'none'
+        }
 
-    // --- MODIFICATION: Build the content with a close button ---
-    overlay.innerHTML = `
-        <div class="overlay-content">
-            <button id="overlayCloseButton" class="overlay-close-button">&times;</button>
-            <h3 id="overlayTitle">${resource.name}</h3>
-            <p id="overlayAuthorYear">${resource.author} • ${resource.year}</p>
-            <div id="overlayBody">${resource.description || '<em>No description yet.</em>'}</div>
-        </div>
-    `
+    const targets = Array.from(meshes.values())
+    canvas.addEventListener('click', (event) => {
+        if (controls?.isLocked) {
+            mouse.set(0, 0)
+        } else {
+            const rect = canvas.getBoundingClientRect()
+            mouse.set(
+                ((event.clientX - rect.left) / rect.width) * 2 - 1,
+                1 - ((event.clientY - rect.top) / rect.height) * 2,
+            )
+        }
+        raycaster.setFromCamera(mouse, camera)
+        const hit = raycaster.intersectObjects(targets, false)[0]
+        if (!hit) return
+        event.stopPropagation()
+        showBook(hit.object.userData.resource)
+    })
 
-    overlay.style.display = 'block'
+    function showBook(resource: Resource) {
+        if (!overlay) return
+        if (controls?.isLocked) controls.unlock()
+        overlay.querySelector('#overlayTitle')!.textContent = resource.name
+        overlay.querySelector('#overlayAuthorYear')!.textContent =
+            resource.author + ' · ' + resource.year
+        overlay.querySelector('#overlayCatalog')!.textContent =
+            'Dewey ' +
+            resource.dewey +
+            ' · ' +
+            resource.personal_rating +
+            '/10 · ' +
+            resource.word_count.toLocaleString() +
+            ' words'
+        overlay.querySelector('#overlayBody')!.textContent =
+            resource.description || 'No description yet.'
+        overlay.style.display = 'block'
+        overlay.scrollTop = 0
+    }
 }
-
-// document.addEventListener('keydown', onKeyDownWalking);
-// document.addEventListener('keyup', onKeyUpWalking);
 
 function drawLibraryRoom(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     threejsDrawing.data.movingMeshes = []
@@ -560,7 +598,7 @@ const libraryDrawing = {
         keyManager: null,
     },
     sceneConfig: {
-        cssRenderer: '2D',
+        cssRendererEnabled: '2D',
         startPosition: { x: 0, y: 10, z: 0 },
         lookAt: { x: 0, y: 10, z: 10 },
     },
