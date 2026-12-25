@@ -1,7 +1,12 @@
+import { linksFor, nearestLink } from '../src/navigation/travel'
 import { describe, expect, it } from 'vitest'
 import { Group, PerspectiveCamera, Vector3 } from 'three'
 import {
     capture,
+    walkingUrl,
+    publishedMarkers,
+    loadMarkers,
+    storageKey,
     restore,
     serialize,
     parseMarkers,
@@ -108,6 +113,48 @@ describe('Navigation editor', () => {
             [{ ...farm, radius: 0 }],
         ]) {
             expect(() => parseMarkers(serialize(points))).toThrow()
+        }
+    })
+})
+
+describe('Walking connections', () => {
+    it('only offers outbound routes in the current scene', () => {
+        expect(linksFor('farm', [town, farm])).toEqual([])
+        expect(linksFor('town', [town])).toEqual([])
+        expect(linksFor('town', [town, farm])).toEqual([
+            { source: town, target: farm },
+        ])
+    })
+    it('respects the horizontal boundary and vertical separation', () => {
+        const links = linksFor('town', [town, farm])
+        expect(nearestLink(links, new Vector3(1, 0.3, 1))?.target).toBe(farm)
+        expect(nearestLink(links, new Vector3(1.01, 0, 1))).toBeUndefined()
+        expect(nearestLink(links, new Vector3(0, 3, 1))).toBeUndefined()
+    })
+    it('chooses the closest source in overlapping rings', () => {
+        const near = { ...town, id: 'other', x: 0.7 }
+        const links = linksFor('town', [town, near, farm])
+        expect(nearestLink(links, new Vector3(0.65, 0, 1))?.source).toBe(near)
+    })
+    it('round-trips a marker ID without adding extra query parameters', () => {
+        const marker = { ...farm, id: 'gate #2&nav=edit' }
+        const url = new URL(
+            walkingUrl(marker),
+            'https://example.org/threejs/town',
+        )
+        expect(url.pathname).toBe('/threejs/farm')
+        expect(parseQueryParams(url.search)).toEqual({
+            controls: 'walking',
+            arrival: marker.id,
+        })
+    })
+    it('uses bundled routes until a local draft is saved', () => {
+        expect(loadMarkers()).toEqual(publishedMarkers())
+        localStorage.setItem(storageKey, serialize([town, farm]))
+        try {
+            expect(loadMarkers()).toEqual([town, farm])
+        } finally {
+            localStorage.removeItem(storageKey)
         }
     })
 })
