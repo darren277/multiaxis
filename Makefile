@@ -25,6 +25,10 @@ deploy:
 	$(MAKE) s3-infographics
 	aws s3 sync dist/ s3://$(BUCKET_NAME)/scripts/bundled/
 
+.PHONY: s3-library
+s3-library:
+	aws s3 cp data/library.json s3://$(BUCKET_NAME)/scripts/threejs/data/library.json --content-type application/json --cache-control "no-cache"
+
 s3-data:
 	aws s3 cp data/adventure1.json s3://$(BUCKET_NAME)/scripts/threejs/data/adventure1.json
 	aws s3 cp data/adventure2.json s3://$(BUCKET_NAME)/scripts/threejs/data/adventure2.json
