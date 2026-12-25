@@ -1,3 +1,5 @@
+import { bookSearch } from './bookSearch'
+import { GROUND_Y, PhysicsConfig } from '../../config/collisionManager'
 import { loadCollection } from './loadCollection'
 import { physicalLayout } from './physicalLayout'
 import * as THREE from 'three'
@@ -29,7 +31,6 @@ import {
 import { drawRoom, animateRoom } from '../reusables/drawRoom'
 import { ThreeJSDrawing } from '../../threejsDrawing'
 import { Library, Resource } from './types'
-import { extractPerTriangle } from '../../config/collisionManager'
 import { instantiateCollision } from '../../config/instantiateCollision'
 
 function drawFloor(scene: THREE.Scene) {
@@ -279,6 +280,7 @@ function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
                 camera as THREE.Camera,
                 renderer as THREE.WebGLRenderer,
                 threejsDrawing.data.controls,
+                () => threejsDrawing.data.collision?.resetMotion(),
             )
         },
         (error: Error) => {
@@ -306,8 +308,10 @@ function drawResources(
     camera: THREE.Camera,
     renderer: THREE.WebGLRenderer,
     controls: any,
+    resetMotion: () => void,
 ) {
     const canvas = renderer.domElement
+    const labels = new Map<Resource, HTMLButtonElement>()
     const meshes = new Map<Resource, THREE.Mesh>()
     resources.forEach((resource) => {
         // simple sphere for now...
@@ -325,6 +329,7 @@ function drawResources(
 
         // 2‑b  Label -------------------------------------------------------------
         const div = document.createElement('button')
+        labels.set(resource, div)
         div.type = 'button'
         div.className = 'label'
         div.style.pointerEvents = 'auto'
@@ -374,7 +379,8 @@ function drawResources(
     }
     select.selectedIndex = 0
     menu.append(select)
-    document.getElementById('ui-container')?.append(menu)
+    const search = bookSearch(sortAlphabeticallyByName([...resources]), visit)
+    document.getElementById('ui-container')?.append(menu, search)
 
     function arrange() {
         const sort = arrangements[select.selectedIndex][1]
@@ -404,6 +410,15 @@ function drawResources(
 
     const overlay = document.getElementById('resourceOverlay')
     if (!overlay) return
+    let selected: Resource | undefined
+    const locate = document.createElement('button')
+    locate.type = 'button'
+    locate.textContent = 'Go to book'
+    locate.onclick = () => {
+        locate.blur()
+        if (selected) visit(selected)
+    }
+    overlay.append(locate)
     for (const panel of [overlay, menu]) {
         for (const type of ['pointerdown', 'click', 'keydown', 'keyup']) {
             panel.addEventListener(type, (event) => event.stopPropagation())
@@ -412,6 +427,9 @@ function drawResources(
     overlay.querySelector<HTMLButtonElement>('#overlayCloseButton')!.onclick =
         () => {
             overlay.style.display = 'none'
+            if (selected)
+                labels.get(selected)?.classList.remove('selected-book')
+            selected = undefined
         }
 
     const targets = Array.from(meshes.values())
@@ -432,9 +450,33 @@ function drawResources(
         showBook(hit.object.userData.resource)
     })
 
+    function visit(resource: Resource) {
+        showBook(resource)
+        // Read the live mesh after every rearrangement, including Physical.
+        const target = meshes
+            .get(resource)!
+            .getWorldPosition(new THREE.Vector3())
+        resetMotion()
+        // Keep the viewpoint in the aisle, including the last row near the wall.
+        camera.position.set(
+            target.x,
+            GROUND_Y + PhysicsConfig.PLAYER_SIZE,
+            target.z + 4,
+        )
+        camera.lookAt(target)
+        if (controls?.target) {
+            controls.target.copy(target)
+            controls.update()
+        }
+        camera.updateMatrixWorld()
+    }
+
     function showBook(resource: Resource) {
         if (!overlay) return
         if (controls?.isLocked) controls.unlock()
+        if (selected) labels.get(selected)?.classList.remove('selected-book')
+        selected = resource
+        labels.get(resource)?.classList.add('selected-book')
         overlay.querySelector('#overlayTitle')!.textContent = resource.name
         overlay.querySelector('#overlayAuthorYear')!.textContent = [
             resource.author,
