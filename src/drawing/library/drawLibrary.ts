@@ -1,9 +1,12 @@
+import type { Group } from '@tweenjs/tween.js'
+import { shelfMotion } from './shelfMotion'
 import { sortByLcc } from './lcc'
 import { bookSearch } from './bookSearch'
 import { GROUND_Y, PhysicsConfig } from '../../config/collisionManager'
 import { mountCollectionPicker } from './collectionPicker'
 import { physicalLayout } from './physicalLayout'
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {
     CSS2DObject,
     type CSS2DRenderer,
@@ -287,6 +290,7 @@ function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
             () => threejsDrawing.data.collision?.resetMotion(),
             arrangement,
             ui,
+            threejsDrawing.data.tweenGroup as Group | undefined,
         )
     })
 }
@@ -306,26 +310,52 @@ function drawResources(
     resetMotion: () => void,
     arrangement: number,
     ui: HTMLElement,
+    group: Group | undefined,
 ) {
+    const motion = shelfMotion(group, library.bookcase.height)
     const canvas = renderer.domElement
     const labels = new Map<Resource, HTMLButtonElement>()
+    // Both halves of the case share one shelf address. Offset only the
+    // geometry so the spine extends 0.16 units beyond each face.
+    const depth = library.bookcase.depth
+    const geometry = new THREE.BoxGeometry(0.48, 1.52, 2 * depth + 0.32)
+    geometry.translate(0, -0.07, -depth / 2)
+    // One shared trim mesh for the page edges and foil bands on both spines.
+    const trim = mergeGeometries([
+        new THREE.BoxGeometry(0.38, 1.53, 2 * depth + 0.19),
+        ...[-0.61, -0.52, 0.31, 0.57].map((y) =>
+            new THREE.BoxGeometry(0.487, 0.032, 2 * depth + 0.33).translate(
+                0,
+                y,
+                0,
+            ),
+        ),
+        new THREE.BoxGeometry(0.21, 0.075, 2 * depth + 0.33).translate(
+            0,
+            0.44,
+            0,
+        ),
+    ])
+    trim.translate(0, -0.07, -depth / 2)
+    const foil = new THREE.MeshStandardMaterial({
+        color: 0xffda92,
+        roughness: 0.55,
+    })
     const meshes = new Map<
         Resource,
-        THREE.Mesh<THREE.SphereGeometry, THREE.MeshStandardMaterial>
+        THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>
     >()
     resources.forEach((resource) => {
-        // simple sphere for now...
-        const sphere = new THREE.Mesh(
-            new THREE.SphereGeometry(0.5, 16, 16),
+        const book = new THREE.Mesh(
+            geometry,
             new THREE.MeshStandardMaterial({
-                color: resource.markerColor ?? 0x00ff00,
+                color: resource.markerColor ?? 0x177366,
             }),
         )
-
-        sphere.userData = { resource } // store whole record for later
-        scene.add(sphere)
-
-        meshes.set(resource, sphere)
+        book.add(new THREE.Mesh(trim, foil))
+        book.userData = { resource }
+        scene.add(book)
+        meshes.set(resource, book)
 
         // 2‑b  Label -------------------------------------------------------------
         const div = document.createElement('button')
@@ -350,8 +380,8 @@ function drawResources(
         div.style.whiteSpace = 'nowrap'
 
         const label = new CSS2DObject(div)
-        label.position.y = 0.65
-        sphere.add(label) // follows the sphere automatically
+        label.position.y = 0.85
+        book.add(label)
     })
 
     const physical = physicalLayout(resources, library, row1StartX, row0StartZ)
@@ -383,7 +413,8 @@ function drawResources(
     const search = bookSearch(sortAlphabeticallyByName([...resources]), visit)
     ui.append(menu, search)
 
-    function arrange() {
+    function arrange(animate = false) {
+        const destinations = new Map<THREE.Object3D, THREE.Vector3>()
         const sort = arrangements[select.selectedIndex][1]
         const sorted = sort ? sort([...resources]) : resources
         sorted.forEach((resource, i) => {
@@ -398,13 +429,12 @@ function drawResources(
                     i,
                     sorted.length,
                 )
-            const mesh = meshes.get(resource)!
-            mesh.position.set(x, y, z)
-            mesh.updateMatrixWorld()
+            destinations.set(meshes.get(resource)!, new THREE.Vector3(x, y, z))
         })
+        motion.arrange(destinations, animate)
     }
     select.addEventListener('change', () => {
-        arrange()
+        arrange(true)
         select.blur()
     })
     arrange()
@@ -466,6 +496,10 @@ function drawResources(
 
     // Replace only book-specific objects. Keep the room, camera and collision state.
     return () => {
+        motion.cancel()
+        geometry.dispose()
+        trim.dispose()
+        foil.dispose()
         canvas.removeEventListener('click', pick)
         for (const type of events) overlay.removeEventListener(type, stop)
         overlay.style.display = 'none'
@@ -478,7 +512,6 @@ function drawResources(
         for (const label of labels.values()) label.remove()
         for (const mesh of meshes.values()) {
             mesh.removeFromParent()
-            mesh.geometry.dispose()
             mesh.material.dispose()
         }
         return select.selectedIndex
@@ -486,10 +519,10 @@ function drawResources(
 
     function visit(resource: Resource) {
         showBook(resource)
-        // Read the live mesh after every rearrangement, including Physical.
-        const target = meshes
-            .get(resource)!
-            .getWorldPosition(new THREE.Vector3())
+        // Visit the destination shelf even if the book is still in flight.
+        const book = meshes.get(resource)!
+        motion.finish(book)
+        const target = book.getWorldPosition(new THREE.Vector3())
         resetMotion()
         // Keep the viewpoint in the aisle, including the last row near the wall.
         camera.position.set(
