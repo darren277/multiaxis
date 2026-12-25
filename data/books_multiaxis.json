@@ -1,0 +1,302 @@
+{
+ "scale": 4.5,
+ "camera": {
+  "position": {
+   "x": 105,
+   "y": 85,
+   "z": 185
+  },
+  "target": {
+   "x": 52,
+   "y": 44,
+   "z": 50
+  }
+ },
+ "legend": [
+  {
+   "label": "Manners",
+   "color": "#56b4e9"
+  },
+  {
+   "label": "Gothic",
+   "color": "#e69f00"
+  },
+  {
+   "label": "Society",
+   "color": "#2fc79a"
+  },
+  {
+   "label": "Adventure",
+   "color": "#f0e442"
+  },
+  {
+   "label": "Fantasy and science fiction",
+   "color": "#d98bc0"
+  }
+ ],
+ "omitted": 0,
+ "axes": [
+  {
+   "label": "Published",
+   "min": 0,
+   "max": 100,
+   "step": 25,
+   "ticks": [
+    {
+     "at": 0,
+     "label": "1811"
+    },
+    {
+     "at": 25,
+     "label": "1833"
+    },
+    {
+     "at": 50,
+     "label": "1855"
+    },
+    {
+     "at": 75,
+     "label": "1876"
+    },
+    {
+     "at": 100,
+     "label": "1898"
+    }
+   ]
+  },
+  {
+   "label": "Length (words)",
+   "min": 0,
+   "max": 100,
+   "step": 25,
+   "ticks": [
+    {
+     "at": 0,
+     "label": "27,000"
+    },
+    {
+     "at": 25,
+     "label": "45,000"
+    },
+    {
+     "at": 50,
+     "label": "75,000"
+    },
+    {
+     "at": 75,
+     "label": "130,000"
+    },
+    {
+     "at": 100,
+     "label": "210,000"
+    }
+   ]
+  },
+  {
+   "label": "Chapters",
+   "min": 0,
+   "max": 100,
+   "step": 25,
+   "ticks": [
+    {
+     "at": 0,
+     "label": "5"
+    },
+    {
+     "at": 25,
+     "label": "11"
+    },
+    {
+     "at": 50,
+     "label": "26"
+    },
+    {
+     "at": 75,
+     "label": "59"
+    },
+    {
+     "at": 100,
+     "label": "140"
+    }
+   ]
+  }
+ ],
+ "points": [
+  [
+   0,
+   72.48,
+   69.86,
+   "#56b4e9",
+   {
+    "size": 1.6,
+    "tooltip": "Sense and Sensibility",
+    "htmlContent": "<h3>Sense and Sensibility</h3><p>Manners</p><p>By Jane Austen. The word count is approximate.</p><p>Published: 1811</p><p>Length: 119,000 words</p><p>Chapters: 50</p>"
+   }
+  ],
+  [
+   2.3,
+   73.7,
+   75.9,
+   "#56b4e9",
+   {
+    "size": 1.6,
+    "tooltip": "Pride and Prejudice",
+    "htmlContent": "<h3>Pride and Prejudice</h3><p>Manners</p><p>By Jane Austen. The word count is approximate.</p><p>Published: 1813</p><p>Length: 122,000 words</p><p>Chapters: 61</p>"
+   }
+  ],
+  [
+   4.6,
+   86.33,
+   72.76,
+   "#56b4e9",
+   {
+    "size": 1.6,
+    "tooltip": "Emma",
+    "htmlContent": "<h3>Emma</h3><p>Manners</p><p>By Jane Austen. The word count is approximate.</p><p>Published: 1815</p><p>Length: 158,000 words</p><p>Chapters: 55</p>"
+   }
+  ],
+  [
+   8.05,
+   49.92,
+   47.59,
+   "#e69f00",
+   {
+    "size": 1.6,
+    "tooltip": "Frankenstein",
+    "htmlContent": "<h3>Frankenstein</h3><p>Gothic</p><p>By Mary Shelley. The word count is approximate.</p><p>Published: 1818</p><p>Length: 75,000 words</p><p>Chapters: 24</p>"
+   }
+  ],
+  [
+   41.38,
+   93.77,
+   61.54,
+   "#e69f00",
+   {
+    "size": 1.6,
+    "tooltip": "Jane Eyre",
+    "htmlContent": "<h3>Jane Eyre</h3><p>Gothic</p><p>By Charlotte Brontë. The word count is approximate.</p><p>Published: 1847</p><p>Length: 184,000 words</p><p>Chapters: 38</p>"
+   }
+  ],
+  [
+   41.38,
+   71.23,
+   58.16,
+   "#e69f00",
+   {
+    "size": 1.6,
+    "tooltip": "Wuthering Heights",
+    "htmlContent": "<h3>Wuthering Heights</h3><p>Gothic</p><p>By Emily Brontë. The word count is approximate.</p><p>Published: 1847</p><p>Length: 116,000 words</p><p>Chapters: 34</p>"
+   }
+  ],
+  [
+   98.85,
+   87.25,
+   51.17,
+   "#e69f00",
+   {
+    "size": 1.6,
+    "tooltip": "Dracula",
+    "htmlContent": "<h3>Dracula</h3><p>Gothic</p><p>By Bram Stoker. The word count is approximate.</p><p>Published: 1897</p><p>Length: 161,000 words</p><p>Chapters: 27</p>"
+   }
+  ],
+  [
+   36.78,
+   1.78,
+   0,
+   "#2fc79a",
+   {
+    "size": 1.6,
+    "tooltip": "A Christmas Carol",
+    "htmlContent": "<h3>A Christmas Carol</h3><p>Society</p><p>By Charles Dickens. The word count is approximate.</p><p>Published: 1843</p><p>Length: 28,000 words</p><p>Chapters: 5</p>"
+   }
+  ],
+  [
+   55.17,
+   79,
+   66.67,
+   "#2fc79a",
+   {
+    "size": 1.6,
+    "tooltip": "A Tale of Two Cities",
+    "htmlContent": "<h3>A Tale of Two Cities</h3><p>Society</p><p>By Charles Dickens. The word count is approximate.</p><p>Published: 1859</p><p>Length: 136,000 words</p><p>Chapters: 45</p>"
+   }
+  ],
+  [
+   57.47,
+   94.04,
+   74.89,
+   "#2fc79a",
+   {
+    "size": 1.6,
+    "tooltip": "Great Expectations",
+    "htmlContent": "<h3>Great Expectations</h3><p>Society</p><p>By Charles Dickens. The word count is approximate.</p><p>Published: 1861</p><p>Length: 185,000 words</p><p>Chapters: 59</p>"
+   }
+  ],
+  [
+   45.98,
+   100,
+   100,
+   "#f0e442",
+   {
+    "size": 1.6,
+    "tooltip": "Moby-Dick",
+    "htmlContent": "<h3>Moby-Dick</h3><p>Adventure</p><p>By Herman Melville. The word count is approximate.</p><p>Published: 1851</p><p>Length: 209,000 words</p><p>Chapters: 135</p>"
+   }
+  ],
+  [
+   74.71,
+   47.24,
+   59.04,
+   "#f0e442",
+   {
+    "size": 1.6,
+    "tooltip": "The Adventures of Tom Sawyer",
+    "htmlContent": "<h3>The Adventures of Tom Sawyer</h3><p>Adventure</p><p>By Mark Twain. The word count is approximate.</p><p>Published: 1876</p><p>Length: 71,000 words</p><p>Chapters: 35</p>"
+   }
+  ],
+  [
+   83.91,
+   68.64,
+   65.29,
+   "#f0e442",
+   {
+    "size": 1.6,
+    "tooltip": "Adventures of Huckleberry Finn",
+    "htmlContent": "<h3>Adventures of Huckleberry Finn</h3><p>Adventure</p><p>By Mark Twain. The word count is approximate.</p><p>Published: 1884</p><p>Length: 110,000 words</p><p>Chapters: 43</p>"
+   }
+  ],
+  [
+   82.76,
+   44.41,
+   58.16,
+   "#f0e442",
+   {
+    "size": 1.6,
+    "tooltip": "Treasure Island",
+    "htmlContent": "<h3>Treasure Island</h3><p>Adventure</p><p>By Robert Louis Stevenson. The word count is approximate.</p><p>Published: 1883</p><p>Length: 67,000 words</p><p>Chapters: 34</p>"
+   }
+  ],
+  [
+   62.07,
+   0,
+   26.56,
+   "#d98bc0",
+   {
+    "size": 1.6,
+    "tooltip": "Alice's Adventures in Wonderland",
+    "htmlContent": "<h3>Alice&#39;s Adventures in Wonderland</h3><p>Fantasy and science fiction</p><p>By Lewis Carroll. The word count is approximate.</p><p>Published: 1865</p><p>Length: 27,000 words</p><p>Chapters: 12</p>"
+   }
+  ],
+  [
+   100,
+   39.02,
+   51.17,
+   "#d98bc0",
+   {
+    "size": 1.6,
+    "tooltip": "The War of the Worlds",
+    "htmlContent": "<h3>The War of the Worlds</h3><p>Fantasy and science fiction</p><p>By H. G. Wells. The word count is approximate.</p><p>Published: 1898</p><p>Length: 60,000 words</p><p>Chapters: 27</p>"
+   }
+  ]
+ ]
+}
