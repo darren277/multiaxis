@@ -1,5 +1,13 @@
 # multiaxis
 
+## Library collection
+
+Edit [data/library.json](data/library.json), save and refresh Complex or Library. Both scenes fetch the same file on each page load. No rebuild is needed for book edits. The file is served as public JSON, so keep private notes out of any copy you publish.
+
+Use a JSON array with one object per copy. Only `name` is required. Start with `[{"name": "My first book"}]` or use `[]` for empty shelves. Omit unknown fields. Use plain text for `author`, `description` and `dewey` (keep leading zeros), numbers for `year`, `word_count` and `personal_rating` (out of 10), and optionally a hex `markerColor` such as `"#00ffff"`.
+
+To reserve a spot, add `"physicalLocation": {"room":"Study","row":1,"bookcase":8,"shelf":4,"position":3}` to a book. The current room has 10 rows, 15 bookcases per row, 6 shelves per case and 10 positions per shelf. Number from 1, bottom to top and left to right. Row defaults to 1 and room is a descriptive label. Choose **Arrange by → Physical** to restore those positions. Missing or conflicting addresses use available space.
+
 ## Navigation editor
 
 Open `/threejs/town?nav=edit&controls=walking` or substitute `farm`, `complex` or `city`. Use the editor's scene selector to keep editing as you change scenes.
