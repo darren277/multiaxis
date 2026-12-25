@@ -36,6 +36,7 @@ export function createPanel(canvas: HTMLCanvasElement, walking: boolean) {
 <div class="row">${['yaw', 'pitch', 'radius'].map((k, i) => '<label>' + ['Yaw °', 'Pitch °', 'Radius'][i] + '<input type="number" step="any" id="' + k + '"></label>').join('')}</div>
 <label>Destination<select id="destination"></select></label>
 <div class="row"><button id="move">${walking ? 'Recapture' : 'Move'}</button><button id="preview">${walking ? 'Go to' : 'Focus'}</button><button class="remove" id="remove">Delete</button></div>
+<a id="test-walk" target="_blank" rel="noopener" style="color:#92e8d7;text-align:center;padding:4px">Test walk from here ↗</a>
 </fieldset>
 <div class="row"><button id="export">Export JSON</button><button id="import">Import JSON</button><button id="exit">Exit editor</button></div>
 <input hidden type="file" accept=".json,application/json" id="file">
