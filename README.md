@@ -12,6 +12,12 @@ Use a JSON array with one object per copy. Only `name` is required. Start with `
 
 To reserve a spot, add `"physicalLocation": {"room":"Study","row":1,"bookcase":8,"shelf":4,"position":3}` to a book. The current room has 10 rows, 15 bookcases per row, 6 shelves per case and 10 positions per shelf. Number from 1, bottom to top and left to right. Row defaults to 1 and room is a descriptive label. Choose **Arrange by → Physical** to restore those positions. Missing or conflicting addresses use available space.
 
+### Book labels
+
+Use **Floating labels** and **Spine text** independently in Complex or Library. Both start enabled and the browser remembers your preferences. Turn floating labels off for an unobstructed view. Click a book directly or use search to read the full record.
+
+Spine text shows the title and optional author on both sides. Zoom in to read long titles. The renderer fits text for up to 32 nearby books in view, in batches of four. Turning spine text off frees those textures and stops the fitting work.
+
 ### Rearranging books
 
 Changing **Arrange by** moves the books to their new shelves in about 1.5 seconds. Choose another arrangement mid-move to redirect them. Search or **Go to book** brings the selected book straight to its destination and lets the others finish. Initial loads, collection replacements and browsers requesting reduced motion use instant placement.
