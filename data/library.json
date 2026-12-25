@@ -1,0 +1,93 @@
+[
+    {
+        "name": "Encyclopedia of Cognitive Science",
+        "author": "Robert A. Wilson",
+        "year": 2003,
+        "dewey": "153.3 WIL",
+        "word_count": 100000,
+        "personal_rating": 9.5,
+        "description": "A comprehensive overview of cognitive science, covering various aspects of the field.",
+        "markerColor": "#ffff00"
+    },
+    {
+        "name": "How to Read a Book",
+        "author": "Mortimer J. Adler",
+        "year": 1940,
+        "dewey": "001.4 ADL",
+        "word_count": 50000,
+        "personal_rating": 8.5,
+        "description": "A guide to reading comprehension and critical thinking.",
+        "markerColor": "#00ffff"
+    },
+    {
+        "name": "The Art of Computer Programming",
+        "author": "Donald E. Knuth",
+        "year": 1968,
+        "dewey": "005.1 KNU",
+        "word_count": 200000,
+        "personal_rating": 10,
+        "description": "A comprehensive series on algorithms and programming techniques.",
+        "markerColor": "#0000ff"
+    },
+    {
+        "name": "Introduction to the Theory of Computation",
+        "author": "Michael Sipser",
+        "year": 1997,
+        "dewey": "004.5 SIP",
+        "word_count": 150000,
+        "personal_rating": 9.0,
+        "description": "An introduction to the theory of computation, including automata and complexity.",
+        "markerColor": "#ff00ff"
+    },
+    {
+        "name": "Artificial Intelligence: A Modern Approach",
+        "author": "Stuart Russell and Peter Norvig",
+        "year": 1995,
+        "dewey": "006.3 RUS",
+        "word_count": 250000,
+        "personal_rating": 9.5,
+        "description": "A comprehensive introduction to the field of artificial intelligence.",
+        "markerColor": "#ff0000"
+    },
+    {
+        "name": "The Pragmatic Programmer",
+        "author": "Andrew Hunt and David Thomas",
+        "year": 1999,
+        "dewey": "005.1 HUN",
+        "word_count": 80000,
+        "personal_rating": 8.0,
+        "description": "A guide to software development best practices and methodologies."
+    },
+    {
+        "name": "Clean Code",
+        "author": "Robert C. Martin",
+        "year": 2008,
+        "dewey": "005.1 MAR",
+        "physicalLocation": {
+            "room": "Study",
+            "row": 1,
+            "bookcase": 8,
+            "shelf": 4,
+            "position": 3
+        },
+        "word_count": 120000,
+        "personal_rating": 9.0,
+        "description": "A guide to writing clean, maintainable code."
+    },
+    {
+        "name": "Design Patterns",
+        "author": "Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides",
+        "year": 1994,
+        "dewey": "005.1 GAM",
+        "physicalLocation": {
+            "room": "Study",
+            "row": 1,
+            "bookcase": 8,
+            "shelf": 4,
+            "position": 8
+        },
+        "word_count": 100000,
+        "personal_rating": 9.0,
+        "description": "A guide to software design patterns and best practices."
+    }
+]
