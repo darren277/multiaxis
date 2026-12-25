@@ -1,5 +1,6 @@
 import { physicalLayout } from '../src/drawing/library/physicalLayout'
-import { expect, it, vi } from 'vitest'
+import { loadCollection } from '../src/drawing/library/loadCollection'
+import { afterEach, expect, it, vi } from 'vitest'
 import { Scene, PerspectiveCamera } from 'three'
 import { drawLibrary } from '../src/drawing/library/drawLibrary'
 import {
@@ -28,7 +29,60 @@ it('orders fractional Dewey numbers, suffixes and first author surnames', () => 
     ])
 })
 
-it('reuses book meshes, restores title positions and picks after rearrangement', () => {
+afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+})
+
+it('reports invalid rows and HTTP failures', async () => {
+    const fetchBooks = vi
+        .fn()
+        .mockResolvedValueOnce(
+            Response.json([
+                { name: 'Valid' },
+                { name: 'Missing fields', dewey: 123 },
+            ]),
+        )
+        .mockResolvedValueOnce(new Response(null, { status: 404 }))
+        .mockResolvedValueOnce(Response.json([]))
+    vi.stubGlobal('fetch', fetchBooks)
+    await expect(loadCollection()).rejects.toThrow('Book 2: dewey')
+    await expect(loadCollection()).rejects.toThrow('HTTP 404')
+    await expect(loadCollection()).resolves.toEqual([])
+})
+
+it('reuses book meshes, restores title positions and picks after rearrangement', async () => {
+    // Keep the test independent of edits to the user's collection.
+    const fetchBooks = vi
+        .fn()
+        .mockResolvedValue(
+            Response.json([
+                { name: 'A title only' },
+                {
+                    name: 'Clean Code',
+                    author: 'Robert Martin',
+                    year: 2008,
+                    dewey: '005.1 MAR',
+                    personal_rating: 9,
+                    word_count: 120000,
+                    physicalLocation: {
+                        row: 1,
+                        bookcase: 8,
+                        shelf: 4,
+                        position: 3,
+                    },
+                },
+                {
+                    name: 'How to Read a Book',
+                    author: 'Mortimer Adler',
+                    year: 1940,
+                    dewey: '001.4 ADL',
+                    personal_rating: 8.5,
+                    word_count: 50000,
+                },
+            ]),
+        )
+    vi.stubGlobal('fetch', fetchBooks)
     vi.spyOn(console, 'log').mockImplementation(() => {})
     document.body.innerHTML =
         '<div id="ui-container"><div id="resourceOverlay"><button id="overlayCloseButton"></button><h2 id="overlayTitle"></h2><p id="overlayAuthorYear"></p><p id="overlayCatalog"></p><p id="overlayLocation"></p><div id="overlayBody"></div></div></div>'
@@ -36,9 +90,12 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
     const camera = new PerspectiveCamera()
     const canvas = document.createElement('canvas')
     const controls = { isLocked: true, unlock: vi.fn() }
-    drawLibrary(scene, {
+    await drawLibrary(scene, {
         data: { renderer: { domElement: canvas }, camera, controls },
     } as Parameters<typeof drawLibrary>[1])
+    expect(fetchBooks).toHaveBeenCalledWith('./data/library.json', {
+        cache: 'no-store',
+    })
     const books = scene.children.filter((obj) => obj.userData.resource)
     const original = books.map((book) => book.position.clone())
     const select = document.querySelector('select')!
@@ -46,7 +103,7 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
         select.selectedIndex = i
         select.dispatchEvent(new Event('change'))
     }
-    expect(books.length).toBe(8)
+    expect(books.length).toBe(3)
     expect(select.options.length).toBe(7)
     for (const i of [1, 2, 3, 4, 5]) {
         change(i)
@@ -61,7 +118,7 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
     )!
     expect(clean.position.toArray()).toEqual([-2.5, 10 / 12 + 5, 0])
     const saved = books.map((book) => book.position.clone())
-    expect(new Set(saved.map((p) => p.toArray().join(','))).size).toBe(8)
+    expect(new Set(saved.map((p) => p.toArray().join(','))).size).toBe(3)
     change(2)
     change(6)
     expect(books.map((book) => book.position)).toEqual(saved)
@@ -84,7 +141,6 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
     )
     change(0)
     expect(books.map((book) => book.position)).toEqual(original)
-    vi.restoreAllMocks()
 })
 
 it('reserves saved slots before placing missing, invalid and duplicate addresses', () => {
