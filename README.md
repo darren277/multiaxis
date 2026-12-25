@@ -12,6 +12,10 @@ Use a JSON array with one object per copy. Only `name` is required. Start with `
 
 To reserve a spot, add `"physicalLocation": {"room":"Study","row":1,"bookcase":8,"shelf":4,"position":3}` to a book. The current room has 10 rows, 15 bookcases per row, 6 shelves per case and 10 positions per shelf. Number from 1, bottom to top and left to right. Row defaults to 1 and room is a descriptive label. Choose **Arrange by → Physical** to restore those positions. Missing or conflicting addresses use available space.
 
+### Bookcases
+
+Complex and Library open with double-sided wooden cases. The six shelves show only books from the active collection. Select **Legacy textured bookcases** to restore the original illustrated backgrounds without moving the books or camera. The browser remembers this preference. The original images have their own shelf spacing, so use the 3D cases for accurate placement.
+
 ### Book labels
 
 Use **Floating labels** and **Spine text** independently in Complex or Library. Both start enabled and the browser remembers your preferences. Turn floating labels off for an unobstructed view. Click a book directly or use search to read the full record.
