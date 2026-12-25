@@ -50,6 +50,34 @@ In Complex or Library, search by title, author, Dewey number or LCC call number.
 
 The camera moves to the current shelf and highlights the book. After changing arrangements, use **Go to book** in the details panel to revisit it. Close the panel to clear the highlight.
 
+## Collection maps
+
+One file about your own collection (notes, books, papers) can feed several scenes. Describe it as a collection map, then convert it:
+
+```
+node tools/convert-map.mjs my-map.json --axes words,grade,year
+```
+
+This writes one data file each for **Force3D** (neighbours and bridges), **Multiaxis** (three measures of your choice) and **Library** (a bookcase per group under **Arrange by → Physical**). The names end in `_local.json`, which git ignores, and the local server lists the first two under **Choose data**. Load the third with **Open JSON** in Library. Add `--public` for data you want to commit. [data/books-map.json](data/books-map.json) is a complete example, converted with `--public`. Its library file isn't kept, since Library has its own sample.
+
+```json
+{
+  "version": 1,
+  "dimensions": [
+    {"id": "words", "label": "Length", "unit": "words", "scale": "log"},
+    {"id": "tone", "label": "Calm to drive", "low": "calm", "high": "drive"}
+  ],
+  "groups": [{"id": "essays", "label": "Essays"}],
+  "items": [{"id": "a", "label": "On Walking", "group": "essays", "values": {"words": 5200, "tone": 0.1}}],
+  "links": [{"source": "a", "target": "b", "kind": "similar"}]
+}
+```
+
+- Multiaxis needs three dimensions. Items without a value on a chosen axis are left out of that chart only.
+- `low` and `high` name the two ends of a scale that has no natural numbers. `unit` can be anything. `year` and `words` also fill those fields in Library.
+- Items keep their order on the shelves, so put related ones next to each other. Links of the kind `copy` are drawn in amber.
+- Optional for an item: `author`, `description` and `source`. All text is escaped before it reaches a page.
+
 ## Navigation editor
 
 Open `/threejs/town?nav=edit&controls=walking` or substitute `farm`, `complex` or `city`. Use the editor's scene selector to keep editing as you change scenes.
