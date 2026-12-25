@@ -1,3 +1,4 @@
+import { sortByLcc } from './lcc'
 import { bookSearch } from './bookSearch'
 import { GROUND_Y, PhysicsConfig } from '../../config/collisionManager'
 import { loadCollection } from './loadCollection'
@@ -366,6 +367,7 @@ function drawResources(
         ],
         ['Word count (shortest first)', sortByWordCount],
         ['Physical', null],
+        ['Library of Congress (LCC)', sortByLcc],
     ] as const
     const menu = document.createElement('label')
     menu.textContent = 'Arrange by '
@@ -486,6 +488,7 @@ function drawResources(
             .join(' · ')
         overlay.querySelector('#overlayCatalog')!.textContent = [
             resource.dewey && 'Dewey ' + resource.dewey,
+            resource.lcc && 'LCC ' + resource.lcc,
             resource.personal_rating != null &&
                 resource.personal_rating + '/10',
             resource.word_count != null &&

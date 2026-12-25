@@ -3,6 +3,7 @@ type Resource = {
     author?: string
     year?: number
     dewey?: string
+    lcc?: string
     word_count?: number
     personal_rating?: number
     description?: string

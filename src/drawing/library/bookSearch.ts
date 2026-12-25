@@ -6,7 +6,7 @@ export function bookSearch(books: Resource[], visit: (book: Resource) => void) {
     const input = document.createElement('input')
     input.type = 'search'
     input.autocomplete = 'off'
-    input.placeholder = 'Title, author or Dewey number'
+    input.placeholder = 'Title, author, Dewey or LCC'
     input.setAttribute('aria-label', 'Find a book')
     const results = document.createElement('div')
     const status = document.createElement('small')
@@ -15,7 +15,15 @@ export function bookSearch(books: Resource[], visit: (book: Resource) => void) {
 
     const index = books.map((book) => ({
         book,
-        text: [book.name, book.author, book.dewey].join(' ').toLowerCase(),
+        text: [
+            book.name,
+            book.author,
+            book.dewey,
+            book.lcc,
+            book.lcc?.replace(/\s+/g, ''),
+        ]
+            .join(' ')
+            .toLowerCase(),
     }))
 
     function dismiss() {
@@ -41,7 +49,12 @@ export function bookSearch(books: Resource[], visit: (book: Resource) => void) {
             button.type = 'button'
             button.textContent = book.name
             const details = document.createElement('small')
-            details.textContent = [book.author, book.year, book.dewey]
+            details.textContent = [
+                book.author,
+                book.year,
+                book.dewey,
+                book.lcc && 'LCC ' + book.lcc,
+            ]
                 .filter(Boolean)
                 .join(' · ')
             button.append(details)

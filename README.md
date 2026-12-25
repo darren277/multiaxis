@@ -8,9 +8,15 @@ Use a JSON array with one object per copy. Only `name` is required. Start with `
 
 To reserve a spot, add `"physicalLocation": {"room":"Study","row":1,"bookcase":8,"shelf":4,"position":3}` to a book. The current room has 10 rows, 15 bookcases per row, 6 shelves per case and 10 positions per shelf. Number from 1, bottom to top and left to right. Row defaults to 1 and room is a descriptive label. Choose **Arrange by → Physical** to restore those positions. Missing or conflicting addresses use available space.
 
+### Library of Congress Classification
+
+Choose **Arrange by → Library of Congress (LCC)**. Add an optional string such as `"lcc": "QA267 .S56 1997"` alongside `dewey` in a book record. Use the call number from your copy or catalogue. A class alone, such as `QA267`, also works.
+
+The common book format sorts by class letters, numeric class (including decimals), successive Cutter codes and then the year or volume suffix. Cutter digits are read as decimals, so `.A12` precedes `.A2`. Ties use title order. Entries without a recognizable class and number appear last. This covers ordinary book labels and does not implement every special LC filing rule.
+
 ### Find a book
 
-In Complex or Library, search by title, author or Dewey number. Combine terms such as `martin 005.1`. Click a match or use the arrow keys and Enter. Enter alone opens the first result. Escape clears the search. In Walking mode, release the mouse with Escape before searching.
+In Complex or Library, search by title, author, Dewey number or LCC call number. Combine terms such as `martin 005.1`. Click a match or use the arrow keys and Enter. Enter alone opens the first result. Escape clears the search. In Walking mode, release the mouse with Escape before searching.
 
 The camera moves to the current shelf and highlights the book. After changing arrangements, use **Go to book** in the details panel to revisit it. Close the panel to clear the highlight.
 

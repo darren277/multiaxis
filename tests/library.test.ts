@@ -1,3 +1,4 @@
+import { sortByLcc } from '../src/drawing/library/lcc'
 import { physicalLayout } from '../src/drawing/library/physicalLayout'
 import { loadCollection } from '../src/drawing/library/loadCollection'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -61,6 +62,7 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
                 author: 'Robert Martin',
                 year: 2008,
                 dewey: '005.1 MAR',
+                lcc: 'QA76.76.D47 M3652',
                 personal_rating: 9,
                 word_count: 120000,
                 physicalLocation: {
@@ -108,7 +110,7 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
         select.dispatchEvent(new Event('change'))
     }
     expect(books.length).toBe(3)
-    expect(select.options.length).toBe(7)
+    expect(select.options.length).toBe(8)
     for (const i of [1, 2, 3, 4, 5]) {
         change(i)
         expect(books.map((book) => book.position)).not.toEqual(original)
@@ -165,7 +167,7 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
     const locate = document.querySelector<HTMLButtonElement>(
         '#resourceOverlay button:last-child',
     )!
-    for (const i of [1, 2, 3, 4, 5, 6, 0]) {
+    for (const i of [1, 2, 3, 4, 5, 6, 7, 0]) {
         change(i)
         locate.click()
         expect(controls.target).toEqual(clean.position)
@@ -175,7 +177,15 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
         expect(clean.position.clone().project(camera).y).toBeCloseTo(0)
         expect(select.selectedIndex).toBe(i)
     }
-    expect(collision.resetMotion).toHaveBeenCalledTimes(8)
+    expect(collision.resetMotion).toHaveBeenCalledTimes(9)
+    search('qa76.76.d47m3652')
+    document.querySelector<HTMLButtonElement>('#bookSearch button')!.click()
+    expect(document.querySelector('#overlayCatalog')!.textContent).toContain(
+        'LCC QA76.76.D47 M3652',
+    )
+    expect(document.querySelector('#overlayCatalog')!.textContent).toContain(
+        'Dewey 005.1 MAR',
+    )
     search('title only')
     document.querySelector<HTMLButtonElement>('#bookSearch button')!.click()
     expect(document.querySelector('#overlayTitle')!.textContent).toBe(
@@ -212,4 +222,24 @@ it('reserves saved slots before placing missing, invalid and duplicate addresses
         new Set([...layout.values()].map(({ x, y, z }) => [x, y, z].join(',')))
             .size,
     ).toBe(4)
+})
+
+it('orders LC classes, decimal Cutters, years and volumes, then unclassified titles', () => {
+    const expected = [
+        'Q335 .R86 1995',
+        'QA9',
+        'QA76.12',
+        'QA76.6 .A12',
+        'qa 76.6.A2',
+        'QA76.76.D47 M12',
+        'QA76.76 .D47 M2 1999',
+        'QA76.76.D47 M2 2001 v.2',
+        'QA76.76.D47 M2 2001 v.10',
+        'QA267 .S56',
+        'QB1',
+    ].map((lcc) => ({ name: lcc, lcc }))
+    const missing = [{ name: 'Alpha' }, { name: 'Beta', lcc: 'unknown' }]
+    const books = [...expected, ...missing].reverse()
+    expect(sortByLcc(books)).toEqual([...expected, ...missing])
+    expect(books[0].name).toBe('Beta')
 })

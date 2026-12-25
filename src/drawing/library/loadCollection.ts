@@ -11,7 +11,7 @@ export async function loadCollection(): Promise<Resource[]> {
             throw new Error(prefix + 'a title is required in "name".')
         if ('markerColor' in book && !/^#[0-9a-f]{6}$/i.test(book.markerColor))
             throw new Error(prefix + 'markerColor must use #RRGGBB.')
-        for (const key of ['author', 'description', 'dewey']) {
+        for (const key of ['author', 'description', 'dewey', 'lcc']) {
             if (key in book && typeof book[key] !== 'string')
                 throw new Error(prefix + key + ' must be text.')
         }
