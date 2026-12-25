@@ -1,7 +1,7 @@
 import { physicalLayout } from '../src/drawing/library/physicalLayout'
 import { loadCollection } from '../src/drawing/library/loadCollection'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Scene, PerspectiveCamera } from 'three'
+import { Scene, PerspectiveCamera, Vector3 } from 'three'
 import { drawLibrary } from '../src/drawing/library/drawLibrary'
 import {
     sortByDewey,
@@ -53,35 +53,33 @@ it('reports invalid rows and HTTP failures', async () => {
 
 it('reuses book meshes, restores title positions and picks after rearrangement', async () => {
     // Keep the test independent of edits to the user's collection.
-    const fetchBooks = vi
-        .fn()
-        .mockResolvedValue(
-            Response.json([
-                { name: 'A title only' },
-                {
-                    name: 'Clean Code',
-                    author: 'Robert Martin',
-                    year: 2008,
-                    dewey: '005.1 MAR',
-                    personal_rating: 9,
-                    word_count: 120000,
-                    physicalLocation: {
-                        row: 1,
-                        bookcase: 8,
-                        shelf: 4,
-                        position: 3,
-                    },
+    const fetchBooks = vi.fn().mockResolvedValue(
+        Response.json([
+            { name: 'A title only' },
+            {
+                name: 'Clean Code',
+                author: 'Robert Martin',
+                year: 2008,
+                dewey: '005.1 MAR',
+                personal_rating: 9,
+                word_count: 120000,
+                physicalLocation: {
+                    row: 1,
+                    bookcase: 8,
+                    shelf: 4,
+                    position: 3,
                 },
-                {
-                    name: 'How to Read a Book',
-                    author: 'Mortimer Adler',
-                    year: 1940,
-                    dewey: '001.4 ADL',
-                    personal_rating: 8.5,
-                    word_count: 50000,
-                },
-            ]),
-        )
+            },
+            {
+                name: 'How to Read a Book',
+                author: 'Mortimer Adler',
+                year: 1940,
+                dewey: '001.4 ADL',
+                personal_rating: 8.5,
+                word_count: 50000,
+            },
+        ]),
+    )
     vi.stubGlobal('fetch', fetchBooks)
     vi.spyOn(console, 'log').mockImplementation(() => {})
     document.body.innerHTML =
@@ -89,9 +87,15 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
     const scene = new Scene()
     const camera = new PerspectiveCamera()
     const canvas = document.createElement('canvas')
-    const controls = { isLocked: true, unlock: vi.fn() }
+    const controls = {
+        isLocked: true,
+        unlock: vi.fn(),
+        target: new Vector3(),
+        update: vi.fn(),
+    }
+    const collision = { resetMotion: vi.fn() }
     await drawLibrary(scene, {
-        data: { renderer: { domElement: canvas }, camera, controls },
+        data: { renderer: { domElement: canvas }, camera, controls, collision },
     } as Parameters<typeof drawLibrary>[1])
     expect(fetchBooks).toHaveBeenCalledWith('./data/library.json', {
         cache: 'no-store',
@@ -141,6 +145,42 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
     )
     change(0)
     expect(books.map((book) => book.position)).toEqual(original)
+
+    const input = document.querySelector<HTMLInputElement>('#bookSearch input')!
+    const search = (query: string) => {
+        input.value = query
+        input.dispatchEvent(new Event('input'))
+    }
+    search('absent')
+    expect(
+        document.querySelector('#bookSearch [role=status]')?.textContent,
+    ).toBe('No matching books')
+    search('MARTIN 005.1')
+    input.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    )
+    expect(document.querySelector('#overlayTitle')!.textContent).toBe(
+        'Clean Code',
+    )
+    const locate = document.querySelector<HTMLButtonElement>(
+        '#resourceOverlay button:last-child',
+    )!
+    for (const i of [1, 2, 3, 4, 5, 6, 0]) {
+        change(i)
+        locate.click()
+        expect(controls.target).toEqual(clean.position)
+        expect(camera.position.z).toBe(clean.position.z + 4)
+        expect(camera.position.x).toBe(clean.position.x)
+        expect(clean.position.clone().project(camera).x).toBeCloseTo(0)
+        expect(clean.position.clone().project(camera).y).toBeCloseTo(0)
+        expect(select.selectedIndex).toBe(i)
+    }
+    expect(collision.resetMotion).toHaveBeenCalledTimes(8)
+    search('title only')
+    document.querySelector<HTMLButtonElement>('#bookSearch button')!.click()
+    expect(document.querySelector('#overlayTitle')!.textContent).toBe(
+        'A title only',
+    )
 })
 
 it('reserves saved slots before placing missing, invalid and duplicate addresses', () => {
