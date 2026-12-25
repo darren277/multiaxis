@@ -1,8 +1,10 @@
+import { Group } from '@tweenjs/tween.js'
+import { shelfMotion } from '../src/drawing/library/shelfMotion'
 import { sortByLcc } from '../src/drawing/library/lcc'
 import { physicalLayout } from '../src/drawing/library/physicalLayout'
 import { loadCollection } from '../src/drawing/library/loadCollection'
 import { afterEach, expect, it, vi } from 'vitest'
-import { Scene, PerspectiveCamera, Vector3 } from 'three'
+import { Scene, PerspectiveCamera, Vector3, Object3D, Mesh } from 'three'
 import { drawLibrary } from '../src/drawing/library/drawLibrary'
 import {
     sortByDewey,
@@ -96,8 +98,15 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
         update: vi.fn(),
     }
     const collision = { resetMotion: vi.fn() }
+    const tweenGroup = new Group()
     await drawLibrary(scene, {
-        data: { renderer: { domElement: canvas }, camera, controls, collision },
+        data: {
+            renderer: { domElement: canvas },
+            camera,
+            controls,
+            collision,
+            tweenGroup,
+        },
     } as Parameters<typeof drawLibrary>[1])
     expect(fetchBooks).toHaveBeenCalledWith('./data/library.json', {
         cache: 'no-store',
@@ -105,11 +114,27 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
     const books = scene.children.filter((obj) => obj.userData.resource)
     const original = books.map((book) => book.position.clone())
     const select = document.querySelector('select')!
-    const change = (i: number) => {
+    const change = (i: number, settle = true) => {
         select.selectedIndex = i
         select.dispatchEvent(new Event('change'))
+        if (settle) tweenGroup.update(performance.now() + 2000)
     }
     expect(books.length).toBe(3)
+    const geometry = (books[0] as Mesh).geometry
+    geometry.computeBoundingBox()
+    expect(geometry.boundingBox!.max.z).toBeCloseTo(0.41)
+    expect(geometry.boundingBox!.min.z).toBeCloseTo(-0.91)
+    change(2, false)
+    expect(books.map((book) => book.position)).toEqual(original)
+    tweenGroup.update(performance.now() + 775)
+    expect(books.some((book) => book.position.y > 10)).toBe(true)
+    const halfway = books.map((book) => book.position.clone())
+    change(0, false)
+    expect(books.map((book) => book.position)).toEqual(halfway)
+    expect(tweenGroup.getAll()).toHaveLength(1)
+    tweenGroup.update(performance.now() + 2000)
+    expect(tweenGroup.getAll()).toHaveLength(0)
+    expect(books.map((book) => book.position)).toEqual(original)
     expect(select.options.length).toBe(8)
     for (const i of [1, 2, 3, 4, 5]) {
         change(i)
@@ -168,8 +193,9 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
         '#resourceOverlay button:last-child',
     )!
     for (const i of [1, 2, 3, 4, 5, 6, 7, 0]) {
-        change(i)
+        change(i, false)
         locate.click()
+        tweenGroup.update(performance.now() + 2000)
         expect(controls.target).toEqual(clean.position)
         expect(camera.position.z).toBe(clean.position.z + 4)
         expect(camera.position.x).toBe(clean.position.x)
@@ -191,7 +217,8 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
     expect(document.querySelector('#overlayTitle')!.textContent).toBe(
         'A title only',
     )
-    change(7)
+    change(7, false)
+    expect(tweenGroup.getAll()).toHaveLength(1)
     const position = camera.position.clone()
     const inputFile =
         document.querySelector<HTMLInputElement>('input[type=file]')!
@@ -208,6 +235,7 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
             scene.children.filter((obj) => obj.userData.resource),
         ).toHaveLength(1),
     )
+    expect(tweenGroup.getAll()).toHaveLength(0)
     expect(document.querySelector('select')!.selectedIndex).toBe(7)
     expect(camera.position).toEqual(position)
     expect(document.querySelectorAll('#bookSearch')).toHaveLength(1)
@@ -274,4 +302,22 @@ it('orders LC classes, decimal Cutters, years and volumes, then unclassified tit
     const books = [...expected, ...missing].reverse()
     expect(sortByLcc(books)).toEqual([...expected, ...missing])
     expect(books[0].name).toBe('Beta')
+})
+
+it('moves arbitrary nodes along one aisle and respects reduced motion', () => {
+    const group = new Group()
+    const motion = shelfMotion(group, 10)
+    const node = new Object3D()
+    const target = new Vector3(10, 2, 0)
+    motion.arrange(new Map([[node, target]]), true)
+    group.update(performance.now() + 775)
+    expect(node.position.x).toBeGreaterThan(0)
+    expect(node.position.x).toBeLessThan(10)
+    expect(node.position.z).toBeGreaterThan(1)
+    group.update(performance.now() + 2000)
+    expect(node.position).toEqual(target)
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    motion.arrange(new Map([[node, new Vector3()]]), true)
+    expect(node.position).toEqual(new Vector3())
+    expect(group.getAll()).toHaveLength(0)
 })
