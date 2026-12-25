@@ -2,6 +2,10 @@
 
 ## Library collection
 
+For a private collection, drop one JSON file onto Complex or Library, or choose **Open JSON**. The browser reads the file locally for this tab. The books change in place, keeping your camera and arrangement. **Load default** fetches the site's collection again. Refreshing also returns to the default. In Walking mode, press Escape to release the pointer first.
+
+To publish the default collection, review its contents and run `make s3-library`. It uploads only `data/library.json` to `scripts/threejs/data/library.json` in the configured bucket. This is intentionally separate from routine deployments. To update the viewer code, build and publish the bundle separately with `npm run build` and `make s3-bundle`.
+
 Edit [data/library.json](data/library.json), save and refresh Complex or Library. Both scenes fetch the same file on each page load. No rebuild is needed for book edits. The file is served as public JSON, so keep private notes out of any copy you publish.
 
 Use a JSON array with one object per copy. Only `name` is required. Start with `[{"name": "My first book"}]` or use `[]` for empty shelves. Omit unknown fields. Use plain text for `author`, `description` and `dewey` (keep leading zeros), numbers for `year`, `word_count` and `personal_rating` (out of 10), and optionally a hex `markerColor` such as `"#00ffff"`.
