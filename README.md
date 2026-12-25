@@ -12,6 +12,10 @@ Use a JSON array with one object per copy. Only `name` is required. Start with `
 
 To reserve a spot, add `"physicalLocation": {"room":"Study","row":1,"bookcase":8,"shelf":4,"position":3}` to a book. The current room has 10 rows, 15 bookcases per row, 6 shelves per case and 10 positions per shelf. Number from 1, bottom to top and left to right. Row defaults to 1 and room is a descriptive label. Choose **Arrange by → Physical** to restore those positions. Missing or conflicting addresses use available space.
 
+### Rearranging books
+
+Changing **Arrange by** moves the books to their new shelves in about 1.5 seconds. Choose another arrangement mid-move to redirect them. Search or **Go to book** brings the selected book straight to its destination and lets the others finish. Initial loads, collection replacements and browsers requesting reduced motion use instant placement.
+
 ### Library of Congress Classification
 
 Choose **Arrange by → Library of Congress (LCC)**. Add an optional string such as `"lcc": "QA267 .S56 1997"` alongside `dewey` in a book record. Use the call number from your copy or catalogue. A class alone, such as `QA267`, also works.
