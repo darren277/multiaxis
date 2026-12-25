@@ -1,3 +1,4 @@
+import { physicalLayout } from '../src/drawing/library/physicalLayout'
 import { expect, it, vi } from 'vitest'
 import { Scene, PerspectiveCamera } from 'three'
 import { drawLibrary } from '../src/drawing/library/drawLibrary'
@@ -30,7 +31,7 @@ it('orders fractional Dewey numbers, suffixes and first author surnames', () => 
 it('reuses book meshes, restores title positions and picks after rearrangement', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
     document.body.innerHTML =
-        '<div id="ui-container"><div id="resourceOverlay"><button id="overlayCloseButton"></button><h2 id="overlayTitle"></h2><p id="overlayAuthorYear"></p><p id="overlayCatalog"></p><div id="overlayBody"></div></div></div>'
+        '<div id="ui-container"><div id="resourceOverlay"><button id="overlayCloseButton"></button><h2 id="overlayTitle"></h2><p id="overlayAuthorYear"></p><p id="overlayCatalog"></p><p id="overlayLocation"></p><div id="overlayBody"></div></div></div>'
     const scene = new Scene()
     const camera = new PerspectiveCamera()
     const canvas = document.createElement('canvas')
@@ -46,7 +47,7 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
         select.dispatchEvent(new Event('change'))
     }
     expect(books.length).toBe(8)
-    expect(select.options.length).toBe(6)
+    expect(select.options.length).toBe(7)
     for (const i of [1, 2, 3, 4, 5]) {
         change(i)
         expect(books.map((book) => book.position)).not.toEqual(original)
@@ -54,6 +55,16 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
             books,
         )
     }
+    change(6)
+    const clean = books.find(
+        (book) => book.userData.resource.name === 'Clean Code',
+    )!
+    expect(clean.position.toArray()).toEqual([-2.5, 10 / 12 + 5, 0])
+    const saved = books.map((book) => book.position.clone())
+    expect(new Set(saved.map((p) => p.toArray().join(','))).size).toBe(8)
+    change(2)
+    change(6)
+    expect(books.map((book) => book.position)).toEqual(saved)
     change(2)
     const first = books.find(
         (book) => book.userData.resource.dewey === '001.4 ADL',
@@ -74,4 +85,35 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
     change(0)
     expect(books.map((book) => book.position)).toEqual(original)
     vi.restoreAllMocks()
+})
+
+it('reserves saved slots before placing missing, invalid and duplicate addresses', () => {
+    const location = { row: 2, bookcase: 2, shelf: 6, position: 10 }
+    const books = [
+        { name: 'Missing' },
+        { name: 'Invalid', physicalLocation: { ...location, shelf: 7 } },
+        { name: 'Saved', physicalLocation: location },
+        { name: 'Duplicate', physicalLocation: { ...location } },
+    ] as Resource[]
+    const layout = physicalLayout(
+        books,
+        {
+            numberOfRows: 2,
+            numberOfCases: 2,
+            numberOfFloors: 1,
+            spaceBetweenCases: 2,
+            spaceBetweenRows: 3,
+            bookcase: { width: 10, height: 12, depth: 1 },
+        },
+        5,
+        8,
+    )
+    expect(layout.get(books[2])).toMatchObject({ x: 21.5, y: 11, z: 12 })
+    expect(layout.get(books[0])?.address).toContain('Unassigned')
+    for (const i of [1, 3])
+        expect(layout.get(books[i])?.address).toContain('Invalid or duplicate')
+    expect(
+        new Set([...layout.values()].map(({ x, y, z }) => [x, y, z].join(',')))
+            .size,
+    ).toBe(4)
 })
