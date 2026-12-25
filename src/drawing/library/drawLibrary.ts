@@ -1,3 +1,4 @@
+import { appearancePanel } from './bookcaseStyle'
 import { decorativeBooks } from './decorativeBooks'
 import { bookHeight, installBookcases } from './bookcases'
 import { spineLabels } from './spineLabels'
@@ -175,12 +176,16 @@ function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     const mode = document.createElement('div')
     mode.style.cssText =
         'background:#172134;color:white;padding:6px 8px;border-radius:6px;font:13px system-ui'
+    const appearance = appearancePanel(switchMode.setStyle)
+    mode.append(appearance)
     const decoration = decorationControls(scene, mode, row1StartX, row0StartZ)
     toggle(
         mode,
         'multiaxis.library.legacy',
         'Legacy textured bookcases',
         (legacy) => {
+            appearance.hidden = legacy
+            if (legacy) appearance.open = false
             switchMode(legacy)
             decoration.setLegacy(legacy)
         },
