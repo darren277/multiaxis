@@ -1,3 +1,4 @@
+import { decorativeBooks } from './decorativeBooks'
 import { bookHeight, installBookcases } from './bookcases'
 import { spineLabels } from './spineLabels'
 import type { Group } from '@tweenjs/tween.js'
@@ -83,6 +84,81 @@ function toggle(
     apply(input.checked)
 }
 
+function decorationControls(
+    scene: THREE.Scene,
+    parent: HTMLElement,
+    startX: number,
+    startZ: number,
+) {
+    const panel = document.createElement('div')
+    panel.hidden = true // Wait for the saved bookcase mode before generating geometry.
+    panel.style.marginTop = '6px'
+    const label = document.createElement('label')
+    const range = document.createElement('input')
+    range.type = 'range'
+    range.min = '0'
+    range.max = '100'
+    range.value = '70'
+    range.setAttribute('aria-label', 'Shelf occupancy')
+    range.style.cssText =
+        'display:block;width:100%;margin:5px 0 0;accent-color:#8ee5d1'
+    const key = 'multiaxis.library.occupancy'
+    try {
+        range.value = localStorage.getItem(key) ?? '70'
+    } catch {
+        /* session only */
+    }
+    const value = document.createElement('span')
+    label.append('Shelf occupancy · ', value, range)
+    label.style.marginTop = '6px'
+    let enabled = false
+    let props: ReturnType<typeof decorativeBooks> | undefined
+    let reserved: THREE.Vector3[] = []
+    let dirty = true
+    function update() {
+        value.textContent = range.value + '%'
+        const percent = enabled && !panel.hidden ? range.valueAsNumber : 0
+        if (percent > 0 && dirty) {
+            props ??= decorativeBooks(scene, library, startX, startZ)
+            props.reserve(reserved)
+            dirty = false
+        }
+        props?.occupancy(percent)
+    }
+    toggle(
+        panel,
+        'multiaxis.library.decorative',
+        'Decorative books',
+        (on) => {
+            enabled = on
+            label.style.display = on ? 'block' : 'none'
+            update()
+        },
+        false,
+    )
+    range.oninput = update
+    range.onchange = () => {
+        try {
+            localStorage.setItem(key, range.value)
+        } catch {
+            /* session only */
+        }
+    }
+    panel.append(label)
+    parent.append(panel)
+    return {
+        setLegacy(legacy: boolean) {
+            panel.hidden = legacy
+            update()
+        },
+        reserve(positions: THREE.Vector3[]) {
+            reserved = positions
+            dirty = true
+            update()
+        },
+    }
+}
+
 function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     drawRoom(scene, threejsDrawing)
     const row1StartX = -70
@@ -99,11 +175,15 @@ function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     const mode = document.createElement('div')
     mode.style.cssText =
         'background:#172134;color:white;padding:6px 8px;border-radius:6px;font:13px system-ui'
+    const decoration = decorationControls(scene, mode, row1StartX, row0StartZ)
     toggle(
         mode,
         'multiaxis.library.legacy',
         'Legacy textured bookcases',
-        switchMode,
+        (legacy) => {
+            switchMode(legacy)
+            decoration.setLegacy(legacy)
+        },
         false,
     )
     for (const type of ['pointerdown', 'click', 'keydown', 'keyup'])
@@ -151,6 +231,7 @@ function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
             arrangement,
             ui,
             threejsDrawing.data.tweenGroup as Group | undefined,
+            decoration.reserve,
         )
     })
 }
@@ -171,6 +252,7 @@ function drawResources(
     arrangement: number,
     ui: HTMLElement,
     group: Group | undefined,
+    reserve: (positions: THREE.Vector3[]) => void,
 ) {
     const motion = shelfMotion(group, library.bookcase.height)
     const canvas = renderer.domElement
@@ -316,7 +398,14 @@ function drawResources(
                 )
             destinations.set(meshes.get(resource)!, new THREE.Vector3(x, y, z))
         })
-        motion.arrange(destinations, animate)
+        // Keep departures and arrivals clear until the last book is seated.
+        const seats = [...destinations.values()]
+        if (animate)
+            reserve([
+                ...seats,
+                ...Array.from(meshes.values(), (mesh) => mesh.position.clone()),
+            ])
+        motion.arrange(destinations, animate, () => reserve(seats))
     }
     select.addEventListener('change', () => {
         arrange(true)

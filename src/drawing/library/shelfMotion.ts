@@ -45,7 +45,11 @@ export function shelfMotion(group: Group | undefined, caseHeight: number) {
         }
     }
 
-    function arrange(destinations: Map<Object3D, Vector3>, animate: boolean) {
+    function arrange(
+        destinations: Map<Object3D, Vector3>,
+        animate: boolean,
+        settled?: () => void,
+    ) {
         cancel()
         const instant =
             !animate ||
@@ -65,11 +69,17 @@ export function shelfMotion(group: Group | undefined, caseHeight: number) {
                     : Math.max(caseHeight + 1.1 + lane * 0.42, from.y)
             moves.set(node, { from, to, delay: lane * 0.018, clearance })
         }
-        if (!group || !moves.size) return
+        if (!group || !moves.size) {
+            settled?.()
+            return
+        }
         flight = new Tween({ progress: 0 }, group)
             .to({ progress: 1 }, 1550)
             .onUpdate(update)
-            .onComplete(cancel)
+            .onComplete(() => {
+                cancel()
+                settled?.()
+            })
             .start()
     }
 
