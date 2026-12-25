@@ -46,22 +46,17 @@ function sortByPersonalRating(resources: Resource[]) {
 }
 
 function sortByDewey(resources: Resource[]) {
+    // Compare decimal digits as fractions, then use the call-number suffix.
+    const parse = (value: string) =>
+        value.trim().match(/^(\d+(?:\.\d+)?)\s*(.*)$/)
     return resources.sort((a, b) => {
-        const deweyA = a.dewey.split('.').map(Number)
-        const deweyB = b.dewey.split('.').map(Number)
-
-        for (let i = 0; i < Math.max(deweyA.length, deweyB.length); i++) {
-            const numA = deweyA[i] || 0
-            const numB = deweyB[i] || 0
-
-            if (numA < numB) {
-                return -1
-            }
-            if (numA > numB) {
-                return 1
-            }
-        }
-        return 0
+        const left = parse(a.dewey)
+        const right = parse(b.dewey)
+        if (!left || !right) return Number(!!right) - Number(!!left)
+        return (
+            Number(left[1]) - Number(right[1]) ||
+            left[2].localeCompare(right[2])
+        )
     })
 }
 
