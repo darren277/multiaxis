@@ -1,11 +1,9 @@
 import * as THREE from 'three'
 import { ThreeJSDrawing } from '../types'
 
-let Ammo: any
+type AmmoFactory = () => Promise<any>
 
-console.debug('Ammo.js loaded', Ammo)
-
-function drawChassis() {
+function drawChassis(Ammo: any) {
     const chassisShape = new Ammo.btBoxShape(new Ammo.btVector3(1, 0.5, 2))
     const chassisTransform = new Ammo.btTransform()
     chassisTransform.setIdentity()
@@ -37,16 +35,19 @@ function drawChassis() {
     }
 }
 
-function drawWheels(vehicle: any) {
+function drawWheels(Ammo: any, vehicle: any) {
     const wheelDirectionCS0 = new Ammo.btVector3(0, -1, 0)
     const wheelAxleCS = new Ammo.btVector3(-1, 0, 0)
     const suspensionRestLength = 0.6
     const wheelRadius = 0.4
     const tuning = new Ammo.btVehicleTuning()
 
+    // Mount at chassis mid-height so the suspension bears the weight.
+    const mountY = 0
+
     // Front Left
     vehicle.addWheel(
-        new Ammo.btVector3(-1, 0.5, 1.5),
+        new Ammo.btVector3(-1, mountY, 1.5),
         wheelDirectionCS0,
         wheelAxleCS,
         suspensionRestLength,
@@ -56,7 +57,7 @@ function drawWheels(vehicle: any) {
     )
     // Front Right
     vehicle.addWheel(
-        new Ammo.btVector3(1, 0.5, 1.5),
+        new Ammo.btVector3(1, mountY, 1.5),
         wheelDirectionCS0,
         wheelAxleCS,
         suspensionRestLength,
@@ -66,7 +67,7 @@ function drawWheels(vehicle: any) {
     )
     // Rear Left
     vehicle.addWheel(
-        new Ammo.btVector3(-1, 0.5, -1.5),
+        new Ammo.btVector3(-1, mountY, -1.5),
         wheelDirectionCS0,
         wheelAxleCS,
         suspensionRestLength,
@@ -76,7 +77,7 @@ function drawWheels(vehicle: any) {
     )
     // Rear Right
     vehicle.addWheel(
-        new Ammo.btVector3(1, 0.5, -1.5),
+        new Ammo.btVector3(1, mountY, -1.5),
         wheelDirectionCS0,
         wheelAxleCS,
         suspensionRestLength,
@@ -87,16 +88,11 @@ function drawWheels(vehicle: any) {
 }
 
 function updateVehicleGraphics(vehicle: any, carMesh: any) {
-    console.log('Transform:', vehicle.getChassisWorldTransform())
-
     const tm = vehicle.getChassisWorldTransform()
     const p = tm.getOrigin()
-    console.log('Physics Pos:', p.x(), p.y(), p.z())
     const q = tm.getRotation()
     carMesh.position.set(p.x(), p.y(), p.z())
     carMesh.quaternion.set(q.x(), q.y(), q.z(), q.w())
-
-    console.log('Car Pos:', carMesh.position)
 }
 
 /* Keyboard Controls */
@@ -105,50 +101,12 @@ let steering = 0
 const maxEngineForce = 2000
 const maxSteering = 0.3
 
-function animateCar(physicsWorld: any, carMesh: any, vehicle: any) {
-    engineForce = 500
-    steering = 0
-
-    const deltaTime = 1 / 60 // Assuming 60 FPS
-
-    const g = physicsWorld.getGravity()
-    console.log('Gravity', g.x(), g.y(), g.z())
-
-    const chassisBody = vehicle.getRigidBody()
-    const vel = chassisBody.getLinearVelocity()
-    console.log('Chassis linVel', vel.x(), vel.y(), vel.z())
-
-    const comTrans = chassisBody.getCenterOfMassTransform().getOrigin()
-    console.log('Chassis CoM Pos', comTrans.x(), comTrans.y(), comTrans.z())
-
-    const nW = vehicle.getNumWheels()
-    for (let i = 0; i < nW; i++) {
-        const wi = vehicle.getWheelInfo(i)
-        const ray = wi.get_m_raycastInfo()
-        console.log(`Wheel ${i}: inContact=${!!ray.get_m_isInContact()}`)
-        console.log(`  suspensionRest=${wi.get_m_suspensionRestLength1()}`)
-        console.log(`  frictionSlip=${wi.get_m_frictionSlip()}`)
-        console.log(`  suspensionForce=${wi.get_m_wheelsSuspensionForce()}`)
-    }
-
-    const disp = physicsWorld.getDispatcher()
-    const numM = disp.getNumManifolds()
-    console.log('Contact manifolds:', numM)
-    for (let m = 0; m < numM; m++) {
-        const man = disp.getManifoldByIndexInternal(m)
-        console.log('Manifold', man)
-        const b0 = man.getBody0(),
-            b1 = man.getBody1()
-        console.log(
-            `  Manifold ${m}:`,
-            b0.ptr,
-            '↔',
-            b1.ptr,
-            '- pts:',
-            man.getNumContacts(),
-        )
-    }
-
+function animateCar(
+    physicsWorld: any,
+    carMesh: any,
+    vehicle: any,
+    deltaTime: number,
+) {
     vehicle.applyEngineForce(engineForce, 2) // Rear Left
     vehicle.applyEngineForce(engineForce, 3) // Rear Right
 
@@ -156,8 +114,6 @@ function animateCar(physicsWorld: any, carMesh: any, vehicle: any) {
     vehicle.setSteeringValue(steering, 1) // Front Right
 
     physicsWorld.stepSimulation(deltaTime, 10)
-
-    console.log('Input → engineForce:', engineForce, 'steering:', steering)
 
     // Update wheel transforms to apply physics and suspension forces
     const numWheels = vehicle.getNumWheels()
@@ -167,7 +123,7 @@ function animateCar(physicsWorld: any, carMesh: any, vehicle: any) {
     updateVehicleGraphics(vehicle, carMesh)
 }
 
-function drawGround(scene: THREE.Scene, physicsWorld: any) {
+function drawGround(Ammo: any, scene: THREE.Scene, physicsWorld: any) {
     const groundShape = new Ammo.btBoxShape(new Ammo.btVector3(50, 0.5, 50))
     const groundTransform = new Ammo.btTransform()
     groundTransform.setIdentity()
@@ -190,12 +146,9 @@ function drawGround(scene: THREE.Scene, physicsWorld: any) {
     scene.add(groundMesh)
 }
 
-function drawCar(physicsWorld: any, scene: THREE.Scene) {
-    const chassis = drawChassis()
+function drawCar(Ammo: any, physicsWorld: any) {
+    const chassis = drawChassis(Ammo)
     const { chassisBody } = chassis
-
-    console.log('Added chassisBody:', chassisBody)
-    console.log('Is active?', chassisBody.isActive())
 
     physicsWorld.addRigidBody(chassisBody)
 
@@ -209,10 +162,8 @@ function drawCar(physicsWorld: any, scene: THREE.Scene) {
     vehicle.setCoordinateSystem(0, 1, 2) // right, up, forward
 
     physicsWorld.addAction(vehicle)
-    console.log('Vehicle wheels 1:', vehicle.getNumWheels())
 
-    drawWheels(vehicle)
-    console.log('Vehicle wheels 2:', vehicle.getNumWheels())
+    drawWheels(Ammo, vehicle)
 
     const numWheels = vehicle.getNumWheels()
     for (let i = 0; i < numWheels; i++) {
@@ -227,54 +178,56 @@ function drawCar(physicsWorld: any, scene: THREE.Scene) {
     return vehicle
 }
 
-function drawDrive(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
-    threejsDrawing.data.physicsWorld = null
-
-    Ammo().then(function (AmmoLib: any) {
-        Ammo = AmmoLib
-
-        threejsDrawing.data.collisionConfiguration =
-            new Ammo.btDefaultCollisionConfiguration()
-        threejsDrawing.data.dispatcher = new Ammo.btCollisionDispatcher(
-            threejsDrawing.data.collisionConfiguration,
+async function drawDrive(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
+    // The classic ammo.wasm.js script exposes a factory, not the physics API.
+    const createAmmo = (window as Window & { Ammo?: AmmoFactory }).Ammo
+    if (typeof createAmmo !== 'function') {
+        throw new Error(
+            'Drive requires ammo.wasm.js. Check that the script loaded.',
         )
-        threejsDrawing.data.broadphase = new Ammo.btDbvtBroadphase()
-        threejsDrawing.data.solver =
-            new Ammo.btSequentialImpulseConstraintSolver()
-        threejsDrawing.data.physicsWorld = new Ammo.btDiscreteDynamicsWorld(
-            threejsDrawing.data.dispatcher,
-            threejsDrawing.data.broadphase,
-            threejsDrawing.data.solver,
-            threejsDrawing.data.collisionConfiguration,
-        )
+    }
+    const Ammo = await createAmmo()
 
-        /* add this line before you drop any rigid bodies/wheels in */
-        ;(threejsDrawing.data.physicsWorld as any).setGravity(
-            new Ammo.btVector3(0, -9.81, 0), // Bullet units = metres‑per‑second²
-        )
+    threejsDrawing.data.collisionConfiguration =
+        new Ammo.btDefaultCollisionConfiguration()
+    threejsDrawing.data.dispatcher = new Ammo.btCollisionDispatcher(
+        threejsDrawing.data.collisionConfiguration,
+    )
+    threejsDrawing.data.broadphase = new Ammo.btDbvtBroadphase()
+    threejsDrawing.data.solver = new Ammo.btSequentialImpulseConstraintSolver()
+    threejsDrawing.data.physicsWorld = new Ammo.btDiscreteDynamicsWorld(
+        threejsDrawing.data.dispatcher,
+        threejsDrawing.data.broadphase,
+        threejsDrawing.data.solver,
+        threejsDrawing.data.collisionConfiguration,
+    )
 
-        // Draw ground...
-        drawGround(scene, threejsDrawing.data.physicsWorld)
+    /* add this line before you drop any rigid bodies/wheels in */
+    ;(threejsDrawing.data.physicsWorld as any).setGravity(
+        new Ammo.btVector3(0, -9.81, 0), // Bullet units = metres‑per‑second²
+    )
 
-        // Draw car...
-        const vehicle = drawCar(threejsDrawing.data.physicsWorld, scene)
-        threejsDrawing.data.vehicle = vehicle
+    // Draw ground...
+    drawGround(Ammo, scene, threejsDrawing.data.physicsWorld)
 
-        const carGeo = new THREE.BoxGeometry(2, 1, 4)
-        const carMat = new THREE.MeshBasicMaterial({ color: 0x00ff00 })
-        const carMesh = new THREE.Mesh(carGeo, carMat)
+    // Draw car...
+    const vehicle = drawCar(Ammo, threejsDrawing.data.physicsWorld)
+    threejsDrawing.data.vehicle = vehicle
 
-        carMesh.position.set(0, 4, 0)
-        carMesh.rotation.set(0, 0, 0)
-        carMesh.castShadow = true
-        carMesh.receiveShadow = true
-        carMesh.scale.set(1, 1, 1)
-        scene.add(carMesh)
+    const carGeo = new THREE.BoxGeometry(2, 1, 4)
+    const carMat = new THREE.MeshBasicMaterial({ color: 0x00ff00 })
+    const carMesh = new THREE.Mesh(carGeo, carMat)
 
-        threejsDrawing.data.carMesh = carMesh
+    carMesh.position.set(0, 4, 0)
+    carMesh.rotation.set(0, 0, 0)
+    carMesh.castShadow = true
+    carMesh.receiveShadow = true
+    carMesh.scale.set(1, 1, 1)
+    scene.add(carMesh)
 
-        scene.add(new THREE.AxesHelper(5))
-    })
+    threejsDrawing.data.carMesh = carMesh
+
+    scene.add(new THREE.AxesHelper(5))
 }
 
 const driveDrawing = {
@@ -285,7 +238,6 @@ const driveDrawing = {
         //            onClick(e, data.scene, data.camera, data.renderer, data.data);
         //        }
         keydown: (e: KeyboardEvent, data: any) => {
-            console.log('keydown', e.key)
             // Prevent default action for certain keys
             if (
                 e.key === 'w' ||
@@ -319,7 +271,6 @@ const driveDrawing = {
             }
         },
         keyup: (e: KeyboardEvent, data: any) => {
-            console.log('keyup', e.key)
             if (
                 e.key === 'w' ||
                 e.key === 's' ||
@@ -334,9 +285,6 @@ const driveDrawing = {
                 e.key === 'ArrowRight'
             )
                 steering = 0
-            console.log(
-                `key ${e.type} ${e.key} → engine=${engineForce} steer=${steering}`,
-            )
         },
     },
     animationCallback: (
@@ -352,12 +300,20 @@ const driveDrawing = {
                 console.warn('No physics world available')
                 return
             }
-            animateCar(physicsWorld, data.carMesh, data.vehicle)
+            const elapsed =
+                (timestamp - (data.lastDriveFrame ?? timestamp)) / 1000
+            data.lastDriveFrame = timestamp
+            animateCar(
+                physicsWorld,
+                data.carMesh,
+                data.vehicle,
+                Math.min(elapsed, 0.1),
+            )
         }
     },
     data: {},
     sceneConfig: {
-        startingPosition: { x: 0, y: 1.5, z: 5 },
+        startPosition: { x: 0, y: 12, z: 18 },
     },
 }
 

@@ -1,5 +1,23 @@
 # multiaxis
 
+## Navigation editor
+
+Open `/threejs/town?nav=edit&controls=walking` or substitute `farm`, `complex` or `city`. Use the editor's scene selector to keep editing as you change scenes.
+
+- In **Walking**, stand at the arrival point, face the desired direction and press **P**. Press **Esc** to edit the new marker. **Recapture** overwrites the selected pose. **Go to** previews it.
+- In **Orbit**, use **Place marker** or **Move**, then click a floor or road. **Focus** centers the camera on the selected pin. Amber indicates the selection, cyan indicates other markers. The ring shows the radius.
+- Positions use world coordinates at foot level. Yaw starts at negative Z and turns left in degrees. Positive pitch looks up. Walking captures the current height even during a jump. Orbit placement starts level.
+- **Destination** records a one-way link to a marker by ID. Set the reverse link separately if needed. Select **Test walk from here** to open a separate Walking tab at the selected marker. It follows saved changes from the editor.
+- Drafts autosave in this browser for this origin. **Export JSON** backs up all four scenes. **Import JSON** replaces the full draft after confirmation. Exports can transfer work between localhost and the hosted site.
+
+### Walking between scenes
+
+Walk into a linked marker's ring and press **E**, or release the mouse and click the travel prompt. When rings overlap, the closest eligible marker wins. The foot position must be within 0.6 world units vertically of the source. Markers remain invisible outside the editor.
+
+Travel restores the target's foot position, yaw and pitch after the scene loads. Cross-scene travel opens the new scene in the same tab. Click **Start walking** to reacquire mouse control. Links within a scene move the player immediately. Use `?controls=walking&arrival=<marker-id>` for a direct entrance or `?controls=walking&nav=false` to disable travel. The legacy `nav=true` cubes are separate.
+
+To publish routes, save **Export JSON** as [src/navigation/navigation.json](src/navigation/navigation.json), run the tests and rebuild the bundle. Visitors without a browser draft use that map. A local draft, even an empty one, takes priority. Use a fresh browser profile to check the published routes.
+
 ## Infographics
 
 [History of Intellectual Development](http://127.0.0.1:8188/infographics.html?id=history-of-intellectual-development)

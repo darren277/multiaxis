@@ -165,7 +165,9 @@ async function makeControls(
                 }
             })
 
-            document.body.addEventListener('click', () => c.lock())
+            document.body.addEventListener('click', (event) => {
+                if (event.target === renderer.domElement && !c.isLocked) c.lock()
+            })
             scene.add(c.object)
             return c
         }

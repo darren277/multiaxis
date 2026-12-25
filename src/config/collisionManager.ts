@@ -185,8 +185,7 @@ export const PhysicsConfig = {
     GRAVITY: 9.81, // m/s²
     SPEED: 20, // walk speed (m/s)
     TURN_SPEED: Math.PI, // rad/s
-    //JUMP_VELOCITY: 20,      // m/s (initial upward impulse)
-    JUMP_VELOCITY: 12, // m/s (initial upward impulse)
+    JUMP_VELOCITY: 12.5, // m/s (initial upward impulse)
 } as const
 
 // ----------------------
@@ -228,21 +227,14 @@ export class InputManager {
     }
 
     update(controls?: any) {
-        // forward/back & strafe left/right (local XZ plane)
+        const keys = this.keys
+        const moveWithArrows = !this.isShiftDown
         const forward =
-            (this.keys['KeyW'] || this.keys['ArrowUp'] ? 1 : 0) -
-            (this.keys['KeyS'] || this.keys['ArrowDown'] ? 1 : 0)
-        let strafe =
-            (this.keys['KeyD'] || this.keys['ArrowRight'] ? 1 : 0) -
-            (this.keys['KeyA'] || this.keys['ArrowLeft'] ? 1 : 0)
-
-        // If rotating POV with Shift + Arrow keys, prevent strafe
-        if (
-            this.isShiftDown &&
-            (this.keys['ArrowLeft'] || this.keys['ArrowRight'])
-        ) {
-            strafe = 0
-        }
+            (keys.KeyW || (moveWithArrows && keys.ArrowUp) ? 1 : 0) -
+            (keys.KeyS || (moveWithArrows && keys.ArrowDown) ? 1 : 0)
+        const strafe =
+            (keys.KeyD || (moveWithArrows && keys.ArrowRight) ? 1 : 0) -
+            (keys.KeyA || (moveWithArrows && keys.ArrowLeft) ? 1 : 0)
 
         this.direction.set(strafe, 0, forward)
         if (this.direction.lengthSq() > 0) this.direction.normalize()
@@ -281,13 +273,21 @@ export class PhysicsSystem {
         this.velocity.y -= this.cfg.GRAVITY * dt
     }
 
-    jump() {
-        this.velocity.y = this.cfg.JUMP_VELOCITY
+    jump(platformSpeed = 0) {
+        this.velocity.y = this.cfg.JUMP_VELOCITY + platformSpeed
     }
 
-    rotateY(yawObject: THREE.Object3D, angle: number) {
-        yawObject.rotation.y += angle
-        yawObject.updateMatrixWorld() // ensure the new rotation is applied
+    look(camera: THREE.Object3D, yaw: number, pitch: number) {
+        // Match PointerLockControls: world-up yaw, local pitch, no roll.
+        const rotation = camera.rotation
+        if (rotation.order !== 'YXZ') rotation.reorder('YXZ')
+        // Leave a horizontal heading for walking near vertical views.
+        const limit = Math.PI / 2 - 0.001
+        rotation.set(
+            THREE.MathUtils.clamp(rotation.x + pitch, -limit, limit),
+            rotation.y + yaw,
+            0,
+        )
     }
 }
 
@@ -312,6 +312,13 @@ function getCameraRelativeDirection(
 // ----------------------
 // 5. CollisionSystem – all geometric tests live here
 // ----------------------
+type GroundContact = Pick<THREE.Intersection, 'point' | 'object'>
+
+export interface WalkingSurface {
+    slide(position: THREE.Vector3, velocity: THREE.Vector3, dt: number): void
+    groundAt(position: THREE.Vector3): GroundContact | undefined
+}
+
 export interface CollisionTargets {
     worldMeshes: THREE.Mesh[] // things you can walk on
     staticBoxes: THREE.Box3[] // walls, rocks, buildings
@@ -327,6 +334,8 @@ export class CollisionSystem {
     constructor(
         private readonly cfg = PhysicsConfig,
         private readonly dbg?: THREE.ArrowHelper,
+        private readonly groundY = GROUND_Y,
+        private readonly surface?: WalkingSurface,
     ) {}
 
     /* ─── public API ──────────────────────────────────────────────── */
@@ -339,6 +348,7 @@ export class CollisionSystem {
     }
 
     slideHorizontal(p: THREE.Object3D, v: THREE.Vector3, dt: number) {
+        if (this.surface) return this.surface.slide(p.position, v, dt)
         if (!this._collides(this._nextPos(p, v.x, 0, dt)))
             p.position.x += v.x * dt
         if (!this._collides(this._nextPos(p, 0, v.z, dt)))
@@ -353,15 +363,24 @@ export class CollisionSystem {
         setCanJump: (b: boolean) => void,
     ) {
         this._integrateY(p, v, dt)
-        const foot = this._setRayFromFeet(p)
+        this._setRayFromFeet(p)
         this._showDebugRay()
 
-        this._maybeDetach(p, foot)
-        const hit = this._firstWalkableHit(p, meshes)
+        const hit = this.surface
+            ? this.surface.groundAt(p.position)
+            : this._firstWalkableHit(p, meshes)
 
+        // Only a downward landing establishes support. Clear it on takeoff
+        // or when walking past the edge, even while still near the slab.
+        const previous = p.userData.currentPlatform
+        if (previous && (v.y > 0 || hit?.object !== previous)) {
+            previous.userData.rider = null
+            p.userData.currentPlatform = null
+        }
         if (hit && v.y <= 0) {
             this._land(p, v, hit, setCanJump)
         } else {
+            p.userData.currentGround = null
             this._clampToPlane(p, v, setCanJump)
         }
     }
@@ -390,7 +409,8 @@ export class CollisionSystem {
         )
 
         for (const ob of this.obstacleBoxes) {
-            // We only care about potential collisions to reduce log spam
+            // Contact at the soles must not block walking across a platform.
+            if (playerBox.min.y >= ob.max.y - 1e-6) continue
             if (playerBox.intersectsBox(ob)) {
                 return true
             }
@@ -423,39 +443,16 @@ export class CollisionSystem {
         this.dbg.setLength(this.ray.far)
     }
 
-    private _maybeDetach(p: THREE.Object3D, foot: THREE.Vector3) {
-        const plat = p.userData.currentPlatform
-        if (!plat) return
-        const box = new THREE.Box3().setFromCenterAndSize(
-            foot,
-            new THREE.Vector3(
-                this.cfg.PLAYER_SIZE * 0.6,
-                0.1,
-                this.cfg.PLAYER_SIZE * 0.6,
-            ),
-        )
-        if (!box.intersectsBox(plat.userData.box)) {
-            p.userData.currentPlatform = null
-            plat.userData.rider = null
-        }
-    }
-
-    private _rayTargets(p: THREE.Object3D, meshes: THREE.Mesh[]) {
-        return p.userData.currentPlatform
-            ? [...meshes, p.userData.currentPlatform]
-            : meshes
-    }
-
     private _firstWalkableHit(p: THREE.Object3D, meshes: THREE.Mesh[]) {
         return this.ray
-            .intersectObjects(this._rayTargets(p, meshes), true)
+            .intersectObjects(meshes, true)
             .find((h) => isGroundHit(h) && faceNormal(h).y > 0.01)
     }
 
     private _land(
         p: THREE.Object3D,
         v: THREE.Vector3,
-        hit: THREE.Intersection,
+        hit: GroundContact,
         setCanJump: (b: boolean) => void,
     ) {
         // The player's center should be their half-height (PLAYER_SIZE) above the ground.
@@ -479,7 +476,7 @@ export class CollisionSystem {
         v: THREE.Vector3,
         setCanJump: (b: boolean) => void,
     ) {
-        const minY = GROUND_Y + this.cfg.PLAYER_SIZE
+        const minY = this.groundY + this.cfg.PLAYER_SIZE
         if (p.position.y < minY) {
             p.position.y = minY
             v.y = 0
@@ -497,6 +494,8 @@ export interface CollisionManagerArgs {
     player: THREE.Object3D // the avatar/camera wrapper
     targets: CollisionTargets // scene geometry
     debugArrow?: THREE.ArrowHelper
+    groundY?: number
+    surface?: WalkingSurface
 }
 
 export class CollisionManager {
@@ -507,7 +506,12 @@ export class CollisionManager {
     public player: THREE.Object3D // the avatar/camera wrapper
 
     constructor(private readonly args: CollisionManagerArgs) {
-        this.collision = new CollisionSystem(PhysicsConfig, args.debugArrow)
+        this.collision = new CollisionSystem(
+            PhysicsConfig,
+            args.debugArrow,
+            args.groundY,
+            args.surface,
+        )
 
         // For backwards compatibility, store the player object
         this.player = args.player
@@ -515,6 +519,18 @@ export class CollisionManager {
 
     public get keyManager() {
         return this.input
+    }
+
+    /** A marker preview starts independently of the previous jump or lift. */
+    resetMotion() {
+        const data = this.player.userData
+        if (data.currentPlatform) data.currentPlatform.userData.rider = null
+        data.currentPlatform = null
+        data.currentGround = null
+        this.physics.velocity.set(0, 0, 0)
+        this.input.consumeJump()
+        this.input.canJump = false
+        this.clock.getDelta()
     }
 
     /** Call from render loop. */
@@ -526,6 +542,16 @@ export class CollisionManager {
         // 1. INPUT → direction vector & jump flag
         this.input.update(controls)
 
+        if (this.input.isShiftDown) {
+            const keys = this.input.keys
+            const yaw = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)
+            const pitch = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0)
+            if (yaw || pitch) {
+                const step = turnSpeed * delta
+                this.physics.look(yawObject, yaw * step, pitch * step)
+            }
+        }
+
         // 2. PHYSICS – horizontal movement from input
         const cameraDir = getCameraRelativeDirection(
             yawObject,
@@ -533,19 +559,9 @@ export class CollisionManager {
         )
         this.physics.applyHorizontal(cameraDir)
 
-        // Apply rotation if shift key and left/right arrows are pressed
-        if (
-            this.input.isShiftDown &&
-            (this.input.keys['ArrowLeft'] || this.input.keys['ArrowRight'])
-        ) {
-            const angle =
-                (this.input.keys['ArrowLeft'] ? -1 : 1) * turnSpeed * delta
-            this.physics.rotateY(yawObject, angle)
-        }
-
         // 3. JUMP impulse
         if (this.input.consumeJump()) {
-            this.physics.jump()
+            this.physics.jump(yawObject.userData.currentPlatform?.userData.vy)
         }
 
         // 4. GRAVITY continuous acceleration

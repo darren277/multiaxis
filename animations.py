@@ -534,6 +534,7 @@ ANIMATIONS_DICT = {
     'farm':
         {
             'name': 'Farm',
+            'walking_controls': True,
             'data_sources': ['farm'],
             'custom_meta': dict(),
             'category': 'World Building'
@@ -591,6 +592,7 @@ ANIMATIONS_DICT = {
     'town':
         {
             'name': 'Town',
+            'walking_controls': True,
             'data_sources': ['town'],
             'custom_meta': dict(),
             'category': 'World Building'
@@ -598,6 +600,7 @@ ANIMATIONS_DICT = {
     'complex':
         {
             'name': 'Complex',
+            'walking_controls': True,
             'data_sources': ['complex'],
             'custom_meta': dict(),
             'custom_css': LIBRARY_CUSTOM_CSS,
@@ -605,15 +608,14 @@ ANIMATIONS_DICT = {
             'custom_js': """""",
             'category': 'Special'
         },
-    # VERY EARLY WIP...
-    # 'city':
-    #     {
-    #         'name': 'City',
-    #         'data_sources': ['city'],
-    #         'custom_meta': dict(),
-    #         #'wip': True,
-    #         #'attribution': 'TBD'
-    #     },
+    'city':
+        {
+            'name': 'City',
+            'walking_controls': True,
+            'data_sources': ['city'],
+            'custom_meta': dict(),
+            'category': 'World Building'
+        },
     'familytree':
         {
             'name': 'FamilyTree',

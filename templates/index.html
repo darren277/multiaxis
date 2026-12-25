@@ -46,7 +46,7 @@
 <body>
 {% if fullscreen %}
 {% if small_header %}
-<header>
+<header style="flex-wrap: wrap; height: auto; min-height: 60px;">
     <h2>{{ threejs_drawings.name }}</h2>
     <label for="scene-select" style="margin-right: 0.5em;">Choose animation:</label>
     <select id="scene-select">
@@ -67,6 +67,14 @@
             <option value="{{ data_src }}" {% if data_src == data_selected %}selected{% endif %}>{{ data_src }}</option>
         {% endfor %}
     </select>
+    {% endif %}
+    {% if threejs_drawings.walking_controls %}
+    <label for="controls-select">Controls</label>
+    <select id="controls-select" aria-describedby="walking-help">
+        <option value="orbit">Orbit</option>
+        <option value="walking">Walking</option>
+    </select>
+    <small id="walking-help" hidden>Click the scene to look around · WASD to move · Space to jump · Esc to release</small>
     {% endif %}
 </header>
 {% endif %}
@@ -92,11 +100,6 @@
                 <button id="orbit-toggle-btn" style="display: block; width: 120px; margin-bottom: 0.5em; cursor: pointer;">Orbit: ON</button>
             {% endif %}
 
-            <!-- Walking Controls Toggle Button -->
-            {% if threejs_drawings.walking_controls %}
-                <button id="walking-toggle-btn" style="display: block; width: 120px; margin-bottom: 0.5em; cursor: pointer;">Walking: OFF</button>
-            {% endif %}
-
             <!-- Zoom Slider -->
             {% if threejs_drawings.zoom_controls %}
                 <label for="zoom-slider" style="margin-right: 0.5em;">Zoom:</label>
@@ -115,6 +118,18 @@
 {% if fullscreen %}
 {% if small_header %}
 <script>
+    {% if threejs_drawings.walking_controls %}
+    const controlsSelect = document.getElementById('controls-select');
+    const walking = new URLSearchParams(location.search).get('controls') === 'walking';
+    controlsSelect.value = walking ? 'walking' : 'orbit';
+    document.getElementById('walking-help').hidden = !walking;
+    controlsSelect.addEventListener('change', () => {
+        const url = new URL(location.href);
+        url.searchParams.set('controls', controlsSelect.value);
+        location.assign(url.href);
+    });
+    {% endif %}
+
     const sceneSelect = document.getElementById('scene-select');
 
     sceneSelect.addEventListener('change', (event) => {
@@ -127,7 +142,9 @@
 
     dataSelect.addEventListener('change', (event) => {
         const selectedData = event.target.value;
-        window.location.href = `/threejs/{{ threejs_drawings.name.lower() }}?data_selected=${selectedData}`;
+        const url = new URL(location.href);
+        url.searchParams.set('data_selected', selectedData);
+        location.assign(url.href);
     });
     {% endif %}
 </script>

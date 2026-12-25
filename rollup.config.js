@@ -19,6 +19,8 @@ export default {
         chunkFileNames: 'chunks/[name]-[hash].js',
 
         manualChunks(id) {
+            if (id.replaceAll('\\', '/').includes('node_modules/cube-solver/')) return 'cube-solver';
+            if (id.replaceAll('\\', '/').includes('node_modules/chess.js/')) return 'chess.js';
             if (id.includes('node_modules')) return 'vendor';   // shared libs
             if (id.includes('/src/config/')) return 'config';   // eager config
             // every other file keeps default: 1 chunk per dynamic import
@@ -26,9 +28,14 @@ export default {
     },
     plugins: [
         {
-            name: 'chart-data',
+            name: 'bundled-json',
             transform(source, id) {
-                if (id.endsWith('helvetiker_regular.typeface.json') || id.replaceAll('\\', '/').endsWith('/data/infographics.json')) {
+                const file = id.replaceAll('\\', '/')
+                if (
+                    file.endsWith('helvetiker_regular.typeface.json') ||
+                    file.endsWith('/data/infographics.json') ||
+                    file.endsWith('/navigation/navigation.json')
+                ) {
                     return { code: 'export default ' + JSON.stringify(JSON.parse(source)), map: null }
                 }
             }

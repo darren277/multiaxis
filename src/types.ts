@@ -5,7 +5,8 @@ type QueryOptions = {
     debug?: boolean
     controls?: string
     prev?: string
-    nav?: boolean
+    arrival?: string
+    nav?: boolean | 'edit'
     [key: string]: any
 }
 

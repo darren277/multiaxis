@@ -120,16 +120,10 @@ function parseQueryParams(queryString: string) {
     const queryParams: { [key: string]: any } = {}
     for (const [key, value] of urlParams.entries()) {
         if (key === 'nav') {
-            if (value === 'true') {
-                queryParams[key] = true
-            } else if (value === 'false') {
-                queryParams[key] = false
-            } else {
-                console.warn(
-                    `Invalid value for ${key}: ${value}. Expected 'true' or 'false'.`,
-                )
-            }
-            queryParams[key] = value
+            if (value === 'edit') queryParams.nav = 'edit'
+            else if (value === 'true' || value === 'false')
+                queryParams.nav = value === 'true'
+            else console.warn('Expected nav=true, nav=false or nav=edit.')
         } else if (key === 'controls') {
             if (value === 'walking') {
                 queryParams[key] = value
@@ -150,25 +144,13 @@ function parseQueryParams(queryString: string) {
                     `Invalid value for ${key}: ${value}. Expected 'true' or 'false'.`,
                 )
             }
-        } else if (key === 'prev') {
+        } else if (key === 'prev' || key === 'arrival') {
             queryParams[key] = value
         } else {
             console.warn(`Unknown query parameter: ${key}`)
         }
     }
     console.log(`Query params: ${JSON.stringify(queryParams)}`)
-
-    // Handle boolean conversion for nav and debug
-    if (queryParams.nav === 'true') {
-        queryParams.nav = true
-    } else if (queryParams.nav === 'false') {
-        queryParams.nav = false
-    }
-    if (queryParams.debug === 'true') {
-        queryParams.debug = true
-    } else if (queryParams.debug === 'false') {
-        queryParams.debug = false
-    }
 
     return queryParams
 }

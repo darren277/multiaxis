@@ -15,11 +15,9 @@ import {
     makeWoodMaterial,
     drawPerimeterWalkway,
     drawElevator,
-    playerOnPlatform,
 } from './drawFloor'
 import { drawWalls } from './drawWalls'
 import {
-    walkingAnimationCallback,
     addObstacle,
     onKeyDownWalking,
     onKeyUpWalking,
@@ -137,40 +135,12 @@ function drawRoom(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     //extractPerTriangle(threejsDrawing, ballMesh as THREE.Mesh);
 
     // Draw second floor walkway...
-    threejsDrawing.data.secondFloorWalkway = drawPerimeterWalkway(
-        scene,
-        woodMat,
-        200,
-        25,
-        50,
-    )
-    const {
-        east,
-        west,
-        north,
-        south,
-    }: {
-        east: THREE.Mesh
-        west: THREE.Mesh
-        north: THREE.Mesh
-        south: THREE.Mesh
-    } = threejsDrawing.data.secondFloorWalkway
-    addObstacle(threejsDrawing, east, scene)
-    //extractPerTriangle(threejsDrawing, east as THREE.Mesh);
-    addObstacle(threejsDrawing, west, scene)
-    //extractPerTriangle(threejsDrawing, west as THREE.Mesh);
-    addObstacle(threejsDrawing, north, scene)
-    //extractPerTriangle(threejsDrawing, north as THREE.Mesh);
-    addObstacle(threejsDrawing, south, scene)
-    //extractPerTriangle(threejsDrawing, south as THREE.Mesh);
-    threejsDrawing.data.worldMeshes.push(east)
-    threejsDrawing.data.worldMeshes.push(west)
-    threejsDrawing.data.worldMeshes.push(north)
-    threejsDrawing.data.worldMeshes.push(south)
-    ;[east, west, north, south].forEach((mesh) => {
-        mesh.userData.isGround = true
-        mesh.userData.isPlatform = true
-    })
+    const walkway = drawPerimeterWalkway(scene, woodMat, 200, 25, 50)
+    threejsDrawing.data.secondFloorWalkway = walkway
+    for (const deck of Object.values(walkway)) {
+        addObstacle(threejsDrawing, deck, scene)
+        threejsDrawing.data.worldMeshes.push(deck)
+    }
 
     const elevator = drawElevator(scene, woodMat, {
         size: 20,
@@ -221,46 +191,24 @@ function animateElevator(
     player: THREE.Object3D,
     elapsed: number,
 ) {
-    if (lift.userData.state === 'down') {
-        if (playerOnPlatform(lift, player)) {
-            lift.userData.state = 'moving'
-            lift.userData.vy = 10 // units per second
-
-            lift.userData.rider = player
-            lift.userData.offsetY = player.position.y - lift.position.y
-            player.userData.currentPlatform = lift
-        }
+    const data = lift.userData
+    const riding = player.userData.currentPlatform === lift
+    if (data.state === 'down' && riding) {
+        data.state = 'moving'
+        data.vy = 10
     }
+    if (data.state !== 'moving') return
 
-    if (lift.userData.state === 'moving') {
-        const deltaY = lift.userData.vy * elapsed
-
-        // simple linear rise
-        lift.position.y += deltaY
-
-        // carry the rider, if any
-        if (lift.userData.rider) {
-            const r = lift.userData.rider
-            r.position.y = lift.position.y + lift.userData.offsetY
-            player.userData.currentPlatform = lift
-
-            // did the player walk / jump off?
-            if (!playerOnPlatform(lift, r)) {
-                lift.userData.rider = null // drop the latch
-            }
-        }
-
-        if (lift.position.y >= lift.userData.targetY) {
-            lift.position.y = lift.userData.targetY
-            lift.userData.state = 'up'
-            lift.userData.rider = null // trip is over
-            player.userData.currentPlatform = null
-        }
-
-        lift.updateMatrixWorld()
-        lift.userData.box.setFromObject(lift)
-        lift.userData.box.expandByVector(new THREE.Vector3(0, 2, 0))
+    // Carry only a confirmed rider, including the partial final step.
+    const previousY = lift.position.y
+    lift.position.y = Math.min(data.targetY, previousY + data.vy * elapsed)
+    if (riding) player.position.y += lift.position.y - previousY
+    if (lift.position.y === data.targetY) {
+        data.state = 'up'
+        data.vy = 0
     }
+    lift.updateMatrixWorld()
+    data.box.setFromObject(lift)
 }
 
 function animateLights(
@@ -315,8 +263,7 @@ export function animateRoom(
     const lift = threejsDrawing.data.elevator
     const player = controls.object
 
-    //const elapsed = threejsDrawing.data.collision.clock.getDelta();
-    const elapsed = Math.min((timestamp - lastTime) / 1000, 0.1)
+    const elapsed = Math.min((timestamp - lastTime) / 1000, 0.05)
     lastTime = timestamp
     ;(scene as THREE.Scene).updateMatrixWorld(true)
 
@@ -330,20 +277,12 @@ export function animateRoom(
         return
     }
 
-    collision.update(controls) // update input + physics + collisions
+    collision.update(controls, elapsed)
 
     updateObstacleBoxes(
         threejsDrawing.data.staticBoxes,
         threejsDrawing.data.movingMeshes,
         threejsDrawing.data.obstacleBoxes,
-    )
-
-    walkingAnimationCallback(
-        scene as THREE.Scene,
-        controls,
-        threejsDrawing.data.collision,
-        elapsed,
-        true,
     )
 }
 

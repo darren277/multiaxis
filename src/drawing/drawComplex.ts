@@ -11,6 +11,7 @@ import {
 import { drawScreen, onClickScreen, onKeyScreen } from './reusables/drawScreen'
 import { drawMultipleSvgs } from './reusables/drawSvg'
 import { ThreeJSDrawing } from '../types'
+import { enableWalking, walkingActive } from '../config/walkingControls'
 
 function drawComplex(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     if (!threejsDrawing.uniqueId) {
@@ -23,6 +24,7 @@ function drawComplex(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
 
     // Draw the library
     drawLibrary(scene, threejsDrawing)
+    enableWalking(threejsDrawing)
 
     // Draw the TV
     //drawTV(scene, threejsDrawing);
@@ -99,6 +101,7 @@ const complexDrawing = {
         },
         //'mousemove': (event) => {},
         keydown: (event: KeyboardEvent, data: any) => {
+            if (event.target instanceof HTMLSelectElement) return
             const keyManager = data.data.keyManager
             onKeyDownWalking(event, keyManager)
             const screen = data.data.screenMesh
@@ -106,6 +109,7 @@ const complexDrawing = {
             onKeyScreen(event, screen, cssObj)
         },
         keyup: (event: KeyboardEvent, data: any) => {
+            if (event.target instanceof HTMLSelectElement) return
             const keyManager = data.data.keyManager
             onKeyUpWalking(event, keyManager)
         },
@@ -149,7 +153,9 @@ const complexDrawing = {
             threejsDrawing.data.tv.rotation.set(0, Math.PI, 0)
         }
 
-        animateRoom(renderer, timestamp, threejsDrawing, camera)
+        if (walkingActive(threejsDrawing)) {
+            animateRoom(renderer, timestamp, threejsDrawing, camera)
+        }
         tvAnimation(renderer, timestamp, threejsDrawing, camera)
     },
     data: {

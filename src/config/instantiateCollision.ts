@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import {
     CollisionManager,
+    type WalkingSurface,
     InputManager,
     spatialHashStaticBoxes,
 } from '../config/collisionManager'
@@ -52,7 +53,11 @@ export function makeLegacyKeyManager(input: InputManager): KeyManager {
     }
 }
 
-export function instantiateCollision(threejsDrawing: ThreeJSDrawing) {
+export function instantiateCollision(
+    threejsDrawing: ThreeJSDrawing,
+    groundY?: number,
+    surface?: WalkingSurface,
+) {
     const playerObject = (threejsDrawing.data.controls as { object: any })
         .object
 
@@ -92,6 +97,8 @@ export function instantiateCollision(threejsDrawing: ThreeJSDrawing) {
         player: playerObject,
         targets: { worldMeshes, staticBoxes, movingMeshes },
         debugArrow: debugRayHelper,
+        groundY,
+        surface,
     })
     //const collision = makeCollisionManager(playerObject, threejsDrawing.data.scene, { debugRay: true });
 
@@ -103,11 +110,12 @@ export function instantiateCollision(threejsDrawing: ThreeJSDrawing) {
     // 3) Wire ALL keys straight into the InputManager
     //    (this replaces the need for onKeyDownWalking/onKeyUpWalking wrappers)
     window.addEventListener('keydown', (e: KeyboardEvent) => {
+        if (e.target instanceof HTMLSelectElement) return
         e.preventDefault() // stop arrows/space from scrolling
         im.setKeyState(e.code, true)
     })
     window.addEventListener('keyup', (e: KeyboardEvent) => {
-        e.preventDefault()
+        if (!(e.target instanceof HTMLSelectElement)) e.preventDefault()
         im.setKeyState(e.code, false)
     })
 

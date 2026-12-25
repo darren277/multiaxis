@@ -1,232 +1,263 @@
-import * as THREE from 'three'
-import { Font, FontLoader } from 'three/examples/jsm/loaders/FontLoader.js'
-import { TextGeometry } from 'three/examples/jsm/geometries/TextGeometry.js'
-import { ThreeJSDrawing } from '../types'
+import type * as T from 'three'
+import type { Move, Square } from 'chess.js'
+import type { ThreeJSDrawing } from '../types'
+import { ChessGame, names, promotions } from './chess/game'
+import { chessView } from './chess/board'
+import { styles } from './chess/styles'
+export { drawChessBoard } from './chess/board'
 
-interface ChessBoardOptions {
-    squareSize?: number
-    boardHeight?: number
-    darkColor?: number
-    lightColor?: number
-}
-
-export function drawChessBoard(
-    scene: THREE.Scene,
-    options: ChessBoardOptions = {},
-) {
-    const {
-        squareSize = 1,
-        boardHeight = 0.2,
-        darkColor = 0x000000,
-        lightColor = 0xffffff,
-    } = options
-
-    const boardGroup = new THREE.Group()
-
-    const whiteMaterial = new THREE.MeshStandardMaterial({ color: lightColor })
-    const blackMaterial = new THREE.MeshStandardMaterial({ color: darkColor })
-
-    for (let row = 0; row < 8; row++) {
-        for (let col = 0; col < 8; col++) {
-            const isDark = (row + col) % 2 === 1
-            const material = isDark ? blackMaterial : whiteMaterial
-
-            const squareGeo = new THREE.BoxGeometry(
-                squareSize,
-                boardHeight,
-                squareSize,
-            )
-            const square = new THREE.Mesh(squareGeo, material)
-
-            square.position.x =
-                col * squareSize - 4 * squareSize + squareSize / 2
-            square.position.z =
-                row * squareSize - 4 * squareSize + squareSize / 2
-            square.position.y = -boardHeight / 2 // So the top is flush with y=0
-
-            boardGroup.add(square)
-        }
-    }
-
-    scene.add(boardGroup)
-}
-
-const fontLoader = new FontLoader()
-
-function createPlaceholderPiece(
-    scene: THREE.Scene,
-    type: string,
-    color = 0xeeeeee,
-    font: Font | null = null,
-) {
-    const group = new THREE.Group()
-    let mesh
-
-    switch (type) {
-        case 'pawn':
-            mesh = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.3, 0.3, 0.6, 32),
-                new THREE.MeshStandardMaterial({ color }),
-            )
-            break
-        case 'rook':
-            mesh = new THREE.Mesh(
-                new THREE.BoxGeometry(0.5, 0.7, 0.5),
-                new THREE.MeshStandardMaterial({ color }),
-            )
-            break
-        case 'knight':
-            mesh = new THREE.Mesh(
-                new THREE.ConeGeometry(0.4, 0.8, 16),
-                new THREE.MeshStandardMaterial({ color }),
-            )
-            break
-        case 'bishop': {
-            mesh = new THREE.Mesh(
-                new THREE.SphereGeometry(0.3, 32, 32),
-                new THREE.MeshStandardMaterial({ color }),
-            )
-            mesh.position.y = 0.3
-            const baseBishop = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.2, 0.2, 0.3, 32),
-                new THREE.MeshStandardMaterial({ color }),
-            )
-            baseBishop.position.y = 0.15
-            group.add(baseBishop)
-            break
-        }
-        case 'queen': {
-            mesh = new THREE.Mesh(
-                new THREE.SphereGeometry(0.4, 32, 32),
-                new THREE.MeshStandardMaterial({ color }),
-            )
-            mesh.position.y = 0.4
-            const baseQueen = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.3, 0.3, 0.4, 32),
-                new THREE.MeshStandardMaterial({ color }),
-            )
-            baseQueen.position.y = 0.2
-            group.add(baseQueen)
-            break
-        }
-        case 'king': {
-            mesh = new THREE.Mesh(
-                new THREE.SphereGeometry(0.4, 32, 32),
-                new THREE.MeshStandardMaterial({ color }),
-            )
-            mesh.position.y = 0.4
-            const baseKing = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.3, 0.3, 0.4, 32),
-                new THREE.MeshStandardMaterial({ color }),
-            )
-            baseKing.position.y = 0.2
-            const cross = new THREE.Mesh(
-                new THREE.BoxGeometry(0.1, 0.1, 0.1),
-                new THREE.MeshStandardMaterial({ color }),
-            )
-            cross.position.y = 0.9
-            group.add(baseKing, cross)
-            break
-        }
-        default:
-            mesh = new THREE.Mesh(
-                new THREE.BoxGeometry(0.5, 0.5, 0.5),
-                new THREE.MeshStandardMaterial({ color: 0xff0000 }),
-            )
-    }
-
-    if (mesh) group.add(mesh)
-
-    // Add text label
-    if (font) {
-        const textGeo = new TextGeometry(type[0].toUpperCase(), {
-            font: font,
-            size: 0.15,
-            depth: 0.05,
-        })
-        const textMesh = new THREE.Mesh(
-            textGeo,
-            new THREE.MeshStandardMaterial({ color: 0x000000 }),
+function drawChess(scene: T.Scene, drawing: ThreeJSDrawing) {
+    const { renderer, camera, controls } = drawing.data
+    const canvas: HTMLCanvasElement = renderer.domElement
+    const host = canvas.parentElement!
+    const game = new ChessGame()
+    const view = chessView(scene, camera, canvas, game)
+    drawing.data.game = game
+    drawing.data.tickChess = view.tick
+    controls.enablePan = false
+    controls.minDistance = 8
+    controls.maxDistance = 32
+    controls.maxPolarAngle = Math.PI * 0.43
+    const ui = document.createElement('section')
+    ui.className = 'chess-ui'
+    ui.innerHTML = `<style>${styles}</style>
+    <div class="chess-top">
+        <strong role="status"></strong>
+        <button data-id="flip">Flip</button><button data-id="home">Home</button>
+        <button data-id="reset">New game</button>
+    </div>
+    <div class="chess-panel">
+        <div class="chess-log" aria-label="Moves"></div>
+        <form>
+            <button type="button" data-id="undo">Undo</button>
+            <button type="button" data-id="redo">Redo</button>
+            <input aria-label="Chess move" placeholder="e4 or Nf3" autocomplete="off" spellcheck="false" maxlength="16">
+            <button class="primary">Move</button>
+            <button type="button" data-id="export" title="Copy game as PGN">Copy PGN</button>
+        </form>
+        <div class="chess-hint" aria-live="polite"></div>
+    </div>
+    <dialog aria-label="Promote pawn"><h3>Promote pawn</h3>
+        ${promotions.map((type) => '<button data-id="' + type + '">' + names[type] + '</button>').join(' ')}
+        <button data-id="cancel">Cancel</button>
+    </dialog>`
+    host.append(ui)
+    const button = (id: string) =>
+        ui.querySelector<HTMLButtonElement>('[data-id="' + id + '"]')!
+    const status = ui.querySelector('strong')!,
+        hint = ui.querySelector<HTMLElement>('.chess-hint')!
+    const input = ui.querySelector('input')!,
+        log = ui.querySelector<HTMLElement>('.chess-log')!
+    const dialog = ui.querySelector('dialog')!
+    const top = ui.querySelector<HTMLElement>('.chess-top')!,
+        panel = ui.querySelector<HTMLElement>('.chess-panel')!
+    function layout() {
+        const w = host.clientWidth,
+            h = host.clientHeight
+        if (!w || !h) return
+        if (canvas.clientWidth !== w || canvas.clientHeight !== h)
+            renderer.setSize(w, h)
+        const maxHeight = h - top.offsetHeight - panel.offsetHeight - 38
+        const size = Math.max(120, Math.min(w * 0.97, maxHeight))
+        camera.zoom = (2.27 * size) / h
+        camera.setViewOffset(
+            w,
+            h,
+            0,
+            (panel.offsetHeight - top.offsetHeight) / 2,
+            w,
+            h,
         )
-        textMesh.position.set(-0.1, 0.7, -0.1)
-        group.add(textMesh)
+        camera.updateProjectionMatrix()
     }
-
-    return group
-}
-
-const pieceMap: { [key: number]: string[] } = {
-    0: [
-        'rook',
-        'knight',
-        'bishop',
-        'queen',
-        'king',
-        'bishop',
-        'knight',
-        'rook',
-    ],
-    1: Array(8).fill('pawn'),
-    6: Array(8).fill('pawn'),
-    7: [
-        'rook',
-        'knight',
-        'bishop',
-        'queen',
-        'king',
-        'bishop',
-        'knight',
-        'rook',
-    ],
-}
-
-function drawChessCallback(
-    scene: THREE.Scene,
-    threejsDrawing: ThreeJSDrawing,
-    font: Font,
-) {
-    // Lights
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.4)
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8)
-    dirLight.position.set(3, 5, 2)
-    scene.add(ambientLight, dirLight)
-
-    // Draw Chessboard
-    drawChessBoard(scene)
-
-    for (let rowNum of Object.keys(pieceMap).map(Number)) {
-        for (let col = 0; col < 8; col++) {
-            const type = pieceMap[rowNum][col]
-            const isWhite = rowNum < 2
-            const color = isWhite ? 0xffffff : 0x222222
-            const piece = createPlaceholderPiece(scene, type, color, font)
-            piece.position.set(col - 3.5, 0.1, rowNum - 3.5)
-            scene.add(piece)
+    const observer = new ResizeObserver(layout)
+    for (const el of [host, panel, top]) observer.observe(el)
+    window.addEventListener('resize', layout)
+    layout()
+    function refresh(move?: Move) {
+        view.refresh(move)
+        status.textContent = game.status
+        status.className = game.chess.turn()
+        button('undo').disabled = !game.moves.length
+        button('redo').disabled = !game.future.length
+        input.disabled = game.chess.isGameOver()
+        ui.querySelector<HTMLButtonElement>('.primary')!.disabled =
+            input.disabled
+        const s = game.selected
+        hint.textContent =
+            game.message ||
+            (input.disabled
+                ? 'Game over. Undo a move or start a new game.'
+                : s
+                  ? names[game.chess.get(s)!.type] +
+                    ' on ' +
+                    s +
+                    ' · Choose a dot to move or a ring to capture.'
+                  : 'Select a piece or drag it to move. Drag the background to orbit.')
+        log.textContent =
+            game.moves
+                .map((m, i) => (i % 2 ? '' : i / 2 + 1 + '. ') + m.san)
+                .join('   ') || 'Local game  ·  Two players'
+        log.scrollLeft = log.scrollWidth
+        if (game.promotion && !dialog.open) dialog.showModal()
+        else if (!game.promotion && dialog.open) dialog.close()
+    }
+    const clear = () => {
+        game.clear()
+        refresh()
+    }
+    button('cancel').onclick = clear
+    dialog.oncancel = clear
+    for (const piece of promotions)
+        button(piece).onclick = () => refresh(game.promote(piece))
+    button('undo').onclick = () => {
+        game.undo()
+        refresh()
+    }
+    button('redo').onclick = () => refresh(game.redo())
+    button('reset').onclick = () => {
+        if (
+            game.moves.length &&
+            !game.chess.isGameOver() &&
+            !confirm('Start a new game and clear this move list?')
+        )
+            return
+        game.reset()
+        input.value = ''
+        refresh()
+    }
+    button('home').onclick = () => {
+        controls.reset()
+        layout()
+    }
+    button('flip').onclick = () => {
+        camera.position.x *= -1
+        camera.position.z *= -1
+        controls.update()
+    }
+    button('export').onclick = async () => {
+        const text = game.pgn()
+        try {
+            await navigator.clipboard.writeText(text)
+            hint.textContent = 'Game copied as PGN.'
+        } catch {
+            window.prompt('Copy game as PGN', text)
         }
     }
-}
-
-function drawChess(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
-    const fontLoader = new FontLoader()
-    fontLoader.load(
-        'scripts/threejs/helvetiker_regular.typeface.json',
-        (font) => {
-            drawChessCallback(scene, threejsDrawing, font)
+    ui.querySelector('form')!.onsubmit = (e) => {
+        e.preventDefault()
+        const move = game.play(input.value)
+        if (move) input.value = ''
+        refresh(move)
+        if (!input.disabled) input.focus()
+    }
+    let press:
+        | {
+              id: number
+              at: Square
+              x: number
+              y: number
+              selected: boolean
+              own: boolean
+              dragging: boolean
+          }
+        | undefined
+    canvas.addEventListener(
+        'pointerdown',
+        (e) => {
+            if (press) {
+                e.stopImmediatePropagation()
+                return
+            }
+            if (e.button !== 0 || game.chess.isGameOver()) return
+            const at = view.pick(e)
+            if (!at) {
+                if (game.selected) clear()
+                return
+            }
+            const own = game.chess.get(at)?.color === game.chess.turn()
+            if (!own && !game.selected) return
+            e.stopImmediatePropagation()
+            canvas.setPointerCapture(e.pointerId)
+            controls.enabled = false
+            press = {
+                id: e.pointerId,
+                at,
+                x: e.clientX,
+                y: e.clientY,
+                own,
+                selected: game.selected === at,
+                dragging: false,
+            }
+            if (own) {
+                game.select(at)
+                refresh()
+            }
         },
+        true,
     )
+    canvas.addEventListener('pointermove', (e) => {
+        if (!press || press.id !== e.pointerId) return
+        if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6)
+            press.dragging = true
+        if (press.dragging && press.own) view.drag(press.at, e)
+    })
+    function release(e: PointerEvent) {
+        if (!press || e.pointerId !== press.id) return
+        const p = press
+        press = undefined
+        controls.enabled = true
+        if (e.type !== 'pointerup') {
+            clear()
+            return
+        }
+        const target = p.dragging ? view.pick(e, true) : p.at
+        if (!target) {
+            clear()
+            return
+        }
+        if (p.own && target === p.at) {
+            if (p.selected && !p.dragging) game.clear()
+            refresh()
+        } else refresh(game.destination(target))
+    }
+    for (const type of [
+        'pointerup',
+        'pointercancel',
+        'lostpointercapture',
+    ] as const)
+        canvas.addEventListener(type, release)
+    window.addEventListener('keydown', (e) => {
+        if (
+            dialog.open ||
+            press ||
+            e.target instanceof HTMLInputElement ||
+            e.target instanceof HTMLSelectElement
+        )
+            return
+        if (e.key === 'Escape') clear()
+        if (!(e.ctrlKey || e.metaKey)) return
+        const k = e.key.toLowerCase()
+        if (k !== 'z' && k !== 'y') return
+        e.preventDefault()
+        button(k === 'y' || e.shiftKey ? 'redo' : 'undo').click()
+    })
+    refresh()
 }
 
-const chessDrawing = {
+export const chessDrawing = {
     sceneElements: [],
     drawFuncs: [{ func: drawChess, dataSrc: null }],
-    eventListeners: null,
-    animationCallback: (
-        renderer: THREE.WebGLRenderer,
-        timestamp: number,
-        threejsDrawing: ThreeJSDrawing,
-        camera: THREE.Camera,
-    ) => {},
+    sceneConfig: {
+        startPosition: { x: 0, y: 13.5, z: 8 },
+        lookAt: { x: 0, y: 0, z: 0 },
+    },
+    animationCallback(
+        _renderer: T.WebGLRenderer,
+        _timestamp: number,
+        drawing: ThreeJSDrawing,
+    ) {
+        drawing.data.tickChess()
+    },
     data: {},
 }
-
-export { chessDrawing }
