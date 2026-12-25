@@ -1,4 +1,5 @@
 import { Camera, MathUtils, Vector3 } from 'three'
+import published from './navigation.json'
 import { PhysicsConfig } from '../config/collisionManager'
 
 export const storageKey = 'multiaxis.navigation.v1'
@@ -64,6 +65,24 @@ export function removeMarker(markers: Marker[], id: string) {
     return markers
         .filter((m) => m.id !== id)
         .map((m) => (m.destination === id ? { ...m, destination: null } : m))
+}
+
+export function publishedMarkers(): Marker[] {
+    // Parse a fresh copy so the editor can safely modify its draft.
+    return parseMarkers(JSON.stringify(published))
+}
+
+export function loadMarkers(): Marker[] {
+    const saved = localStorage.getItem(storageKey)
+    return saved === null ? publishedMarkers() : parseMarkers(saved)
+}
+
+export function walkingUrl(marker: Marker) {
+    const params = new URLSearchParams({
+        controls: 'walking',
+        arrival: marker.id,
+    })
+    return './' + marker.scene + '?' + params
 }
 
 export function serialize(markers: Marker[]) {

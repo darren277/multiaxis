@@ -5,6 +5,8 @@ import {
     restore,
     scenes,
     parseMarkers,
+    loadMarkers,
+    walkingUrl,
     removeMarker,
     serialize,
     storageKey,
@@ -84,6 +86,7 @@ export function mountNavigationEditor(name: string, drawing: ThreeJSDrawing) {
         refresh()
         el('fieldset').hidden = !m
         if (!m) return
+        el<HTMLAnchorElement>('#test-walk').href = walkingUrl(m)
         list.replaceChildren(...local().map((p) => new Option(p.name, p.id)))
         list.value = m.id
         input('name').value = m.name
@@ -117,8 +120,7 @@ export function mountNavigationEditor(name: string, drawing: ThreeJSDrawing) {
 
     function load() {
         try {
-            const data = localStorage.getItem(storageKey)
-            markers = data ? parseMarkers(data) : []
+            markers = loadMarkers()
             storageBlocked = false
             const id = sessionStorage.getItem(selectionKey)
             select(local().find((m) => m.id === id) ?? local()[0])
