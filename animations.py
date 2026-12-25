@@ -52,10 +52,11 @@ LIBRARY_CUSTOM_CSS = """
 """
 
 LIBRARY_RESOURCE_OVERLAYS = """
-<div id="resourceOverlay">
-    <span class="close" onclick="() => {document.getElementById('resourceOverlay').style.display = 'none';}">✕</span>
+<div id="resourceOverlay" role="region" aria-labelledby="overlayTitle">
+    <button type="button" class="close" id="overlayCloseButton" aria-label="Close book details">×</button>
     <h2 id="overlayTitle"></h2>
     <p id="overlayAuthorYear"></p>
+    <p id="overlayCatalog"></p>
     <div id="overlayBody"></div>
 </div>
 """
@@ -378,7 +379,7 @@ ANIMATIONS_DICT = {
             'data_sources': ['library'],
             'custom_meta': dict(),
             'custom_css': LIBRARY_CUSTOM_CSS,
-            #'custom_overlays': [LIBRARY_RESOURCE_OVERLAYS],
+            'custom_overlays': [LIBRARY_RESOURCE_OVERLAYS],
             'custom_js': """""",
             'category': 'Component'
         },
