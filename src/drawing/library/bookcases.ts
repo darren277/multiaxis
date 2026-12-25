@@ -8,7 +8,22 @@ import type { Library } from './types'
 
 // Shelf centres stay fixed. Leave the same clearance at the top and bottom
 // of each slot, and use the lower clearance for the bottom plinth.
-const baseHeight = 0.16
+export const baseHeight = 0.16
+const side = 0.14
+const divider = 0.09
+const dividerX = 2
+
+export function shelfBays(library: Library) {
+    const edge = library.bookcase.width / 2 - side
+    const inner = dividerX - divider / 2
+    const outer = dividerX + divider / 2
+    return [
+        [-edge, -outer],
+        [-inner, inner],
+        [outer, edge],
+    ]
+}
+
 export function bookHeight(library: Library) {
     return library.bookcase.height / shelvesPerCase - 2 * baseHeight
 }
@@ -18,7 +33,6 @@ export function woodenCase(library: Library) {
     const pitch = height / shelvesPerCase
     const boards: THREE.BoxGeometry[] = []
     const boardThickness = 0.1
-    const side = 0.14
     const span = width - 2 * side
     const fullDepth = 2 * depth
 
@@ -93,9 +107,9 @@ export function woodenCase(library: Library) {
             top
         board(span, opening, 0.065, 0, top + opening / 2, 0x86543a, true)
         // Dividers lie between physical slots and leave the centre slot clear.
-        for (const x of [-2, 2])
+        for (const x of [-dividerX, dividerX])
             board(
-                0.09,
+                divider,
                 opening,
                 fullDepth - 0.025,
                 x,
