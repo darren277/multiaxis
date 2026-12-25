@@ -28,9 +28,14 @@ export default {
     },
     plugins: [
         {
-            name: 'chart-data',
+            name: 'bundled-json',
             transform(source, id) {
-                if (id.endsWith('helvetiker_regular.typeface.json') || id.replaceAll('\\', '/').endsWith('/data/infographics.json')) {
+                const file = id.replaceAll('\\', '/')
+                if (
+                    file.endsWith('helvetiker_regular.typeface.json') ||
+                    file.endsWith('/data/infographics.json') ||
+                    file.endsWith('/navigation/navigation.json')
+                ) {
                     return { code: 'export default ' + JSON.stringify(JSON.parse(source)), map: null }
                 }
             }
