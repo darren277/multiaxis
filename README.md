@@ -16,6 +16,12 @@ To reserve a spot, add `"physicalLocation": {"room":"Study","row":1,"bookcase":8
 
 Complex and Library open with double-sided wooden cases. The six shelves show only books from the active collection. Select **Legacy textured bookcases** to restore the original illustrated backgrounds without moving the books or camera. The browser remembers this preference. The original images have their own shelf spacing, so use the 3D cases for accurate placement.
 
+### Bookcase appearance
+
+Open **Bookcase appearance** in Complex or Library to style all 3D bookcases together. Choose Walnut, Oak, Mahogany, Ash, Teak or Ebony, then set the surface sheen and choose Wood, Brass or Iron trim. The finishes tint the shared hardwood grain. **Plain** uses a straight inset strip, **Classic** adds edging and a stepped crown, and **Ornate** adds fluted uprights, capitals and a dentil cornice. **Raised back panels** works with any profile.
+
+Changes apply immediately. The browser remembers the style separately from your JSON collection. **Reset style** restores satin walnut, classic moulding, wood trim and flat backs. Legacy backgrounds hide these controls and retain your 3D preferences.
+
 ### Decorative books
 
 Check **Decorative books** to fill unused space in the wooden cases. **Shelf occupancy** sets the approximate percentage of available decorative positions, starting at 70%. At 0% only your collection remains. At 100% small gaps still protect real books and shelf dividers. The browser remembers both settings. Switching to legacy backgrounds temporarily hides the generated books.
