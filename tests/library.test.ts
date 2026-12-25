@@ -191,6 +191,38 @@ it('reuses book meshes, restores title positions and picks after rearrangement',
     expect(document.querySelector('#overlayTitle')!.textContent).toBe(
         'A title only',
     )
+    change(7)
+    const position = camera.position.clone()
+    const inputFile =
+        document.querySelector<HTMLInputElement>('input[type=file]')!
+    function openFile(text: string) {
+        Object.defineProperty(inputFile, 'files', {
+            value: [new File([text], 'local.json')],
+            configurable: true,
+        })
+        inputFile.dispatchEvent(new Event('change'))
+    }
+    openFile('[{"name":"Private book"}]')
+    await vi.waitFor(() =>
+        expect(
+            scene.children.filter((obj) => obj.userData.resource),
+        ).toHaveLength(1),
+    )
+    expect(document.querySelector('select')!.selectedIndex).toBe(7)
+    expect(camera.position).toEqual(position)
+    expect(document.querySelectorAll('#bookSearch')).toHaveLength(1)
+    expect(document.getElementById('resourceOverlay')!.style.display).toBe(
+        'none',
+    )
+    openFile('[{}]')
+    await vi.waitFor(() =>
+        expect(document.body.textContent).toContain('Book 1'),
+    )
+    expect(
+        scene.children.find((obj) => obj.userData.resource)?.userData.resource
+            .name,
+    ).toBe('Private book')
+    expect(fetchBooks).toHaveBeenCalledTimes(1)
 })
 
 it('reserves saved slots before placing missing, invalid and duplicate addresses', () => {
