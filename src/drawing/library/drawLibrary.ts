@@ -1,3 +1,4 @@
+import { spineLabels } from './spineLabels'
 import type { Group } from '@tweenjs/tween.js'
 import { shelfMotion } from './shelfMotion'
 import { sortByLcc } from './lcc'
@@ -314,7 +315,8 @@ function drawResources(
 ) {
     const motion = shelfMotion(group, library.bookcase.height)
     const canvas = renderer.domElement
-    const labels = new Map<Resource, HTMLButtonElement>()
+    const labels = new Map<Resource, CSS2DObject>()
+    let selected: Resource | undefined
     // Both halves of the case share one shelf address. Offset only the
     // geometry so the spine extends 0.16 units beyond each face.
     const depth = library.bookcase.depth
@@ -356,12 +358,12 @@ function drawResources(
         book.userData = { resource }
         scene.add(book)
         meshes.set(resource, book)
-
-        // 2‑b  Label -------------------------------------------------------------
+    })
+    function addLabel(resource: Resource, book: THREE.Mesh) {
         const div = document.createElement('button')
-        labels.set(resource, div)
         div.type = 'button'
         div.className = 'label'
+        div.classList.toggle('selected-book', resource === selected)
         div.style.pointerEvents = 'auto'
         div.style.cursor = 'pointer'
         div.style.border = 'none'
@@ -382,7 +384,49 @@ function drawResources(
         const label = new CSS2DObject(div)
         label.position.y = 0.85
         book.add(label)
+        labels.set(resource, label)
+    }
+
+    const print = spineLabels(scene, meshes, depth)
+    const options = document.createElement('div')
+    options.style.cssText =
+        'display:flex;gap:14px;padding:7px 8px;background:#172134;color:white;font:13px system-ui;border-radius:6px;margin-top:5px'
+    function toggle(key: string, title: string, apply: (on: boolean) => void) {
+        const label = document.createElement('label')
+        const input = document.createElement('input')
+        input.type = 'checkbox'
+        input.checked = true
+        try {
+            input.checked = localStorage.getItem(key) !== 'off'
+        } catch {
+            /* storage may be disabled */
+        }
+        input.onchange = () => {
+            apply(input.checked)
+            try {
+                localStorage.setItem(key, input.checked ? 'on' : 'off')
+            } catch {
+                /* session only */
+            }
+            input.blur()
+        }
+        label.append(input, ' ' + title)
+        options.append(label)
+        apply(input.checked)
+    }
+    toggle('multiaxis.library.floating', 'Floating labels', (on) => {
+        if (on) for (const [resource, book] of meshes) addLabel(resource, book)
+        else {
+            for (const label of labels.values()) label.removeFromParent()
+            labels.clear()
+        }
     })
+    toggle('multiaxis.library.spines', 'Spine text', print.enable)
+
+    function highlight(resource: Resource, active: boolean) {
+        labels.get(resource)?.element.classList.toggle('selected-book', active)
+        meshes.get(resource)!.material.emissive.setHex(active ? 0x185448 : 0)
+    }
 
     const physical = physicalLayout(resources, library, row1StartX, row0StartZ)
     const arrangements = [
@@ -411,7 +455,7 @@ function drawResources(
     select.selectedIndex = arrangement
     menu.append(select)
     const search = bookSearch(sortAlphabeticallyByName([...resources]), visit)
-    ui.append(menu, search)
+    ui.append(menu, options, search)
 
     function arrange(animate = false) {
         const destinations = new Map<THREE.Object3D, THREE.Vector3>()
@@ -451,7 +495,6 @@ function drawResources(
             '<button type="button" class="close" id="overlayCloseButton" aria-label="Close book details">×</button><h2 id="overlayTitle"></h2><p id="overlayAuthorYear"></p><p id="overlayCatalog"></p><p id="overlayLocation"></p><div id="overlayBody"></div>'
         ui.append(overlay)
     }
-    let selected: Resource | undefined
     const locate = document.createElement('button')
     locate.type = 'button'
     locate.textContent = 'Go to book'
@@ -462,7 +505,7 @@ function drawResources(
     overlay.append(locate)
     const stop = (event: Event) => event.stopPropagation()
     const events = ['pointerdown', 'click', 'keydown', 'keyup']
-    for (const panel of [overlay, menu]) {
+    for (const panel of [overlay, menu, options]) {
         for (const type of events) {
             panel.addEventListener(type, stop)
         }
@@ -470,8 +513,7 @@ function drawResources(
     overlay.querySelector<HTMLButtonElement>('#overlayCloseButton')!.onclick =
         () => {
             overlay.style.display = 'none'
-            if (selected)
-                labels.get(selected)?.classList.remove('selected-book')
+            if (selected) highlight(selected, false)
             selected = undefined
         }
 
@@ -496,6 +538,8 @@ function drawResources(
 
     // Replace only book-specific objects. Keep the room, camera and collision state.
     return () => {
+        print.dispose()
+        options.remove()
         motion.cancel()
         geometry.dispose()
         trim.dispose()
@@ -509,7 +553,7 @@ function drawResources(
         locate.remove()
         menu.remove()
         search.remove()
-        for (const label of labels.values()) label.remove()
+        for (const label of labels.values()) label.removeFromParent()
         for (const mesh of meshes.values()) {
             mesh.removeFromParent()
             mesh.material.dispose()
@@ -540,9 +584,9 @@ function drawResources(
 
     function showBook(resource: Resource) {
         if (controls?.isLocked) controls.unlock()
-        if (selected) labels.get(selected)?.classList.remove('selected-book')
+        if (selected) highlight(selected, false)
         selected = resource
-        labels.get(resource)?.classList.add('selected-book')
+        highlight(resource, true)
         overlay.querySelector('#overlayTitle')!.textContent = resource.name
         overlay.querySelector('#overlayAuthorYear')!.textContent = [
             resource.author,
