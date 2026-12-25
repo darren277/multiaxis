@@ -8,6 +8,12 @@ Use a JSON array with one object per copy. Only `name` is required. Start with `
 
 To reserve a spot, add `"physicalLocation": {"room":"Study","row":1,"bookcase":8,"shelf":4,"position":3}` to a book. The current room has 10 rows, 15 bookcases per row, 6 shelves per case and 10 positions per shelf. Number from 1, bottom to top and left to right. Row defaults to 1 and room is a descriptive label. Choose **Arrange by → Physical** to restore those positions. Missing or conflicting addresses use available space.
 
+### Find a book
+
+In Complex or Library, search by title, author or Dewey number. Combine terms such as `martin 005.1`. Click a match or use the arrow keys and Enter. Enter alone opens the first result. Escape clears the search. In Walking mode, release the mouse with Escape before searching.
+
+The camera moves to the current shelf and highlights the book. After changing arrangements, use **Go to book** in the details panel to revisit it. Close the panel to clear the highlight.
+
 ## Navigation editor
 
 Open `/threejs/town?nav=edit&controls=walking` or substitute `farm`, `complex` or `city`. Use the editor's scene selector to keep editing as you change scenes.
