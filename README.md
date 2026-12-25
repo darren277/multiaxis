@@ -16,6 +16,12 @@ To reserve a spot, add `"physicalLocation": {"room":"Study","row":1,"bookcase":8
 
 Complex and Library open with double-sided wooden cases. The six shelves show only books from the active collection. Select **Legacy textured bookcases** to restore the original illustrated backgrounds without moving the books or camera. The browser remembers this preference. The original images have their own shelf spacing, so use the 3D cases for accurate placement.
 
+### Decorative books
+
+Check **Decorative books** to fill unused space in the wooden cases. **Shelf occupancy** sets the approximate percentage of available decorative positions, starting at 70%. At 0% only your collection remains. At 100% small gaps still protect real books and shelf dividers. The browser remembers both settings. Switching to legacy backgrounds temporarily hides the generated books.
+
+Decorations have no catalogue records or clickable labels. They stay clear of the collection's departure and arrival positions and never change the JSON file. The same layout returns when you revisit a shelf.
+
 ### Book labels
 
 Use **Floating labels** and **Spine text** independently in Complex or Library. Both start enabled and the browser remembers your preferences. Turn floating labels off for an unobstructed view. Click a book directly or use search to read the full record.
