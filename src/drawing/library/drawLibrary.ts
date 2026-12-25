@@ -1,168 +1,34 @@
+import { appearancePanel } from './bookcaseStyle'
+import { decorativeBooks } from './decorativeBooks'
+import { bookHeight, installBookcases } from './bookcases'
+import { spineLabels } from './spineLabels'
+import type { Group } from '@tweenjs/tween.js'
+import { shelfMotion } from './shelfMotion'
+import { sortByLcc } from './lcc'
+import { bookSearch } from './bookSearch'
+import { GROUND_Y, PhysicsConfig } from '../../config/collisionManager'
+import { mountCollectionPicker } from './collectionPicker'
+import { physicalLayout } from './physicalLayout'
 import * as THREE from 'three'
-import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
-import { sortAlphabeticallyByName } from './sortResources'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {
-    calculatePositionOfResource,
-    casePitchX,
-    rowPitchZ,
-    worldX,
-    worldZ,
-} from './calculatePosition'
+    CSS2DObject,
+    type CSS2DRenderer,
+} from 'three/examples/jsm/renderers/CSS2DRenderer.js'
 import {
-    onKeyDownWalking,
-    onKeyUpWalking,
-    walkingAnimationCallback,
-    addObstacle,
-} from '../../config/walking'
+    sortAlphabeticallyByName,
+    sortAlphabeticallyByAuthorSurname,
+    sortByYear,
+    sortByDewey,
+    sortByWordCount,
+    sortByPersonalRating,
+} from './sortResources'
+import { calculatePositionOfResource } from './calculatePosition'
+import { onKeyDownWalking, onKeyUpWalking } from '../../config/walking'
 import { drawRoom, animateRoom } from '../reusables/drawRoom'
 import { ThreeJSDrawing } from '../../threejsDrawing'
 import { Library, Resource } from './types'
-import { extractPerTriangle } from '../../config/collisionManager'
 import { instantiateCollision } from '../../config/instantiateCollision'
-
-function drawFloor(scene: THREE.Scene) {
-    const floorGeometry = new THREE.PlaneGeometry(200, 200)
-    const floorMaterial = new THREE.MeshStandardMaterial({
-        color: 0x888888,
-    })
-    const floor = new THREE.Mesh(floorGeometry, floorMaterial)
-    floor.rotation.x = -Math.PI / 2 // make it horizontal
-    floor.position.y = 0
-    floor.receiveShadow = true
-    scene.add(floor)
-}
-
-const textureLoader = new THREE.TextureLoader()
-
-const BOOK_CASE_TEXTURES = {
-    bookcase1: textureLoader.load('textures/bookcase1.png'),
-    bookcase2: textureLoader.load('textures/bookcase2.png'),
-    bookcase3: textureLoader.load('textures/bookcase3.png'),
-    bookcase4: textureLoader.load('textures/bookcase4.png'),
-    bookcase5: textureLoader.load('textures/bookcase5.png'),
-    bookcase6: textureLoader.load('textures/bookcase6.png'),
-}
-
-function createBookCaseMesh(
-    scene: THREE.Scene,
-    threejsDrawing: ThreeJSDrawing,
-    {
-        name,
-        textureName,
-        width = 10,
-        height = 10,
-        depth = 0.5,
-        position = new THREE.Vector3(),
-        rotation = new THREE.Vector3(),
-    }: {
-        name: string
-        textureName: keyof typeof BOOK_CASE_TEXTURES
-        width?: number
-        height?: number
-        depth?: number
-        position?: THREE.Vector3
-        rotation?: THREE.Vector3
-    },
-) {
-    // Load the bookcase texture
-    const bookCaseTexture = BOOK_CASE_TEXTURES[textureName]
-    console.log(`Loading texture: ${textureName}`, bookCaseTexture)
-
-    // Option A: Just a plane (front face)
-    // const geometry = new PlaneGeometry(width, height);
-    // const material = new MeshBasicMaterial({
-    //   map: bookCaseTexture,
-    //   side: DoubleSide
-    // });
-    // const bookCaseMesh = new Mesh(geometry, material);
-
-    // Option B: A thin box for a bit more realism
-    const boxGeometry = new THREE.BoxGeometry(width, height, depth)
-    // We'll put the texture on the front face only:
-    //  - For a quick approach, set 'map' for all faces or
-    //  - Create different materials for front/back/sides
-    const materials = [
-        new THREE.MeshBasicMaterial({ color: 0xcccccc }), // left
-        new THREE.MeshBasicMaterial({ color: 0xcccccc }), // right
-        new THREE.MeshBasicMaterial({ color: 0xcccccc }), // top
-        new THREE.MeshBasicMaterial({ color: 0xcccccc }), // bottom
-        new THREE.MeshBasicMaterial({ map: bookCaseTexture }), // front
-        new THREE.MeshBasicMaterial({ color: 0xcccccc }), // back
-    ]
-
-    const bookCaseMesh = new THREE.Mesh(boxGeometry, materials)
-
-    bookCaseMesh.name = name
-    // Position/rotate
-    bookCaseMesh.position.copy(position)
-    bookCaseMesh.rotation.set(rotation.x, rotation.y, rotation.z)
-
-    scene.add(bookCaseMesh)
-    addObstacle(threejsDrawing, bookCaseMesh, scene) // add to collision detection
-    //extractPerTriangle(threejsDrawing, bookCaseMesh as THREE.Mesh);
-    return bookCaseMesh
-}
-
-// Instantiate Some Bookcases in a Row or “Aisle”
-// Now we can create multiple shelves, labeling them book_case_1a, book_case_1b, etc. Suppose we have two bookcases in “Row 1”, spaced out along the x axis.
-
-function createBookCases(
-    scene: THREE.Scene,
-    threejsDrawing: ThreeJSDrawing,
-    width: number,
-    height: number,
-    depth: number,
-    row1StartX: number,
-    spaceBetween: number,
-    caseCount = 3,
-    y_pos = 5,
-    z_pos = 5,
-) {
-    let bookCaseI = 0
-
-    for (let i = 0; i < caseCount; i++) {
-        //const x_pos = row1StartX + i * spaceBetween;
-        const x_pos = row1StartX + i * spaceBetween // now 18 per case
-
-        createBookCaseMesh(scene, threejsDrawing, {
-            name: `book_case_1${String.fromCharCode(97 + i)}`, // e.g., 1a, 1b, 1c
-            textureName:
-                `bookcase${bookCaseI + 1}` as keyof typeof BOOK_CASE_TEXTURES,
-            width: width,
-            height: height,
-            depth: depth,
-            position: new THREE.Vector3(x_pos, y_pos, z_pos),
-        })
-
-        // draw reverse side...
-        const reverse_z_pos = z_pos - 0.5
-
-        const rotation = new THREE.Vector3(0, Math.PI, 0)
-
-        createBookCaseMesh(scene, threejsDrawing, {
-            name: `book_case_1${String.fromCharCode(97 + i)}_back`, // e.g., 1a, 1b, 1c
-            textureName:
-                `bookcase${bookCaseI + 1}` as keyof typeof BOOK_CASE_TEXTURES,
-            width: width,
-            height: height,
-            depth: depth,
-            position: new THREE.Vector3(x_pos, y_pos, reverse_z_pos),
-            rotation: rotation,
-        })
-
-        bookCaseI++
-
-        if (bookCaseI > 5) {
-            bookCaseI = 0
-        }
-    }
-    /*
-    Here we’re:
-        Spacing them out by 10 units in x.
-        Positioning them so their base is on the floor if the center is at y=5 and the height is 10.
-    You could similarly create additional rows, or place them in parallel aisles, and so on.
-    */
-}
 
 function createLights(scene: THREE.Scene) {
     // Ambient light
@@ -175,158 +41,159 @@ function createLights(scene: THREE.Scene) {
     scene.add(dirLight)
 }
 
-const SHELVES_PER_CASE = 6
-
-function calculateNumberOfShelves(library: Library): number {
-    // 20 cases per row x 10 rows = 200 cases...
-    // 200 cases * 6 shelves = 1200 shelves
-    const { numberOfRows, numberOfCases, spaceBetweenRows, spaceBetweenCases } =
-        library
-    const shelves = numberOfRows * numberOfCases * SHELVES_PER_CASE
-    return shelves
+const library: Library = {
+    bookcase: {
+        width: 10,
+        height: 10,
+        depth: 0.5,
+    },
+    numberOfRows: 10,
+    numberOfCases: 15,
+    spaceBetweenRows: 10,
+    spaceBetweenCases: 0,
+    numberOfFloors: 1,
 }
 
-const DATA = {
-    library: {
-        bookcase: {
-            width: 10,
-            height: 10,
-            depth: 0.5,
+function toggle(
+    options: HTMLElement,
+    key: string,
+    title: string,
+    apply: (on: boolean) => void,
+    defaultOn = true,
+) {
+    const label = document.createElement('label')
+    const input = document.createElement('input')
+    input.type = 'checkbox'
+    input.checked = defaultOn
+    try {
+        const saved = localStorage.getItem(key)
+        if (saved !== null) input.checked = saved === 'on'
+    } catch {
+        /* storage may be disabled */
+    }
+    input.onchange = () => {
+        apply(input.checked)
+        try {
+            localStorage.setItem(key, input.checked ? 'on' : 'off')
+        } catch {
+            /* session only */
+        }
+        input.blur()
+    }
+    label.append(input, ' ' + title)
+    options.append(label)
+    apply(input.checked)
+}
+
+function decorationControls(
+    scene: THREE.Scene,
+    parent: HTMLElement,
+    startX: number,
+    startZ: number,
+) {
+    const panel = document.createElement('div')
+    panel.hidden = true // Wait for the saved bookcase mode before generating geometry.
+    panel.style.marginTop = '6px'
+    const label = document.createElement('label')
+    const range = document.createElement('input')
+    range.type = 'range'
+    range.min = '0'
+    range.max = '100'
+    range.value = '70'
+    range.setAttribute('aria-label', 'Shelf occupancy')
+    range.style.cssText =
+        'display:block;width:100%;margin:5px 0 0;accent-color:#8ee5d1'
+    const key = 'multiaxis.library.occupancy'
+    try {
+        range.value = localStorage.getItem(key) ?? '70'
+    } catch {
+        /* session only */
+    }
+    const value = document.createElement('span')
+    label.append('Shelf occupancy · ', value, range)
+    label.style.marginTop = '6px'
+    let enabled = false
+    let props: ReturnType<typeof decorativeBooks> | undefined
+    let reserved: THREE.Vector3[] = []
+    let dirty = true
+    function update() {
+        value.textContent = range.value + '%'
+        const percent = enabled && !panel.hidden ? range.valueAsNumber : 0
+        if (percent > 0 && dirty) {
+            props ??= decorativeBooks(scene, library, startX, startZ)
+            props.reserve(reserved)
+            dirty = false
+        }
+        props?.occupancy(percent)
+    }
+    toggle(
+        panel,
+        'multiaxis.library.decorative',
+        'Decorative books',
+        (on) => {
+            enabled = on
+            label.style.display = on ? 'block' : 'none'
+            update()
         },
-        numberOfRows: 10,
-        numberOfCases: 15,
-        spaceBetweenRows: 10,
-        spaceBetweenCases: 0,
-        numberOfFloors: 1,
-    },
-    resources: [
-        {
-            name: 'Encyclopedia of Cognitive Science',
-            author: 'Robert A. Wilson',
-            year: 2003,
-            dewey: '153.3 WIL',
-            word_count: 100000,
-            personal_rating: 9.5,
-            description:
-                'A comprehensive overview of <strong>cognitive science</strong>, covering various aspects of the field.',
+        false,
+    )
+    range.oninput = update
+    range.onchange = () => {
+        try {
+            localStorage.setItem(key, range.value)
+        } catch {
+            /* session only */
+        }
+    }
+    panel.append(label)
+    parent.append(panel)
+    return {
+        setLegacy(legacy: boolean) {
+            panel.hidden = legacy
+            update()
         },
-        {
-            name: 'How to Read a Book',
-            author: 'Mortimer J. Adler',
-            year: 1940,
-            dewey: '001.4 ADL',
-            word_count: 50000,
-            personal_rating: 8.5,
-            description:
-                'A guide to reading comprehension and critical thinking.',
+        reserve(positions: THREE.Vector3[]) {
+            reserved = positions
+            dirty = true
+            update()
         },
-        {
-            name: 'The Art of Computer Programming',
-            author: 'Donald E. Knuth',
-            year: 1968,
-            dewey: '005.1 KNU',
-            word_count: 200000,
-            personal_rating: 10,
-            description:
-                'A comprehensive series on algorithms and programming techniques.',
-        },
-        {
-            name: 'Introduction to the Theory of Computation',
-            author: 'Michael Sipser',
-            year: 1997,
-            dewey: '004.5 SIP',
-            word_count: 150000,
-            personal_rating: 9.0,
-            description:
-                'An introduction to the theory of computation, including automata and complexity.',
-        },
-        {
-            name: 'Artificial Intelligence: A Modern Approach',
-            author: 'Stuart Russell and Peter Norvig',
-            year: 1995,
-            dewey: '006.3 RUS',
-            word_count: 250000,
-            personal_rating: 9.5,
-            description:
-                'A comprehensive introduction to the field of artificial intelligence.',
-        },
-        {
-            name: 'The Pragmatic Programmer',
-            author: 'Andrew Hunt and David Thomas',
-            year: 1999,
-            dewey: '005.1 HUN',
-            word_count: 80000,
-            personal_rating: 8.0,
-            description:
-                'A guide to software development best practices and methodologies.',
-        },
-        {
-            name: 'Clean Code',
-            author: 'Robert C. Martin',
-            year: 2008,
-            dewey: '005.1 MAR',
-            word_count: 120000,
-            personal_rating: 9.0,
-            description: 'A guide to writing clean, maintainable code.',
-        },
-        {
-            name: 'Design Patterns',
-            author: 'Erich Gamma, Richard Helm, Ralph Johnson, and John Vlissides',
-            year: 1994,
-            dewey: '005.1 GAM',
-            word_count: 100000,
-            personal_rating: 9.0,
-            description:
-                'A guide to software design patterns and best practices.',
-        },
-    ],
+    }
 }
 
 function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
-    // Draw the floor
-    //drawFloor(scene);
     drawRoom(scene, threejsDrawing)
-
-    const resources = DATA.resources
-    const library = DATA.library
-
-    // row1StartX matches the hard‑coded −20 you used earlier.
-    //const row1StartX = -20;
     const row1StartX = -70
-    //const zStart = 100;
-    const zStart = 0
-
-    const row0StartZ = library.spaceBetweenCases - zStart // mirrors   zPos - 100   in your loop
-
-    const { width, height, depth } = DATA.library.bookcase
-    const rowCount = DATA.library.numberOfRows
-    const caseCount = DATA.library.numberOfCases
-    // -  const spaceBetweenRows   = DATA.library.spaceBetweenRows;   // 10
-    // -  const spaceBetweenCases  = DATA.library.spaceBetweenCases;  // 8
-    const caseSpacing = casePitchX(DATA.library) // 18
-    const rowSpacing = rowPitchZ(DATA.library) // 10.5
-
-    const yPos = 5
-
-    // Create the bookcases
-    for (let i = 0; i < rowCount; i++) {
-        //const zPos = (i+1)*spaceBetweenCases;   // 8 → wrong
-        const zPos = row0StartZ + i * rowSpacing // –92, –81.5, …
-        createBookCases(
-            scene,
-            threejsDrawing,
-            width,
-            height,
-            depth,
-            row1StartX,
-            //spaceBetweenRows,                       // 10 → wrong
-            caseSpacing, // 18 → matches placer
-            caseCount,
-            //zPos - 100                              // –92, –84, …
-            yPos,
-            zPos, // already absolute
-        )
-    }
+    const row0StartZ = 0
+    const switchMode = installBookcases(
+        scene,
+        threejsDrawing,
+        library,
+        row1StartX,
+        row0StartZ,
+    )
+    const ui =
+        document.getElementById('ui-container') ?? document.createElement('div')
+    const mode = document.createElement('div')
+    mode.style.cssText =
+        'background:#172134;color:white;padding:6px 8px;border-radius:6px;font:13px system-ui'
+    const appearance = appearancePanel(switchMode.setStyle)
+    mode.append(appearance)
+    const decoration = decorationControls(scene, mode, row1StartX, row0StartZ)
+    toggle(
+        mode,
+        'multiaxis.library.legacy',
+        'Legacy textured bookcases',
+        (legacy) => {
+            appearance.hidden = legacy
+            if (legacy) appearance.open = false
+            switchMode(legacy)
+            decoration.setLegacy(legacy)
+        },
+        false,
+    )
+    for (const type of ['pointerdown', 'click', 'keydown', 'keyup'])
+        mode.addEventListener(type, (event) => event.stopPropagation())
+    ui.append(mode)
 
     // Create lights
     createLights(scene)
@@ -335,20 +202,43 @@ function drawLibrary(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     const camera = threejsDrawing.data.camera
     const renderer = threejsDrawing.data.renderer
 
-    drawResources(
-        scene,
-        library,
-        resources,
-        row1StartX,
-        row0StartZ,
-        camera as THREE.Camera,
-        renderer as THREE.WebGLRenderer,
-        threejsDrawing.data.controls,
-    )
+    const labels = threejsDrawing.data.css2DRenderer as
+        CSS2DRenderer | undefined
+    if (labels) {
+        const canvas = (renderer as THREE.WebGLRenderer).domElement
+        Object.assign(labels.domElement.style, {
+            position: 'absolute',
+            inset: '0',
+        })
+        const resize = () =>
+            labels.setSize(canvas.clientWidth, canvas.clientHeight)
+        resize()
+        new ResizeObserver(resize).observe(canvas)
+    }
 
+    // Complex enables walking immediately after calling drawLibrary.
     scene.updateMatrixWorld(true)
-
     instantiateCollision(threejsDrawing)
+
+    let dispose: (() => number) | undefined
+    return mountCollectionPicker(ui, (resources) => {
+        const arrangement = dispose?.() ?? 0
+        dispose = drawResources(
+            scene,
+            library,
+            resources,
+            row1StartX,
+            row0StartZ,
+            camera as THREE.Camera,
+            renderer as THREE.WebGLRenderer,
+            threejsDrawing.data.controls,
+            () => threejsDrawing.data.collision?.resetMotion(),
+            arrangement,
+            ui,
+            threejsDrawing.data.tweenGroup as Group | undefined,
+            decoration.reserve,
+        )
+    })
 }
 
 const raycaster = new THREE.Raycaster()
@@ -363,39 +253,77 @@ function drawResources(
     camera: THREE.Camera,
     renderer: THREE.WebGLRenderer,
     controls: any,
+    resetMotion: () => void,
+    arrangement: number,
+    ui: HTMLElement,
+    group: Group | undefined,
+    reserve: (positions: THREE.Vector3[]) => void,
 ) {
-    // Sort the resources alphabetically by name
-    const sorted = sortAlphabeticallyByName([...resources])
-
-    // keep a list so the raycaster only tests resource spheres
-    const resourceMeshes: THREE.Object3D<THREE.Object3DEventMap>[] = []
-
-    sorted.forEach((resource, i) => {
-        const { x, y, z } = calculatePositionOfResource(
-            resource,
-            library,
-            row1StartX,
-            row0StartZ,
-            i,
-            sorted.length,
+    const motion = shelfMotion(group, library.bookcase.height)
+    const canvas = renderer.domElement
+    const labels = new Map<Resource, CSS2DObject>()
+    let selected: Resource | undefined
+    // Both halves of the case share one shelf address. Offset only the
+    // geometry so the spine extends 0.16 units beyond each face.
+    const depth = library.bookcase.depth
+    const height = bookHeight(library)
+    const geometry = new THREE.BoxGeometry(
+        0.48,
+        height - 0.01,
+        2 * depth + 0.32,
+    )
+    geometry.translate(0, 0, -depth / 2)
+    // One shared trim mesh for the page edges and foil bands on both spines.
+    const trim = mergeGeometries([
+        new THREE.BoxGeometry(0.38, height, 2 * depth + 0.19),
+        ...[-0.61, -0.52, 0.31, 0.57].map((y) =>
+            new THREE.BoxGeometry(0.487, 0.032, 2 * depth + 0.33).translate(
+                0,
+                y,
+                0,
+            ),
+        ),
+        new THREE.BoxGeometry(0.21, 0.075, 2 * depth + 0.33).translate(
+            0,
+            0.44,
+            0,
+        ),
+    ])
+    trim.translate(0, 0, -depth / 2)
+    const foil = new THREE.MeshStandardMaterial({
+        color: 0xffda92,
+        roughness: 0.55,
+    })
+    const meshes = new Map<
+        Resource,
+        THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>
+    >()
+    resources.forEach((resource) => {
+        const book = new THREE.Mesh(
+            geometry,
+            new THREE.MeshStandardMaterial({
+                color: resource.markerColor ?? 0x177366,
+            }),
         )
-        console.log(`Resource: ${resource.name}, Position: (${x}, ${y}, ${z})`)
-
-        // simple sphere for now...
-        const sphere = new THREE.Mesh(
-            new THREE.SphereGeometry(0.5, 16, 16),
-            new THREE.MeshStandardMaterial({ color: 0x00ff00 }),
-        )
-
-        sphere.position.set(x, y, z)
-        sphere.userData = { resource } // store whole record for later
-        scene.add(sphere)
-
-        resourceMeshes.push(sphere)
-
-        // 2‑b  Label -------------------------------------------------------------
-        const div = document.createElement('div')
+        book.add(new THREE.Mesh(trim, foil))
+        book.userData = { resource }
+        scene.add(book)
+        meshes.set(resource, book)
+    })
+    function addLabel(resource: Resource, book: THREE.Mesh) {
+        const div = document.createElement('button')
+        div.type = 'button'
         div.className = 'label'
+        div.classList.toggle('selected-book', resource === selected)
+        div.style.pointerEvents = 'auto'
+        div.style.cursor = 'pointer'
+        div.style.border = 'none'
+        div.addEventListener('pointerdown', (event) => event.stopPropagation())
+        div.addEventListener('click', (event) => {
+            event.stopPropagation()
+            showBook(resource)
+            div.blur()
+        })
         div.textContent = resource.name // plain text or truncate if long
         div.style.padding = '2px 6px'
         div.style.borderRadius = '4px'
@@ -405,110 +333,221 @@ function drawResources(
         div.style.whiteSpace = 'nowrap'
 
         const label = new CSS2DObject(div)
-        //const y_delta = 0.2; // 0.2 units above sphere centre
-        const y_delta = 0
-        // and a bit in front
-        //const z_delta = 0.5 * Math.sqrt(2) * Math.sin(Math.PI / 4); // 0.5 units in front
-        const z_delta = 0
-        label.position.set(x, y + y_delta, z + z_delta)
-        sphere.add(label) // follows the sphere automatically
+        label.position.y = 0.85
+        book.add(label)
+        labels.set(resource, label)
+    }
 
-        if ('Artificial Intelligence: A Modern Approach' === resource.name) {
-            sphere.material.color.set(0xff0000) // highlight it
-            console.log('Found the AI book! Color set to red.')
-        }
-        if ('The Art of Computer Programming' === resource.name) {
-            sphere.material.color.set(0x0000ff) // highlight it
-            console.log('Found the Knuth book! Color set to blue.')
-        }
-        if ('How to Read a Book' === resource.name) {
-            sphere.material.color.set(0x00ffff) // highlight it
-            console.log('Found the Adler book! Color set to cyan.')
-        }
-        if ('Encyclopedia of Cognitive Science' === resource.name) {
-            sphere.material.color.set(0xffff00) // highlight it
-            console.log('Found the Wilson book! Color set to yellow.')
-        }
-        if ('Introduction to the Theory of Computation' === resource.name) {
-            sphere.material.color.set(0xff00ff) // highlight it
-            console.log('Found the Sipser book! Color set to magenta.')
+    const print = spineLabels(scene, meshes, depth)
+    const options = document.createElement('div')
+    options.style.cssText =
+        'display:flex;gap:14px;padding:7px 8px;background:#172134;color:white;font:13px system-ui;border-radius:6px;margin-top:5px'
+    toggle(options, 'multiaxis.library.floating', 'Floating labels', (on) => {
+        if (on) for (const [resource, book] of meshes) addLabel(resource, book)
+        else {
+            for (const label of labels.values()) label.removeFromParent()
+            labels.clear()
         }
     })
+    toggle(options, 'multiaxis.library.spines', 'Spine text', print.enable)
 
-    console.log(
-        'Book-case centres X:',
-        [...Array(DATA.library.numberOfCases).keys()].map((i) =>
-            worldX(row1StartX, DATA.library, i),
-        ),
-    )
+    function highlight(resource: Resource, active: boolean) {
+        labels.get(resource)?.element.classList.toggle('selected-book', active)
+        meshes.get(resource)!.material.emissive.setHex(active ? 0x185448 : 0)
+    }
 
-    // 2‑c  Ray‑picking once per click -----------------------------------------
-    window.addEventListener('click', onClick, false)
+    const physical = physicalLayout(resources, library, row1StartX, row0StartZ)
+    const arrangements = [
+        ['Title (A–Z)', sortAlphabeticallyByName],
+        ['Author surname (A–Z)', sortAlphabeticallyByAuthorSurname],
+        ['Dewey Decimal', sortByDewey],
+        ['Publication year (oldest first)', sortByYear],
+        [
+            'Personal rating (highest first)',
+            (books: Resource[]) => sortByPersonalRating(books).reverse(),
+        ],
+        ['Word count (shortest first)', sortByWordCount],
+        ['Physical', null],
+        ['Library of Congress (LCC)', sortByLcc],
+    ] as const
+    const menu = document.createElement('label')
+    menu.textContent = 'Arrange by '
+    menu.style.cssText =
+        'display:block;background:#172134;color:white;padding:8px;border-radius:6px'
+    const select = document.createElement('select')
+    for (const [title] of arrangements) {
+        const option = document.createElement('option')
+        option.textContent = title
+        select.add(option)
+    }
+    select.selectedIndex = arrangement
+    menu.append(select)
+    const search = bookSearch(sortAlphabeticallyByName([...resources]), visit)
+    ui.append(menu, options, search)
 
-    function onClick(event: MouseEvent) {
-        const clickedElement = event.target as HTMLElement
+    function arrange(animate = false) {
+        const destinations = new Map<THREE.Object3D, THREE.Vector3>()
+        const sort = arrangements[select.selectedIndex][1]
+        const sorted = sort ? sort([...resources]) : resources
+        sorted.forEach((resource, i) => {
+            const saved = sort ? undefined : physical.get(resource)
+            const { x, y, z } =
+                saved ??
+                calculatePositionOfResource(
+                    resource,
+                    library,
+                    row1StartX,
+                    row0StartZ,
+                    i,
+                    sorted.length,
+                )
+            destinations.set(meshes.get(resource)!, new THREE.Vector3(x, y, z))
+        })
+        // Keep departures and arrivals clear until the last book is seated.
+        const seats = [...destinations.values()]
+        if (animate)
+            reserve([
+                ...seats,
+                ...Array.from(meshes.values(), (mesh) => mesh.position.clone()),
+            ])
+        motion.arrange(destinations, animate, () => reserve(seats))
+    }
+    select.addEventListener('change', () => {
+        arrange(true)
+        select.blur()
+    })
+    arrange()
 
-        const c = controls as { isLocked: boolean }
-
-        if (c && c.isLocked === true) {
-            mouse.x = 0
-            mouse.y = 0 // don't use the mouse position if pointer is locked
-        } else {
-            // If not locked, use the actual mouse position
-            const rect = renderer.domElement.getBoundingClientRect()
-            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
-            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
-        }
-
-        raycaster.setFromCamera(mouse, camera)
-        const hit = raycaster.intersectObjects(resourceMeshes, false)[0]
-
-        if (hit) {
-            // A 3D object was hit, show the overlay and stop the event
-            // from triggering pointer lock.
-            showOverlay(hit.object.userData.resource)
-            event.stopPropagation()
-        }
-
-        // 1. Check if the user clicked the close button.
-        if (clickedElement.id === 'overlayCloseButton') {
-            const overlay = document.getElementById('resourceOverlay')
-            if (overlay) overlay.style.display = 'none'
-
-            // Stop the event from doing anything else (like locking the pointer).
-            event.stopPropagation()
-            return
-        }
-
-        // 2. Check if the user clicked anywhere inside the overlay container.
-        //    If so, do nothing. This prevents re-opening the overlay when clicking its content.
-        if (clickedElement.closest('#resourceOverlay')) {
-            // We don't need to close it, just stop the event from proceeding.
-            event.stopPropagation()
-            return
+    // Older hosted templates have a partial overlay or none at all.
+    const overlay =
+        document.getElementById('resourceOverlay') ??
+        document.createElement('div')
+    if (!overlay.querySelector('#overlayCloseButton')) {
+        overlay.id = 'resourceOverlay'
+        overlay.setAttribute('role', 'region')
+        overlay.setAttribute('aria-labelledby', 'overlayTitle')
+        overlay.innerHTML =
+            '<button type="button" class="close" id="overlayCloseButton" aria-label="Close book details">×</button><h2 id="overlayTitle"></h2><p id="overlayAuthorYear"></p><p id="overlayCatalog"></p><p id="overlayLocation"></p><div id="overlayBody"></div>'
+        ui.append(overlay)
+    }
+    const locate = document.createElement('button')
+    locate.type = 'button'
+    locate.textContent = 'Go to book'
+    locate.onclick = () => {
+        locate.blur()
+        if (selected) visit(selected)
+    }
+    overlay.append(locate)
+    const stop = (event: Event) => event.stopPropagation()
+    const events = ['pointerdown', 'click', 'keydown', 'keyup']
+    for (const panel of [overlay, menu, options]) {
+        for (const type of events) {
+            panel.addEventListener(type, stop)
         }
     }
+    overlay.querySelector<HTMLButtonElement>('#overlayCloseButton')!.onclick =
+        () => {
+            overlay.style.display = 'none'
+            if (selected) highlight(selected, false)
+            selected = undefined
+        }
+
+    const targets = Array.from(meshes.values())
+    function pick(event: MouseEvent) {
+        if (controls?.isLocked) {
+            mouse.set(0, 0)
+        } else {
+            const rect = canvas.getBoundingClientRect()
+            mouse.set(
+                ((event.clientX - rect.left) / rect.width) * 2 - 1,
+                1 - ((event.clientY - rect.top) / rect.height) * 2,
+            )
+        }
+        raycaster.setFromCamera(mouse, camera)
+        const hit = raycaster.intersectObjects(targets, false)[0]
+        if (!hit) return
+        event.stopPropagation()
+        showBook(hit.object.userData.resource)
+    }
+    canvas.addEventListener('click', pick)
+
+    // Replace only book-specific objects. Keep the room, camera and collision state.
+    return () => {
+        print.dispose()
+        options.remove()
+        motion.cancel()
+        geometry.dispose()
+        trim.dispose()
+        foil.dispose()
+        canvas.removeEventListener('click', pick)
+        for (const type of events) overlay.removeEventListener(type, stop)
+        overlay.style.display = 'none'
+        overlay.querySelector<HTMLButtonElement>(
+            '#overlayCloseButton',
+        )!.onclick = null
+        locate.remove()
+        menu.remove()
+        search.remove()
+        for (const label of labels.values()) label.removeFromParent()
+        for (const mesh of meshes.values()) {
+            mesh.removeFromParent()
+            mesh.material.dispose()
+        }
+        return select.selectedIndex
+    }
+
+    function visit(resource: Resource) {
+        showBook(resource)
+        // Visit the destination shelf even if the book is still in flight.
+        const book = meshes.get(resource)!
+        motion.finish(book)
+        const target = book.getWorldPosition(new THREE.Vector3())
+        resetMotion()
+        // Keep the viewpoint in the aisle, including the last row near the wall.
+        camera.position.set(
+            target.x,
+            GROUND_Y + PhysicsConfig.PLAYER_SIZE,
+            target.z + 4,
+        )
+        camera.lookAt(target)
+        if (controls?.target) {
+            controls.target.copy(target)
+            controls.update()
+        }
+        camera.updateMatrixWorld()
+    }
+
+    function showBook(resource: Resource) {
+        if (controls?.isLocked) controls.unlock()
+        if (selected) highlight(selected, false)
+        selected = resource
+        highlight(resource, true)
+        overlay.querySelector('#overlayTitle')!.textContent = resource.name
+        overlay.querySelector('#overlayAuthorYear')!.textContent = [
+            resource.author,
+            resource.year,
+        ]
+            .filter((value) => value != null && value !== '')
+            .join(' · ')
+        overlay.querySelector('#overlayCatalog')!.textContent = [
+            resource.dewey && 'Dewey ' + resource.dewey,
+            resource.lcc && 'LCC ' + resource.lcc,
+            resource.personal_rating != null &&
+                resource.personal_rating + '/10',
+            resource.word_count != null &&
+                resource.word_count.toLocaleString() + ' words',
+        ]
+            .filter(Boolean)
+            .join(' · ')
+        overlay.querySelector('#overlayLocation')!.textContent =
+            'Physical location · ' +
+            (physical.get(resource)?.address ?? 'No space available')
+        overlay.querySelector('#overlayBody')!.textContent =
+            resource.description || 'No description yet.'
+        overlay.style.display = 'block'
+        overlay.scrollTop = 0
+    }
 }
-
-function showOverlay(resource: Resource) {
-    const overlay = document.getElementById('resourceOverlay')
-    if (!overlay) return
-
-    // --- MODIFICATION: Build the content with a close button ---
-    overlay.innerHTML = `
-        <div class="overlay-content">
-            <button id="overlayCloseButton" class="overlay-close-button">&times;</button>
-            <h3 id="overlayTitle">${resource.name}</h3>
-            <p id="overlayAuthorYear">${resource.author} • ${resource.year}</p>
-            <div id="overlayBody">${resource.description || '<em>No description yet.</em>'}</div>
-        </div>
-    `
-
-    overlay.style.display = 'block'
-}
-
-// document.addEventListener('keydown', onKeyDownWalking);
-// document.addEventListener('keyup', onKeyUpWalking);
 
 function drawLibraryRoom(scene: THREE.Scene, threejsDrawing: ThreeJSDrawing) {
     threejsDrawing.data.movingMeshes = []
@@ -560,7 +599,7 @@ const libraryDrawing = {
         keyManager: null,
     },
     sceneConfig: {
-        cssRenderer: '2D',
+        cssRendererEnabled: '2D',
         startPosition: { x: 0, y: 10, z: 0 },
         lookAt: { x: 0, y: 10, z: 10 },
     },

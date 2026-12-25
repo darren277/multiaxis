@@ -1,5 +1,55 @@
 # multiaxis
 
+## Library collection
+
+For a private collection, drop one JSON file onto Complex or Library, or choose **Open JSON**. The browser reads the file locally for this tab. The books change in place, keeping your camera and arrangement. **Load default** fetches the site's collection again. Refreshing also returns to the default. In Walking mode, press Escape to release the pointer first.
+
+To publish the default collection, review its contents and run `make s3-library`. It uploads only `data/library.json` to `scripts/threejs/data/library.json` in the configured bucket. This is intentionally separate from routine deployments. To update the viewer code, build and publish the bundle separately with `npm run build` and `make s3-bundle`.
+
+Edit [data/library.json](data/library.json), save and refresh Complex or Library. Both scenes fetch the same file on each page load. No rebuild is needed for book edits. The file is served as public JSON, so keep private notes out of any copy you publish.
+
+Use a JSON array with one object per copy. Only `name` is required. Start with `[{"name": "My first book"}]` or use `[]` for empty shelves. Omit unknown fields. Use plain text for `author`, `description` and `dewey` (keep leading zeros), numbers for `year`, `word_count` and `personal_rating` (out of 10), and optionally a hex `markerColor` such as `"#00ffff"`.
+
+To reserve a spot, add `"physicalLocation": {"room":"Study","row":1,"bookcase":8,"shelf":4,"position":3}` to a book. The current room has 10 rows, 15 bookcases per row, 6 shelves per case and 10 positions per shelf. Number from 1, bottom to top and left to right. Row defaults to 1 and room is a descriptive label. Choose **Arrange by → Physical** to restore those positions. Missing or conflicting addresses use available space.
+
+### Bookcases
+
+Complex and Library open with double-sided wooden cases. The six shelves show only books from the active collection. Select **Legacy textured bookcases** to restore the original illustrated backgrounds without moving the books or camera. The browser remembers this preference. The original images have their own shelf spacing, so use the 3D cases for accurate placement.
+
+### Bookcase appearance
+
+Open **Bookcase appearance** in Complex or Library to style all 3D bookcases together. Choose Walnut, Oak, Mahogany, Ash, Teak or Ebony, then set the surface sheen and choose Wood, Brass or Iron trim. The finishes tint the shared hardwood grain. **Plain** uses a straight inset strip, **Classic** adds edging and a stepped crown, and **Ornate** adds fluted uprights, capitals and a dentil cornice. **Raised back panels** works with any profile.
+
+Changes apply immediately. The browser remembers the style separately from your JSON collection. **Reset style** restores satin walnut, classic moulding, wood trim and flat backs. Legacy backgrounds hide these controls and retain your 3D preferences.
+
+### Decorative books
+
+Check **Decorative books** to fill unused space in the wooden cases. **Shelf occupancy** sets the approximate percentage of available decorative positions, starting at 70%. At 0% only your collection remains. At 100% small gaps still protect real books and shelf dividers. The browser remembers both settings. Switching to legacy backgrounds temporarily hides the generated books.
+
+Decorations have no catalogue records or clickable labels. They stay clear of the collection's departure and arrival positions and never change the JSON file. The same layout returns when you revisit a shelf.
+
+### Book labels
+
+Use **Floating labels** and **Spine text** independently in Complex or Library. Both start enabled and the browser remembers your preferences. Turn floating labels off for an unobstructed view. Click a book directly or use search to read the full record.
+
+Spine text shows the title and optional author on both sides. Zoom in to read long titles. The renderer fits text for up to 32 nearby books in view, in batches of four. Turning spine text off frees those textures and stops the fitting work.
+
+### Rearranging books
+
+Changing **Arrange by** moves the books to their new shelves in about 1.5 seconds. Choose another arrangement mid-move to redirect them. Search or **Go to book** brings the selected book straight to its destination and lets the others finish. Initial loads, collection replacements and browsers requesting reduced motion use instant placement.
+
+### Library of Congress Classification
+
+Choose **Arrange by → Library of Congress (LCC)**. Add an optional string such as `"lcc": "QA267 .S56 1997"` alongside `dewey` in a book record. Use the call number from your copy or catalogue. A class alone, such as `QA267`, also works.
+
+The common book format sorts by class letters, numeric class (including decimals), successive Cutter codes and then the year or volume suffix. Cutter digits are read as decimals, so `.A12` precedes `.A2`. Ties use title order. Entries without a recognizable class and number appear last. This covers ordinary book labels and does not implement every special LC filing rule.
+
+### Find a book
+
+In Complex or Library, search by title, author, Dewey number or LCC call number. Combine terms such as `martin 005.1`. Click a match or use the arrow keys and Enter. Enter alone opens the first result. Escape clears the search. In Walking mode, release the mouse with Escape before searching.
+
+The camera moves to the current shelf and highlights the book. After changing arrangements, use **Go to book** in the details panel to revisit it. Close the panel to clear the highlight.
+
 ## Navigation editor
 
 Open `/threejs/town?nav=edit&controls=walking` or substitute `farm`, `complex` or `city`. Use the editor's scene selector to keep editing as you change scenes.

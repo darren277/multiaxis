@@ -1,11 +1,21 @@
 type Resource = {
     name: string
-    author: string
-    year: number
-    dewey: string
-    word_count: number
-    personal_rating: number
-    description: string
+    author?: string
+    year?: number
+    dewey?: string
+    lcc?: string
+    word_count?: number
+    personal_rating?: number
+    description?: string
+    markerColor?: string
+    // One-based. Room is a label in the current single-room scene.
+    physicalLocation?: {
+        room?: string
+        row?: number
+        bookcase: number
+        shelf: number
+        position: number
+    }
 }
 
 type Library = {

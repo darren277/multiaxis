@@ -19,6 +19,34 @@ ADVENTURE_NAVIGATION_OVERLAY = """
 """
 
 LIBRARY_CUSTOM_CSS = """
+    #bookSearch {
+        position: relative; z-index: 1;
+        margin-top: 5px; padding: 8px; border-radius: 6px;
+        background: #172134; color: white; font: 14px system-ui;
+    }
+    #bookSearch input {
+        width: 100%; padding: 8px; border: 0; border-radius: 4px;
+    }
+    #bookSearch > div {
+        width: min(270px, 76vw); max-height: 34vh; overflow: auto;
+    }
+    #bookSearch > div:not(:empty) { padding-top: 6px; }
+    #bookSearch small { display: block; color: #b7cce5; }
+    #bookSearch button {
+        display: block; width: 100%; text-align: left; padding: 8px;
+        background: transparent; color: white; border: 0; border-radius: 4px;
+        cursor: pointer; overflow-wrap: anywhere;
+    }
+    #bookSearch button:hover, #bookSearch button:focus { background: #324967; }
+    #resourceOverlay > button:not(.close) {
+        margin-top: 12px; background: #8ee5d1; color: #12283b; padding: 8px 14px;
+        border: 0; border-radius: 4px; font-weight: bold; cursor: pointer;
+    }
+    .label.selected-book {
+        outline: 3px solid #8ee5d1; background: #10233a !important;
+        z-index: 999 !important;
+    }
+
     #resourceOverlay {
         position: fixed;
         bottom:  20px;
@@ -52,10 +80,12 @@ LIBRARY_CUSTOM_CSS = """
 """
 
 LIBRARY_RESOURCE_OVERLAYS = """
-<div id="resourceOverlay">
-    <span class="close" onclick="() => {document.getElementById('resourceOverlay').style.display = 'none';}">✕</span>
+<div id="resourceOverlay" role="region" aria-labelledby="overlayTitle">
+    <button type="button" class="close" id="overlayCloseButton" aria-label="Close book details">×</button>
     <h2 id="overlayTitle"></h2>
     <p id="overlayAuthorYear"></p>
+    <p id="overlayCatalog"></p>
+    <p id="overlayLocation"></p>
     <div id="overlayBody"></div>
 </div>
 """
@@ -378,7 +408,7 @@ ANIMATIONS_DICT = {
             'data_sources': ['library'],
             'custom_meta': dict(),
             'custom_css': LIBRARY_CUSTOM_CSS,
-            #'custom_overlays': [LIBRARY_RESOURCE_OVERLAYS],
+            'custom_overlays': [LIBRARY_RESOURCE_OVERLAYS],
             'custom_js': """""",
             'category': 'Component'
         },
