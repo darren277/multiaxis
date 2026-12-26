@@ -681,7 +681,11 @@ export function presentChart(
                 bottom,
                 'div',
                 timeline
-                    ? 'Click a card · ↑ ↓ Follow a discipline · ← → Find contemporaries · PgUp / PgDn Change century · Home Show all'
+                    ? 'Click a card · ↑ ↓ Follow a ' +
+                          x.label.toLowerCase() +
+                          ' · ← → Find contemporaries · PgUp / PgDn Change ' +
+                          z.label.toLowerCase() +
+                          ' · Home Show all'
                     : tree
                       ? 'Home · All planes   ·   ↑ ↓ Follow hierarchy   ·   ← → Change subject   ·   PgUp / PgDn Change approach   ·   Gold links compare fields'
                       : geo
