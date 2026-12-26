@@ -85,7 +85,8 @@ export async function loadInfographic(
             throw Error(
                 'Unable to load ' + id + ' (HTTP ' + response.status + ')',
             )
-        const chart = compileDefinition(await response.json(), id)
+        const input = await response.json()
+        const chart = compileDefinition(input, file ? input.id : id)
         return presentChart(chart, scene, context)
     } catch (error) {
         element(
