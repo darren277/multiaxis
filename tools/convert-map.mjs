@@ -4,7 +4,8 @@
 //   node tools/convert-map.mjs data/books-map.json --public
 //   node tools/convert-map.mjs path/to/my-map.json --axes words,grade,axis1
 //
-// Writes data/<name>_force3d, data/<name>_multiaxis and data/<name>_library.
+// Writes data/<name>_<scene> for Force3D, Multiaxis, Library, Adventure and the
+// Infographics timeline.
 // Names end in _local.json, which git ignores, unless --public is given.
 // The format is described in README.md under "Collection maps".
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -264,6 +265,289 @@ export function toLibrary(map) {
     return books
 }
 
+// Adventure: a card per item, and four ways on from each.
+const COLUMN = 28
+const ROW = 20
+
+function neighbours(map) {
+    const near = new Map(map.items.map((item) => [item.id, []]))
+    const copies = new Map(map.items.map((item) => [item.id, []]))
+    for (const { source, target, weight = 1, kind } of map.links ?? []) {
+        const into = kind === 'copy' ? copies : near
+        into.get(source).push({ id: target, weight, kind })
+        into.get(target).push({ id: source, weight, kind })
+    }
+    for (const list of near.values()) list.sort((a, b) => b.weight - a.weight)
+    return { near, copies }
+}
+
+// The first item in another group, by the fewest links from here.
+function nearestElsewhere(start, near, byId, taken) {
+    const seen = new Set([start])
+    let edge = [start]
+    while (edge.length) {
+        const next = []
+        for (const id of edge)
+            for (const link of near.get(id)) {
+                if (seen.has(link.id)) continue
+                seen.add(link.id)
+                next.push(link.id)
+            }
+        const found = next.find(
+            (id) =>
+                byId.get(id).group !== byId.get(start).group && !taken.has(id),
+        )
+        if (found) return found
+        edge = next
+    }
+}
+
+// A step that visits every item once before it returns to the first.
+function leapSize(count) {
+    const shared = (a, b) => (b ? shared(b, a % b) : a)
+    let step = Math.max(1, Math.round(count * 0.382))
+    while (shared(step, count) !== 1) step++
+    return step
+}
+
+export function toAdventure(map) {
+    const byId = new Map(map.items.map((item) => [item.id, item]))
+    const { near, copies } = neighbours(map)
+    const step = leapSize(map.items.length)
+    const columns = Math.ceil(Math.sqrt(map.items.length))
+    const sceneItems = []
+    let row = 0
+    for (const group of [...map.groups.map((g) => g.id), undefined]) {
+        const members = map.items.filter(
+            (item) => (item.group ?? undefined) === group,
+        )
+        members.forEach((item, i) => {
+            const leap =
+                map.items[(map.items.indexOf(item) + step) % map.items.length]
+            const [first, second] = near.get(item.id)
+            const taken = new Set(
+                [item.id, first?.id, second?.id].filter(Boolean),
+            )
+            const elsewhere = nearestElsewhere(item.id, near, byId, taken)
+            const ways = [
+                ['up', '↑', 'Closest', first?.id, first],
+                ['right', '→', 'Also close', second?.id, second],
+                ['left', '←', 'In another group', elsewhere],
+                ['down', '↓', 'Leap', leap.id],
+            ].filter(([, , , id]) => id && id !== item.id)
+            const color = groupColor(map, item.group)
+            const twins = copies
+                .get(item.id)
+                .map((link) => 'Same text as: ' + byId.get(link.id).label)
+            const lines = [...details(map, item), ...twins]
+            const caption =
+                `<div style="width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid ${color}">` +
+                `<div style="font-size:62px;font-weight:600;line-height:1.2">${escapeHtml(shorten(item.label, 130))}</div>` +
+                `<div style="margin:18px 0 26px;font-size:32px;color:#b9c8da">${lines.map(escapeHtml).join('<br>')}</div>` +
+                ways
+                    .map(([way, arrow, title, id, link]) => {
+                        const target = byId.get(id)
+                        const reason = link?.kind
+                            ? title + ', ' + link.kind
+                            : title
+                        return (
+                            `<div data-direction="${way}" style="display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c">` +
+                            `<span style="flex:0 0 56px;text-align:center;font-size:50px">${arrow}</span>` +
+                            `<span><span style="font-size:29px;color:${groupColor(map, target.group)}">${escapeHtml(reason)}</span><br>${escapeHtml(shorten(target.label, 90))}</span></div>`
+                        )
+                    })
+                    .join('') +
+                '</div>'
+            sceneItems.push({
+                id: item.id,
+                position: {
+                    x: (i % columns) * COLUMN,
+                    y: -(row + Math.floor(i / columns)) * ROW || 0,
+                    z: -10,
+                },
+                image: 'NO_IMAGE',
+                caption,
+                overlay:
+                    'Arrow keys or a click to move on · Backspace to go back',
+                choices: Object.fromEntries(
+                    ways.map(([way, , , id]) => [way, id]),
+                ),
+            })
+        })
+        if (members.length) row += Math.ceil(members.length / columns) + 1
+    }
+    return { sceneItems, otherItems: [] }
+}
+
+// Timeline: a lane per group, a row per year or span of years. The viewer
+// allows one card per lane and row, so items that share one share a card.
+const PLANES = ['#67dfcc', '#8dcaff', '#fca990', '#a2e396']
+const LANES = 8
+const LISTED = 14
+const STRONGEST = 6
+
+function periods(years) {
+    const low = Math.min(...years)
+    const high = Math.max(...years)
+    for (const step of [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000])
+        for (const rows of [10, 5]) {
+            const span = step * rows
+            // Round periods, unless that would start at year zero.
+            const origin =
+                Math.floor(low / span) * span || Math.floor(low / step) * step
+            const count = Math.floor((high - origin) / span) + 1
+            if (origin <= 0 || count < 2 || count > PLANES.length) continue
+            const starts = Array.from(
+                { length: count },
+                (_, i) => origin + i * span,
+            )
+            const full = starts.every((s) =>
+                years.some((y) => y >= s && y < s + span),
+            )
+            if (full) return { step, span, starts }
+        }
+}
+
+// Returns undefined for maps without a usable year.
+export function toTimeline(map, id) {
+    const year = map.dimensions.find((d) => d.unit === 'year')
+    const dated = map.items.filter((item) => item.values?.[year?.id] != null)
+    const when = (item) => Math.floor(item.values[year.id])
+    const plan = dated.length && periods(dated.map(when))
+    if (!plan) return undefined
+    const { step, span, starts } = plan
+
+    const sizes = map.groups
+        .map((g) => ({
+            ...g,
+            count: dated.filter((item) => item.group === g.id).length,
+        }))
+        .filter((g) => g.count)
+    const own = new Set(
+        [...sizes]
+            .sort((a, b) => b.count - a.count)
+            .slice(0, sizes.length > LANES ? LANES - 1 : LANES)
+            .map((g) => g.id),
+    )
+    const lanes = sizes.filter((g) => own.has(g.id)).map((g) => g.label)
+    const laneOf = (item) =>
+        own.has(item.group) ? groupLabel(map, item.group) : 'Other'
+    if (dated.some((item) => !own.has(item.group))) lanes.push('Other')
+    if (new Set(lanes).size !== lanes.length)
+        throw new Error('Two groups have the same label.')
+
+    const cells = new Map()
+    const cellOf = new Map()
+    for (const item of dated) {
+        const row = Math.floor((when(item) - starts[0]) / step)
+        const key = `c${lanes.indexOf(laneOf(item)) + 1}-r${row + 1}`
+        if (!cells.has(key)) cells.set(key, [])
+        cells.get(key).push(item)
+        cellOf.set(item.id, key)
+    }
+    const entities = [...cells].map(([key, members]) => {
+        const name = (item) =>
+            step > 1 ? `${item.label} (${when(item)})` : item.label
+        const rest = members.length - LISTED
+        return {
+            id: key,
+            title:
+                members.length === 1
+                    ? shorten(members[0].label, 24)
+                    : members.length + ' items',
+            description:
+                members.length === 1
+                    ? [members[0].label, ...details(map, members[0])].join(
+                          ' · ',
+                      )
+                    : members.slice(0, LISTED).map(name).join(' · ') +
+                      (rest > 0 ? ` · and ${rest} more` : ''),
+            coordinates: {
+                group: laneOf(members[0]),
+                year: Math.min(...members.map(when)),
+            },
+        }
+    })
+
+    const labels = new Map(map.items.map((item) => [item.id, item.label]))
+    const pairs = new Map()
+    for (const link of map.links ?? []) {
+        const ends = [cellOf.get(link.source), cellOf.get(link.target)].sort()
+        if (!ends[0] || !ends[1] || ends[0] === ends[1]) continue
+        const key = ends.join(' ')
+        if (!pairs.has(key)) pairs.set(key, { ends, links: [] })
+        pairs.get(key).links.push(link)
+    }
+    const ranked = [...pairs.values()].map((pair) => ({
+        ...pair,
+        links: pair.links.sort((a, b) => (b.weight ?? 1) - (a.weight ?? 1)),
+    }))
+    ranked.sort((a, b) => (b.links[0].weight ?? 1) - (a.links[0].weight ?? 1))
+    const used = new Map()
+    const links = []
+    for (const { ends, links: found } of ranked) {
+        const counts = ends.map((e) => used.get(e) ?? 0)
+        if (Math.min(...counts) >= STRONGEST) continue
+        ends.forEach((e, i) => used.set(e, counts[i] + 1))
+        const { source, target, kind } = found[0]
+        const example =
+            `${shorten(labels.get(source), 40)} / ${shorten(labels.get(target), 40)}` +
+            (kind === 'copy' ? ' (same text)' : kind ? ` (${kind})` : '')
+        links.push({
+            from: ends[0],
+            to: ends[1],
+            kind: 'comparison',
+            relation:
+                found.length > 1
+                    ? `${found.length} links, first ${example}`
+                    : example,
+        })
+    }
+    const largest = [...cells].sort((a, b) => b[1].length - a[1].length)[0][0]
+    return {
+        version: 1,
+        id,
+        layout: 'timeline',
+        title: map.title ?? 'Collection',
+        intro: {
+            text: `${year.label} by year, one lane per group. Lines join related items. Start at the fullest card.`,
+            start: largest,
+        },
+        axes: {
+            x: { field: 'group', label: 'Group', spacing: 9, values: lanes },
+            y: {
+                field: 'year',
+                label: 'Year',
+                origin: starts[0],
+                step,
+                spacing: 3.5,
+            },
+            z: {
+                field: 'period',
+                label: 'Period',
+                spacing: 60,
+                starts,
+                values: starts.map((s) => `${s}–${s + span - 1}`),
+                colors: PLANES.slice(0, starts.length),
+            },
+        },
+        entities,
+        links,
+    }
+}
+
+// Letters, digits and hyphens, as the infographics viewer expects.
+export function chartId(input) {
+    const name = outputName(input, 'x', true).replace(/_x\.json$/, '')
+    return (
+        name
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^[^a-z]+|-+$/g, '')
+            .slice(0, 64) || 'collection'
+    )
+}
+
 export function outputName(input, scene, isPublic) {
     const base = basename(input)
         .replace(/\.json$/i, '')
@@ -299,6 +583,7 @@ function main(args) {
         force3d: toForce3d(map),
         multiaxis: chart,
         library: toLibrary(map),
+        adventure: toAdventure(map),
     }
     for (const [scene, data] of Object.entries(scenes)) {
         const name = outputName(files[0], scene, isPublic)
@@ -313,6 +598,28 @@ function main(args) {
                 `  /threejs/${scene}?data_selected=${name.replace(/\.json$/, '')}`,
             )
     }
+    // Everything in data/infographics is deployed, so private ones stay out of it.
+    const id = chartId(files[0])
+    const timeline = toTimeline(map, id)
+    if (timeline) {
+        const name = isPublic
+            ? 'infographics/' + id + '.json'
+            : outputName(files[0], 'infographics', false)
+        writeFileSync(
+            join(folder, name),
+            JSON.stringify(timeline, null, 1) + '\n',
+        )
+        console.log('data/' + name)
+        console.log(
+            '  /threejs/infographics?' +
+                (isPublic
+                    ? 'id=' + id
+                    : 'data_selected=' + name.replace(/\.json$/, '')),
+        )
+    } else
+        console.log(
+            'No timeline: it needs a dimension with "unit": "year" that spans at least two periods.',
+        )
     if (chart.omitted)
         console.log(
             `${chart.omitted} item(s) have no value on one of the chart's axes and are missing there.`,
