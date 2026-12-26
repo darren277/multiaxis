@@ -341,7 +341,7 @@ ANIMATIONS_DICT = {
     'adventure':
         {
             'name': 'Adventure',
-            'data_sources': ['adventure1', 'adventure2', 'forest'],
+            'data_sources': ['adventure1', 'adventure2', 'forest', 'books_adventure'],
             'custom_meta': dict(),
             'category': 'Special'
         },

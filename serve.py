@@ -18,7 +18,7 @@ HOST = 'localhost'
 PORT = 8000
 
 # Drawings served from dist/ (npm run build).
-BUNDLED = ('infographics', 'complex', 'library', 'multiaxis', 'force3d')
+BUNDLED = ('infographics', 'complex', 'library', 'multiaxis', 'force3d', 'adventure')
 
 THREEJS_VERSION = '0.169.0'
 # "0.175.0"
