@@ -7,6 +7,7 @@ export type Item = {
     image?: string // URL to the image
     video?: string // URL to the video
     caption: string // Text to display
+    overlay?: string // Text for the corner of the screen, instead of the caption
     position: { x: number; y: number; z: number } // 3D position in the scene
     customClasses?: string // e.g. "bounce" or "pulse"
     dataAttributes?: { [key: string]: string } // e.g. { 'data-direction': 'left' }
