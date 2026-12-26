@@ -37,8 +37,6 @@ s3-data:
 	aws s3 cp data/cayley.json s3://$(BUCKET_NAME)/scripts/threejs/data/cayley.json
 	aws s3 cp data/clustering.json s3://$(BUCKET_NAME)/scripts/threejs/data/clustering.json
 	aws s3 cp data/data.json s3://$(BUCKET_NAME)/scripts/threejs/data/data.json
-	aws s3 cp data/experimental.json s3://$(BUCKET_NAME)/scripts/threejs/data/experimental.json
-	aws s3 cp data/experimental_1.json s3://$(BUCKET_NAME)/scripts/threejs/data/experimental_1.json
 	aws s3 cp data/familytree.json s3://$(BUCKET_NAME)/scripts/threejs/data/familytree.json
 	aws s3 cp data/force.json s3://$(BUCKET_NAME)/scripts/threejs/data/force.json
 	aws s3 cp data/force3d.json s3://$(BUCKET_NAME)/scripts/threejs/data/force3d.json
