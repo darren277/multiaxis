@@ -561,6 +561,26 @@ const infographicsDrawing = {
                 },
             ]
         }
+        const selected = readDataSelected()
+        if (selected?.endsWith('_infographics_local')) {
+            return [
+                {
+                    func: async (
+                        scene: THREE.Scene,
+                        drawing: ThreeJSDrawing,
+                    ) => {
+                        drawing.data.viewer = await loadInfographic(
+                            selected,
+                            scene,
+                            drawing.data as Parameters<
+                                typeof loadInfographic
+                            >[2],
+                            './data/' + encodeURIComponent(selected) + '.json',
+                        )
+                    },
+                },
+            ]
+        }
         // The site keeps legacy infographics and mlchooser JSON separately.
         if (readDataSelected() === 'philosophy') {
             return [

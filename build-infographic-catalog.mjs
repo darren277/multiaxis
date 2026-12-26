@@ -6,6 +6,14 @@ const directory = 'data/infographics'
 const catalog = readdirSync(directory)
     .filter((name) => name.endsWith('.json'))
     .map((name) => {
+        // This whole folder is uploaded after the catalog is built.
+        if (/local/i.test(name))
+            throw new Error(
+                name + ' looks private. Move it out of ' + directory,
+            )
+        return name
+    })
+    .map((name) => {
         const input = JSON.parse(readFileSync(directory + '/' + name, 'utf8'))
         const { definition } = compileDefinition(input, name.slice(0, -5))
         return { id: definition.id, title: definition.title }

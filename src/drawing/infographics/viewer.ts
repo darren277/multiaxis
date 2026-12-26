@@ -71,13 +71,16 @@ export async function loadInfographic(
     id: string,
     scene: T.Scene,
     context: Context,
+    file?: string, // a definition outside data/infographics, such as a private one
 ) {
     try {
-        if (!validId(id))
+        if (!file && !validId(id))
             throw Error(
                 'Use a lowercase identifier with letters, digits and hyphens.',
             )
-        const response = await fetch('./data/infographics/' + id + '.json')
+        const response = await fetch(
+            file ?? './data/infographics/' + id + '.json',
+        )
         if (!response.ok)
             throw Error(
                 'Unable to load ' + id + ' (HTTP ' + response.status + ')',
