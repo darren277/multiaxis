@@ -501,7 +501,9 @@ export function presentChart(
                 change({ ...view, kind: 'overview' }),
             )
         }
-        if (timeline && kind !== 'entity') {
+        // The filter only helps when there are two kinds of links.
+        const kinds = new Set(d.links.map((link) => link.kind))
+        if (timeline && kind !== 'entity' && kinds.size > 1) {
             const modes = element(top, 'div')
             for (const mode of ['all', 'influence', 'comparison'] as const) {
                 const control = button(
