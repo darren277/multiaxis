@@ -4,8 +4,8 @@
 //   node tools/convert-map.mjs data/books-map.json --public
 //   node tools/convert-map.mjs path/to/my-map.json --axes words,grade,axis1
 //
-// Writes data/<name>_<scene> for Force3D, Multiaxis, Library, Adventure and the
-// Infographics timeline.
+// Writes data/<name>_<scene> for Force3D, Multiaxis, Library, Adventure, Concept
+// Map and the Infographics timeline.
 // Names end in _local.json, which git ignores, unless --public is given.
 // The format is described in README.md under "Collection maps".
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -536,6 +536,12 @@ export function toTimeline(map, id) {
     }
 }
 
+// Concept Map reads the collection map itself.
+export function toConceptMap(map) {
+    const { version, title, dimensions, groups, items, links, layouts } = map
+    return { version, title, dimensions, groups, items, links, layouts }
+}
+
 // Letters, digits and hyphens, as the infographics viewer expects.
 export function chartId(input) {
     const name = outputName(input, 'x', true).replace(/_x\.json$/, '')
@@ -584,6 +590,7 @@ function main(args) {
         multiaxis: chart,
         library: toLibrary(map),
         adventure: toAdventure(map),
+        conceptmap: toConceptMap(map),
     }
     for (const [scene, data] of Object.entries(scenes)) {
         const name = outputName(files[0], scene, isPublic)

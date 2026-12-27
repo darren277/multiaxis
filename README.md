@@ -58,7 +58,7 @@ One file about your own collection (notes, books, papers) can feed several scene
 node tools/convert-map.mjs my-map.json --axes words,grade,year
 ```
 
-This writes one data file each for **Force3D** (neighbours and bridges), **Multiaxis** (three measures of your choice), **Library** (a bookcase per group under **Arrange by → Physical**), **Adventure** (walk from item to item) and **Infographics** (a timeline). The names end in `_local.json`, which git ignores, and the local server lists all but the Library file under **Choose data**. Load that one with **Open JSON** in Library. Add `--public` for data you want to commit. [data/books-map.json](data/books-map.json) is a complete example, converted with `--public`. Its library file isn't kept, since Library has its own sample.
+This writes one data file each for **Force3D** (neighbours and bridges), **Multiaxis** (three measures of your choice), **Library** (a bookcase per group under **Arrange by → Physical**), **Adventure** (walk from item to item), **Concept Map** (three arrangements of the same points) and **Infographics** (a timeline). The names end in `_local.json`, which git ignores, and the local server lists all but the Library file under **Choose data**. Load that one with **Open JSON** in Library. Add `--public` for data you want to commit. [data/books-map.json](data/books-map.json) is a complete example, converted with `--public`. Its library file isn't kept, since Library has its own sample.
 
 ```json
 {
@@ -79,6 +79,15 @@ This writes one data file each for **Force3D** (neighbours and bridges), **Multi
 - In Adventure, ↑ and → lead to the two closest items, ← to the nearest in another group and ↓ leaps elsewhere. ↓ alone visits everything. Backspace goes back.
 - The timeline uses the first dimension with `"unit": "year"`. Items of the same group and year share a card. With `--public` it is saved in `data/infographics/`, which is deployed as a whole. Private ones never go there.
 - Optional for an item: `author`, `description` and `source`. All text is escaped before it reaches a page.
+
+## Concept Map
+
+`/threejs/conceptmap` shows a collection as points that travel between three arrangements: by similarity, by group and by two axes. **Height** can show a third measure. It reads a collection map (see above) as it is.
+
+- Click a point for its details and lines to its closest relatives. Click a relative in the list to go there. Amber lines are copies.
+- **Out of place** lights up items whose closest relatives are mostly in one other group. A group marked `"unsorted": true` is never suggested. Change the arrangement to watch where they go.
+- Search lights up every item whose title contains the words.
+- A flat picture of many-sided data always loses something. If the map has `"layouts": {"similarity": {"kept": 0.6, "positions": {"a": [1.5, 2]}}}`, those positions are used, and `kept` tells how many of the closest relatives are still neighbours. The lines always show the real ones. Without positions, the scene arranges the items by their links.
 
 ## Coverage
 

@@ -14,6 +14,9 @@ describe('collection maps', () => {
         expect(tool.toForce3d(map)).toEqual(read('books_force3d.json'))
         expect(tool.toMultiaxis(map)).toEqual(read('books_multiaxis.json'))
         expect(tool.toAdventure(map)).toEqual(read('books_adventure.json'))
+        expect(JSON.parse(JSON.stringify(tool.toConceptMap(map)))).toEqual(
+            read('books_conceptmap.json'),
+        )
         expect(tool.toTimeline(map, 'books')).toEqual(
             read('infographics/books.json'),
         )

@@ -84,6 +84,10 @@ const THREEJS_DRAWINGS = {
         import('./drawing/coverage/drawCoverage.js').then(
             (m) => m.coverageDrawing,
         ),
+    conceptmap: () =>
+        import('./drawing/conceptmap/drawConceptMap.js').then(
+            (m) => m.conceptMapDrawing,
+        ),
     figure: () =>
         import('./drawing/figure/drawFigure.js').then((m) => m.figureDrawing),
 }

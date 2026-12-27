@@ -461,6 +461,13 @@ ANIMATIONS_DICT = {
             'custom_meta': dict(),
             'category': 'Quantitative'
         },
+    'conceptmap':
+        {
+            'name': 'ConceptMap',
+            'data_sources': ['books_conceptmap'],
+            'custom_meta': dict(),
+            'category': 'Quantitative'
+        },
     'coverage':
         {
             'name': 'Coverage',
