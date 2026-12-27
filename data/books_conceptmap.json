@@ -1,0 +1,316 @@
+{
+ "version": 1,
+ "title": "Sixteen public-domain novels",
+ "dimensions": [
+  {
+   "id": "year",
+   "label": "Published",
+   "unit": "year"
+  },
+  {
+   "id": "words",
+   "label": "Length",
+   "unit": "words",
+   "scale": "log"
+  },
+  {
+   "id": "chapters",
+   "label": "Chapters",
+   "unit": "chapters",
+   "scale": "log"
+  }
+ ],
+ "groups": [
+  {
+   "id": "Manners",
+   "label": "Manners"
+  },
+  {
+   "id": "Gothic",
+   "label": "Gothic"
+  },
+  {
+   "id": "Society",
+   "label": "Society"
+  },
+  {
+   "id": "Adventure",
+   "label": "Adventure"
+  },
+  {
+   "id": "Fantasy and science fiction",
+   "label": "Fantasy and science fiction"
+  }
+ ],
+ "items": [
+  {
+   "id": "sense-and-sensibility",
+   "label": "Sense and Sensibility",
+   "group": "Manners",
+   "author": "Jane Austen",
+   "description": "By Jane Austen. The word count is approximate.",
+   "values": {
+    "year": 1811,
+    "words": 119000,
+    "chapters": 50
+   }
+  },
+  {
+   "id": "pride-and-prejudice",
+   "label": "Pride and Prejudice",
+   "group": "Manners",
+   "author": "Jane Austen",
+   "description": "By Jane Austen. The word count is approximate.",
+   "values": {
+    "year": 1813,
+    "words": 122000,
+    "chapters": 61
+   }
+  },
+  {
+   "id": "emma",
+   "label": "Emma",
+   "group": "Manners",
+   "author": "Jane Austen",
+   "description": "By Jane Austen. The word count is approximate.",
+   "values": {
+    "year": 1815,
+    "words": 158000,
+    "chapters": 55
+   }
+  },
+  {
+   "id": "frankenstein",
+   "label": "Frankenstein",
+   "group": "Gothic",
+   "author": "Mary Shelley",
+   "description": "By Mary Shelley. The word count is approximate.",
+   "values": {
+    "year": 1818,
+    "words": 75000,
+    "chapters": 24
+   }
+  },
+  {
+   "id": "jane-eyre",
+   "label": "Jane Eyre",
+   "group": "Gothic",
+   "author": "Charlotte Brontë",
+   "description": "By Charlotte Brontë. The word count is approximate.",
+   "values": {
+    "year": 1847,
+    "words": 184000,
+    "chapters": 38
+   }
+  },
+  {
+   "id": "wuthering-heights",
+   "label": "Wuthering Heights",
+   "group": "Gothic",
+   "author": "Emily Brontë",
+   "description": "By Emily Brontë. The word count is approximate.",
+   "values": {
+    "year": 1847,
+    "words": 116000,
+    "chapters": 34
+   }
+  },
+  {
+   "id": "dracula",
+   "label": "Dracula",
+   "group": "Gothic",
+   "author": "Bram Stoker",
+   "description": "By Bram Stoker. The word count is approximate.",
+   "values": {
+    "year": 1897,
+    "words": 161000,
+    "chapters": 27
+   }
+  },
+  {
+   "id": "a-christmas-carol",
+   "label": "A Christmas Carol",
+   "group": "Society",
+   "author": "Charles Dickens",
+   "description": "By Charles Dickens. The word count is approximate.",
+   "values": {
+    "year": 1843,
+    "words": 28000,
+    "chapters": 5
+   }
+  },
+  {
+   "id": "a-tale-of-two-cities",
+   "label": "A Tale of Two Cities",
+   "group": "Society",
+   "author": "Charles Dickens",
+   "description": "By Charles Dickens. The word count is approximate.",
+   "values": {
+    "year": 1859,
+    "words": 136000,
+    "chapters": 45
+   }
+  },
+  {
+   "id": "great-expectations",
+   "label": "Great Expectations",
+   "group": "Society",
+   "author": "Charles Dickens",
+   "description": "By Charles Dickens. The word count is approximate.",
+   "values": {
+    "year": 1861,
+    "words": 185000,
+    "chapters": 59
+   }
+  },
+  {
+   "id": "moby-dick",
+   "label": "Moby-Dick",
+   "group": "Adventure",
+   "author": "Herman Melville",
+   "description": "By Herman Melville. The word count is approximate.",
+   "values": {
+    "year": 1851,
+    "words": 209000,
+    "chapters": 135
+   }
+  },
+  {
+   "id": "the-adventures-of-tom-sawyer",
+   "label": "The Adventures of Tom Sawyer",
+   "group": "Adventure",
+   "author": "Mark Twain",
+   "description": "By Mark Twain. The word count is approximate.",
+   "values": {
+    "year": 1876,
+    "words": 71000,
+    "chapters": 35
+   }
+  },
+  {
+   "id": "adventures-of-huckleberry-finn",
+   "label": "Adventures of Huckleberry Finn",
+   "group": "Adventure",
+   "author": "Mark Twain",
+   "description": "By Mark Twain. The word count is approximate.",
+   "values": {
+    "year": 1884,
+    "words": 110000,
+    "chapters": 43
+   }
+  },
+  {
+   "id": "treasure-island",
+   "label": "Treasure Island",
+   "group": "Adventure",
+   "author": "Robert Louis Stevenson",
+   "description": "By Robert Louis Stevenson. The word count is approximate.",
+   "values": {
+    "year": 1883,
+    "words": 67000,
+    "chapters": 34
+   }
+  },
+  {
+   "id": "alices-adventures-in-wonderland",
+   "label": "Alice's Adventures in Wonderland",
+   "group": "Fantasy and science fiction",
+   "author": "Lewis Carroll",
+   "description": "By Lewis Carroll. The word count is approximate.",
+   "values": {
+    "year": 1865,
+    "words": 27000,
+    "chapters": 12
+   }
+  },
+  {
+   "id": "the-war-of-the-worlds",
+   "label": "The War of the Worlds",
+   "group": "Fantasy and science fiction",
+   "author": "H. G. Wells",
+   "description": "By H. G. Wells. The word count is approximate.",
+   "values": {
+    "year": 1898,
+    "words": 60000,
+    "chapters": 27
+   }
+  }
+ ],
+ "links": [
+  {
+   "source": "sense-and-sensibility",
+   "target": "pride-and-prejudice",
+   "kind": "same author"
+  },
+  {
+   "source": "pride-and-prejudice",
+   "target": "emma",
+   "kind": "same author"
+  },
+  {
+   "source": "a-christmas-carol",
+   "target": "a-tale-of-two-cities",
+   "kind": "same author"
+  },
+  {
+   "source": "a-tale-of-two-cities",
+   "target": "great-expectations",
+   "kind": "same author"
+  },
+  {
+   "source": "the-adventures-of-tom-sawyer",
+   "target": "adventures-of-huckleberry-finn",
+   "kind": "same author"
+  },
+  {
+   "source": "frankenstein",
+   "target": "dracula",
+   "kind": "gothic monster"
+  },
+  {
+   "source": "jane-eyre",
+   "target": "wuthering-heights",
+   "kind": "Brontë sisters"
+  },
+  {
+   "source": "frankenstein",
+   "target": "the-war-of-the-worlds",
+   "kind": "science gone wrong"
+  },
+  {
+   "source": "moby-dick",
+   "target": "treasure-island",
+   "kind": "life at sea"
+  },
+  {
+   "source": "treasure-island",
+   "target": "the-adventures-of-tom-sawyer",
+   "kind": "boys on an adventure"
+  },
+  {
+   "source": "pride-and-prejudice",
+   "target": "jane-eyre",
+   "kind": "courtship and class"
+  },
+  {
+   "source": "jane-eyre",
+   "target": "great-expectations",
+   "kind": "orphan growing up"
+  },
+  {
+   "source": "great-expectations",
+   "target": "adventures-of-huckleberry-finn",
+   "kind": "boyhood and conscience"
+  },
+  {
+   "source": "dracula",
+   "target": "the-war-of-the-worlds",
+   "kind": "invasion of England"
+  },
+  {
+   "source": "alices-adventures-in-wonderland",
+   "target": "the-adventures-of-tom-sawyer",
+   "kind": "childhood"
+  }
+ ]
+}
