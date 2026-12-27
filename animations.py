@@ -461,6 +461,13 @@ ANIMATIONS_DICT = {
             'custom_meta': dict(),
             'category': 'Quantitative'
         },
+    'coverage':
+        {
+            'name': 'Coverage',
+            'data_sources': ['philpapers_coverage'],
+            'custom_meta': dict(),
+            'category': 'Quantitative'
+        },
     'cards':
         {
             'name': 'Cards',

@@ -80,6 +80,33 @@ This writes one data file each for **Force3D** (neighbours and bridges), **Multi
 - The timeline uses the first dimension with `"unit": "year"`. Items of the same group and year share a card. With `--public` it is saved in `data/infographics/`, which is deployed as a whole. Private ones never go there.
 - Optional for an item: `author`, `description` and `source`. All text is escaped before it reaches a page.
 
+## Coverage
+
+`/threejs/coverage` shows how much there is on each topic of a taxonomy. Every topic has a plot of the same size, so the empty ones stay visible. Topics are grouped into districts by their parent.
+
+- A block's height is its amount, on a square root scale: a tenth of the amount is a third of the height. Switch to the number of subtopics to see breadth, which one large collection can't inflate.
+- Click a block to split it into its parts.
+- A pale cube on a block is something unsorted that probably belongs there. A stone has no clear topic. Click one to see its closest topics, or click the name of a heap to see where the whole heap could belong. A heap that points in many directions may be a topic the taxonomy lacks.
+
+The sample is made from the PhilPapers categories with `node tools/tree-to-coverage.mjs data/philpapers.json data/philpapers_coverage.json "PhilPapers categories"`. For your own data, save a file such as `data/notes_coverage_local.json`. Git ignores it and the local server lists it under **Choose data**.
+
+```json
+{
+  "version": 1,
+  "title": "My notes",
+  "unit": "files",
+  "topics": [
+    {"id": "arts", "label": "Arts", "parent": null},
+    {"id": "arts/music", "label": "Music", "parent": "arts", "amount": 120, "parts": [{"label": "Jazz", "amount": 80}]}
+  ],
+  "suggested": [{"id": "n1", "label": "Chord charts", "topic": "arts/music"}],
+  "unplaced": [{"id": "n2", "label": "Old concert tickets", "maybe": ["arts/music"], "pile": "tickets"}],
+  "piles": [{"id": "tickets", "label": "Tickets", "amount": 1}]
+}
+```
+
+Everything except `version` and `topics` is optional.
+
 ## Navigation editor
 
 Open `/threejs/town?nav=edit&controls=walking` or substitute `farm`, `complex` or `city`. Use the editor's scene selector to keep editing as you change scenes.
