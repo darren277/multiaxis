@@ -49,6 +49,7 @@ s3-data:
 	aws s3 cp data/books_force3d.json s3://$(BUCKET_NAME)/scripts/threejs/data/books_force3d.json
 	aws s3 cp data/books_multiaxis.json s3://$(BUCKET_NAME)/scripts/threejs/data/books_multiaxis.json
 	aws s3 cp data/books_adventure.json s3://$(BUCKET_NAME)/scripts/threejs/data/books_adventure.json
+	aws s3 cp data/philpapers_coverage.json s3://$(BUCKET_NAME)/scripts/threejs/data/philpapers_coverage.json
 
 
 s3-all: s3 s3-config s3-drawing s3-data s3-textures
