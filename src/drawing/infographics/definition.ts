@@ -5,6 +5,7 @@ export type Definition = {
     layout?: 'timeline' | 'geographic' | 'hierarchy'
     id: string
     title: string
+    linkLabel?: string
     intro?: { text: string; start: string }
     axes: {
         x: Category
@@ -14,6 +15,7 @@ export type Definition = {
     entities: {
         id: string
         title: string
+        caption?: string
         parent?: string
         description: string
         coordinates: Record<string, number | string>
@@ -24,6 +26,7 @@ export type Definition = {
         kind?: 'influence' | 'comparison'
         from: string
         relation: string
+        inverse?: string
         to: string
     }[]
 }
@@ -148,6 +151,7 @@ export function compileDefinition(input: unknown, id: string) {
                 validId(e.id) &&
                 !ids.has(e.id) &&
                 text(e.title) &&
+                (e.caption === undefined || text(e.caption)) &&
                 text(e.description) &&
                 e.coordinates,
             'Invalid or repeated entity: ' + e?.id,
@@ -221,6 +225,10 @@ export function compileDefinition(input: unknown, id: string) {
     )
     const byId = new Map(items.map((i) => [i.id, i]))
     if (d.layout === 'hierarchy') {
+        check(
+            d.linkLabel === undefined || text(d.linkLabel),
+            'Invalid link label',
+        )
         // Every step toward a root strictly decreases depth, ruling out cycles.
         for (const item of items) {
             const parent = item.parent && byId.get(item.parent)
@@ -243,7 +251,9 @@ export function compileDefinition(input: unknown, id: string) {
                 ids.has(link.from) &&
                 ids.has(link.to) &&
                 link.from !== link.to &&
-                text(link.relation),
+                text(link.relation) &&
+                (link.inverse === undefined ||
+                    (d.layout === 'hierarchy' && text(link.inverse))),
             'Invalid relationship',
         )
         if (timeline)
