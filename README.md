@@ -116,6 +116,31 @@ The sample shows releases on npm, made with `node tools/npm-releases-river.mjs d
 
 Each series has one number per month from `start`, and all are equally long. `years` is optional.
 
+## Pairings
+
+`/threejs/pairings` deals one card from each of two decks and asks a question about them, to find connections you weren't looking for.
+
+- **Draw a pair** (Space or →) deals the next two, and **← Back** returns to earlier ones. No pair comes back before all have been seen.
+- **Related pairs** come from the file's `pairs`. Click it to switch to **Pure chance**, which combines any two cards.
+- **Keep** (K) saves a pair in this browser. **Kept** lists them, and copies them as Markdown for your notes.
+
+The sample pairs ideas from philosophy and psychology with everyday practices. For your own data, save a file such as `data/notes_pairings_local.json`:
+
+```json
+{
+  "version": 1,
+  "title": "Then × Now",
+  "decks": [
+    {"label": "Then", "cards": [{"title": "On Habit", "text": "A passage.", "group": "Essays", "year": 2009}]},
+    {"label": "Now", "cards": [{"title": "Morning routine", "text": "Another passage."}]}
+  ],
+  "pairs": [{"a": 0, "b": 0, "texts": ["The passages that meet", "can differ from the cards' own"]}],
+  "questions": ["Where would these two disagree?"]
+}
+```
+
+`a` and `b` are positions in the first and second deck, from 0. `texts`, `questions`, `group` and `year` are optional. Without pairs, all draws are chance.
+
 ## Coverage
 
 `/threejs/coverage` shows how much there is on each topic of a taxonomy. Every topic has a plot of the same size, so the empty ones stay visible. Topics are grouped into districts by their parent.
