@@ -1,0 +1,411 @@
+{
+  "version": 1,
+  "layout": "hierarchy",
+  "id": "anthropology",
+  "title": "Anthropology",
+  "linkLabel": "Prerequisites",
+  "intro": {
+    "start": "course-anth-101",
+    "text": "Explore a module or follow gold arrows from prerequisites to the material they prepare you for."
+  },
+  "axes": {
+    "x": {
+      "label": "Position",
+      "field": "slot",
+      "spacing": 9,
+      "values": [
+        "Slot 1",
+        "Slot 2",
+        "Slot 3",
+        "Slot 4",
+        "Slot 5"
+      ]
+    },
+    "y": {
+      "label": "Level",
+      "field": "depth",
+      "spacing": 5,
+      "origin": 0,
+      "step": 1,
+      "labels": [
+        "Curriculum",
+        "Course",
+        "Module",
+        "Lesson",
+        "Objective"
+      ]
+    },
+    "z": {
+      "label": "Module",
+      "field": "module",
+      "spacing": 50,
+      "values": [
+        "Foundations",
+        "Culture",
+        "Human biology"
+      ],
+      "colors": [
+        "#62dfcc",
+        "#93baff",
+        "#e99df3"
+      ]
+    }
+  },
+  "entities": [
+    {
+      "id": "curriculum-anthropology",
+      "title": "Anthropology",
+      "caption": "Anthropology",
+      "description": "Example curriculum.",
+      "coordinates": {
+        "slot": "Slot 3",
+        "depth": 0,
+        "module": "Foundations"
+      }
+    },
+    {
+      "id": "course-anth-101",
+      "title": "Introduction to Anthropology",
+      "caption": "ANTH 101",
+      "description": "A first survey of anthropology: its methods, cultural anthropology, and human evolution.  •  Code · ANTH 101  •  Hours · 45",
+      "coordinates": {
+        "slot": "Slot 3",
+        "depth": 1,
+        "module": "Foundations"
+      },
+      "parent": "curriculum-anthropology"
+    },
+    {
+      "id": "module-m1",
+      "title": "Module 1: Introduction to Anthropology",
+      "caption": "Foundations",
+      "description": "Module 1: Introduction to Anthropology",
+      "coordinates": {
+        "slot": "Slot 3",
+        "depth": 2,
+        "module": "Foundations"
+      },
+      "parent": "course-anth-101"
+    },
+    {
+      "id": "lesson-l1-1",
+      "title": "Lesson 1.1: What is Anthropology?",
+      "caption": "Anthropology",
+      "description": "Minutes · 60",
+      "coordinates": {
+        "slot": "Slot 2",
+        "depth": 3,
+        "module": "Foundations"
+      },
+      "parent": "module-m1"
+    },
+    {
+      "id": "objective-l1-1-a",
+      "title": "Define anthropology and its holistic, comparative approach",
+      "caption": "Define the field",
+      "description": "Bloom’s level · remember",
+      "coordinates": {
+        "slot": "Slot 1",
+        "depth": 4,
+        "module": "Foundations"
+      },
+      "parent": "lesson-l1-1"
+    },
+    {
+      "id": "objective-l1-1-b",
+      "title": "Distinguish the four subfields of anthropology",
+      "caption": "Four subfields",
+      "description": "Bloom’s level · understand",
+      "coordinates": {
+        "slot": "Slot 2",
+        "depth": 4,
+        "module": "Foundations"
+      },
+      "parent": "lesson-l1-1"
+    },
+    {
+      "id": "lesson-l1-2",
+      "title": "Lesson 1.2: History and Development of Anthropology",
+      "caption": "History",
+      "description": "Minutes · 60",
+      "coordinates": {
+        "slot": "Slot 3",
+        "depth": 3,
+        "module": "Foundations"
+      },
+      "parent": "module-m1"
+    },
+    {
+      "id": "objective-l1-2-a",
+      "title": "Summarize how anthropology moved from armchair theorizing to fieldwork",
+      "caption": "Rise of fieldwork",
+      "description": "Bloom’s level · understand",
+      "coordinates": {
+        "slot": "Slot 3",
+        "depth": 4,
+        "module": "Foundations"
+      },
+      "parent": "lesson-l1-2"
+    },
+    {
+      "id": "lesson-l1-3",
+      "title": "Lesson 1.3: Research Methods in Anthropology",
+      "caption": "Methods",
+      "description": "Minutes · 60",
+      "coordinates": {
+        "slot": "Slot 5",
+        "depth": 3,
+        "module": "Foundations"
+      },
+      "parent": "module-m1"
+    },
+    {
+      "id": "objective-l1-3-a",
+      "title": "Explain participant observation and its strengths and limits",
+      "caption": "Observation",
+      "description": "Bloom’s level · understand",
+      "coordinates": {
+        "slot": "Slot 4",
+        "depth": 4,
+        "module": "Foundations"
+      },
+      "parent": "lesson-l1-3"
+    },
+    {
+      "id": "objective-l1-3-b",
+      "title": "Design a small ethnographic observation of an everyday setting",
+      "caption": "Design a study",
+      "description": "Bloom’s level · create",
+      "coordinates": {
+        "slot": "Slot 5",
+        "depth": 4,
+        "module": "Foundations"
+      },
+      "parent": "lesson-l1-3"
+    },
+    {
+      "id": "module-m2",
+      "title": "Module 2: Cultural Anthropology - Understanding Societies and Cultures",
+      "caption": "Culture",
+      "description": "Module 2: Cultural Anthropology - Understanding Societies and Cultures",
+      "coordinates": {
+        "slot": "Slot 3",
+        "depth": 2,
+        "module": "Culture"
+      },
+      "parent": "course-anth-101"
+    },
+    {
+      "id": "lesson-l2-1",
+      "title": "Lesson 2.1: Culture and Society",
+      "caption": "Culture & society",
+      "description": "Minutes · 60",
+      "coordinates": {
+        "slot": "Slot 2",
+        "depth": 3,
+        "module": "Culture"
+      },
+      "parent": "module-m2"
+    },
+    {
+      "id": "objective-l2-1-a",
+      "title": "Explain culture as learned, shared and symbolic",
+      "caption": "Learned culture",
+      "description": "Bloom’s level · understand",
+      "coordinates": {
+        "slot": "Slot 2",
+        "depth": 4,
+        "module": "Culture"
+      },
+      "parent": "lesson-l2-1"
+    },
+    {
+      "id": "lesson-l2-2",
+      "title": "Lesson 2.2: Kinship, Family, and Social Organization",
+      "caption": "Kinship",
+      "description": "Minutes · 60",
+      "coordinates": {
+        "slot": "Slot 3",
+        "depth": 3,
+        "module": "Culture"
+      },
+      "parent": "module-m2"
+    },
+    {
+      "id": "objective-l2-2-a",
+      "title": "Compare two kinship systems using kinship diagrams",
+      "caption": "Compare systems",
+      "description": "Bloom’s level · analyze",
+      "coordinates": {
+        "slot": "Slot 3",
+        "depth": 4,
+        "module": "Culture"
+      },
+      "parent": "lesson-l2-2"
+    },
+    {
+      "id": "lesson-l2-3",
+      "title": "Lesson 2.3: Ritual, Religion, and Belief Systems",
+      "caption": "Ritual & belief",
+      "description": "Minutes · 60",
+      "coordinates": {
+        "slot": "Slot 4",
+        "depth": 3,
+        "module": "Culture"
+      },
+      "parent": "module-m2"
+    },
+    {
+      "id": "objective-l2-3-a",
+      "title": "Apply a functionalist reading to a familiar ritual",
+      "caption": "Analyze a ritual",
+      "description": "Bloom’s level · apply",
+      "coordinates": {
+        "slot": "Slot 4",
+        "depth": 4,
+        "module": "Culture"
+      },
+      "parent": "lesson-l2-3"
+    },
+    {
+      "id": "module-m3",
+      "title": "Module 3: Biological Anthropology and Human Evolution",
+      "caption": "Human biology",
+      "description": "Module 3: Biological Anthropology and Human Evolution",
+      "coordinates": {
+        "slot": "Slot 3",
+        "depth": 2,
+        "module": "Human biology"
+      },
+      "parent": "course-anth-101"
+    },
+    {
+      "id": "lesson-l3-1",
+      "title": "Lesson 3.1: Human Origins and Evolution",
+      "caption": "Human origins",
+      "description": "Minutes · 60",
+      "coordinates": {
+        "slot": "Slot 2",
+        "depth": 3,
+        "module": "Human biology"
+      },
+      "parent": "module-m3"
+    },
+    {
+      "id": "objective-l3-1-a",
+      "title": "Outline the main hominin lineages and the evidence for them",
+      "caption": "Hominin lineages",
+      "description": "Bloom’s level · understand",
+      "coordinates": {
+        "slot": "Slot 2",
+        "depth": 4,
+        "module": "Human biology"
+      },
+      "parent": "lesson-l3-1"
+    },
+    {
+      "id": "lesson-l3-2",
+      "title": "Lesson 3.2: Human Variation and Adaptation",
+      "caption": "Adaptation",
+      "description": "Minutes · 60",
+      "coordinates": {
+        "slot": "Slot 3",
+        "depth": 3,
+        "module": "Human biology"
+      },
+      "parent": "module-m3"
+    },
+    {
+      "id": "objective-l3-2-a",
+      "title": "Evaluate claims about human variation against clinal evidence",
+      "caption": "Assess variation",
+      "description": "Bloom’s level · evaluate",
+      "coordinates": {
+        "slot": "Slot 3",
+        "depth": 4,
+        "module": "Human biology"
+      },
+      "parent": "lesson-l3-2"
+    },
+    {
+      "id": "lesson-l3-3",
+      "title": "Lesson 3.3: Primatology and Human Behavior",
+      "caption": "Primatology",
+      "description": "Minutes · 60",
+      "coordinates": {
+        "slot": "Slot 4",
+        "depth": 3,
+        "module": "Human biology"
+      },
+      "parent": "module-m3"
+    },
+    {
+      "id": "objective-l3-3-a",
+      "title": "Compare social behaviour in two primate species",
+      "caption": "Compare primates",
+      "description": "Bloom’s level · analyze",
+      "coordinates": {
+        "slot": "Slot 4",
+        "depth": 4,
+        "module": "Human biology"
+      },
+      "parent": "lesson-l3-3"
+    }
+  ],
+  "links": [
+    {
+      "from": "lesson-l1-1",
+      "to": "lesson-l1-2",
+      "relation": "Prerequisite for",
+      "inverse": "Requires"
+    },
+    {
+      "from": "lesson-l1-2",
+      "to": "lesson-l1-3",
+      "relation": "Prerequisite for",
+      "inverse": "Requires"
+    },
+    {
+      "from": "objective-l1-3-a",
+      "to": "objective-l1-3-b",
+      "relation": "Prerequisite for",
+      "inverse": "Requires"
+    },
+    {
+      "from": "module-m1",
+      "to": "module-m2",
+      "relation": "Prerequisite for",
+      "inverse": "Requires"
+    },
+    {
+      "from": "lesson-l2-1",
+      "to": "lesson-l2-2",
+      "relation": "Prerequisite for",
+      "inverse": "Requires"
+    },
+    {
+      "from": "lesson-l2-2",
+      "to": "lesson-l2-3",
+      "relation": "Prerequisite for",
+      "inverse": "Requires"
+    },
+    {
+      "from": "module-m1",
+      "to": "module-m3",
+      "relation": "Prerequisite for",
+      "inverse": "Requires"
+    },
+    {
+      "from": "lesson-l3-1",
+      "to": "lesson-l3-2",
+      "relation": "Prerequisite for",
+      "inverse": "Requires"
+    },
+    {
+      "from": "lesson-l3-2",
+      "to": "lesson-l3-3",
+      "relation": "Prerequisite for",
+      "inverse": "Requires"
+    }
+  ]
+}
