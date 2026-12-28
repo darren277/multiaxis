@@ -54,6 +54,7 @@ s3-data:
 	aws s3 cp data/npm_river.json s3://$(BUCKET_NAME)/scripts/threejs/data/npm_river.json
 	aws s3 cp data/ideas_pairings.json s3://$(BUCKET_NAME)/scripts/threejs/data/ideas_pairings.json
 	aws s3 cp data/python_outliers.json s3://$(BUCKET_NAME)/scripts/threejs/data/python_outliers.json
+	aws s3 cp data/npm_city.json s3://$(BUCKET_NAME)/scripts/threejs/data/npm_city.json
 
 s3-all: s3 s3-config s3-drawing s3-data s3-textures
 
