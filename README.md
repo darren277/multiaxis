@@ -89,6 +89,33 @@ This writes one data file each for **Force3D** (neighbours and bridges), **Multi
 - Search lights up every item whose title contains the words.
 - A flat picture of many-sided data always loses something. If the map has `"layouts": {"similarity": {"kept": 0.6, "positions": {"a": [1.5, 2]}}}`, those positions are used, and `kept` tells how many of the closest relatives are still neighbours. The lines always show the real ones. Without positions, the scene arranges the items by their links.
 
+## River
+
+`/threejs/river` shows how much attention topics got over the years. Every topic is a stream that widens and narrows. Streams of one branch lie together and share a colour.
+
+- Click a branch to see its topics on their own, and click a topic for the details of that year. **Whole river** goes back.
+- **Amount** shows how much there was. **Share** gives every month the same width, so that quiet periods can be compared with busy ones. A nearly empty month stays narrow.
+- The width is the amount per year, smoothed over about a year. Tooltips and details give the real count of a calendar year.
+
+The sample shows releases on npm, made with `node tools/npm-releases-river.mjs data/npm_river.json 2024-12`. For your own data, save a file such as `data/notes_river_local.json`:
+
+```json
+{
+  "version": 1,
+  "title": "What I read",
+  "start": "2015-01",
+  "measures": [{"id": "days", "label": "Days with something read"}],
+  "topics": [
+    {"id": "arts", "label": "Arts", "parent": null},
+    {"id": "arts/music", "label": "Music", "parent": "arts",
+     "series": {"days": [0, 2, 5]},
+     "years": {"2015": [{"label": "Jazz", "days": 6}]}}
+  ]
+}
+```
+
+Each series has one number per month from `start`, and all are equally long. `years` is optional.
+
 ## Coverage
 
 `/threejs/coverage` shows how much there is on each topic of a taxonomy. Every topic has a plot of the same size, so the empty ones stay visible. Topics are grouped into districts by their parent.
