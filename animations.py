@@ -468,6 +468,13 @@ ANIMATIONS_DICT = {
             'custom_meta': dict(),
             'category': 'Quantitative'
         },
+    'river':
+        {
+            'name': 'River',
+            'data_sources': ['npm_river'],
+            'custom_meta': dict(),
+            'category': 'Quantitative'
+        },
     'coverage':
         {
             'name': 'Coverage',
