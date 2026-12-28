@@ -90,6 +90,10 @@ const THREEJS_DRAWINGS = {
         ),
     river: () =>
         import('./drawing/river/drawRiver.js').then((m) => m.riverDrawing),
+    pairings: () =>
+        import('./drawing/pairings/drawPairings.js').then(
+            (m) => m.pairingsDrawing,
+        ),
     figure: () =>
         import('./drawing/figure/drawFigure.js').then((m) => m.figureDrawing),
 }

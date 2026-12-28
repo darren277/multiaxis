@@ -475,6 +475,13 @@ ANIMATIONS_DICT = {
             'custom_meta': dict(),
             'category': 'Quantitative'
         },
+    'pairings':
+        {
+            'name': 'Pairings',
+            'data_sources': ['ideas_pairings'],
+            'custom_meta': dict(),
+            'category': 'Special'
+        },
     'coverage':
         {
             'name': 'Coverage',
