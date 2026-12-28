@@ -88,6 +88,8 @@ const THREEJS_DRAWINGS = {
         import('./drawing/conceptmap/drawConceptMap.js').then(
             (m) => m.conceptMapDrawing,
         ),
+    river: () =>
+        import('./drawing/river/drawRiver.js').then((m) => m.riverDrawing),
     figure: () =>
         import('./drawing/figure/drawFigure.js').then((m) => m.figureDrawing),
 }
