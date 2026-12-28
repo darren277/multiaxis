@@ -172,6 +172,35 @@ The sample compares the modules of Python's standard library by their documentat
 
 `near` is how much an item is like its closest others, from 0 to 1. Only outliers have a `kind`. `relatives` are other items of the file, and `company` is anything outside it.
 
+## DataCity
+
+`/threejs/datacity` shows a collection as a city that grew over the years. It is generated from the data. Districts and blocks are your own groups, and every building holds a number of things.
+
+- Drag the slider or press ▶ to watch the city grow. Below it are the buildings that grew most in that year. Click one to go there.
+- Taller and wider buildings hold more. Heights are compressed, so ten times as much is a little over twice as tall.
+- **Lit windows** are the share that was added in the last three years. A dark building hasn't been added to since.
+- Click a building for its history and some of its contents. **Walk to this building** puts you at its door, and **Walk** at the largest one. While walking, Q and E change the year, and a click shows the building in front of you.
+
+The sample shows npm: a block per library and a building per major version, which grows with every release. It is made with `node tools/npm-releases-city.mjs data/npm_city.json 2024`. For your own data, save a file such as `data/notes_datacity_local.json`:
+
+```json
+{
+  "version": 1,
+  "title": "My notes",
+  "unit": "notes",
+  "start": 2019,
+  "end": 2021,
+  "districts": [{"id": "arts", "label": "Arts"}],
+  "blocks": [{"id": "music", "label": "Music", "district": "arts"}],
+  "buildings": [
+    {"id": "jazz", "label": "Jazz", "block": "music", "amounts": [3, 0, 12],
+     "examples": [{"label": "Kind of Blue", "year": 2019}]}
+  ]
+}
+```
+
+`amounts` has one number per year, from `start` to `end`: what was added in that year. `examples` is optional.
+
 ## Coverage
 
 `/threejs/coverage` shows how much there is on each topic of a taxonomy. Every topic has a plot of the same size, so the empty ones stay visible. Topics are grouped into districts by their parent.

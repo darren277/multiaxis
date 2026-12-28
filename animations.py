@@ -489,6 +489,14 @@ ANIMATIONS_DICT = {
             'custom_meta': dict(),
             'category': 'Quantitative'
         },
+    'datacity':
+        {
+            'name': 'DataCity',
+            'walking_controls': True,
+            'data_sources': ['npm_city'],
+            'custom_meta': dict(),
+            'category': 'World Building'
+        },
     'coverage':
         {
             'name': 'Coverage',

@@ -98,6 +98,10 @@ const THREEJS_DRAWINGS = {
         import('./drawing/outliers/drawOutliers.js').then(
             (m) => m.outliersDrawing,
         ),
+    datacity: () =>
+        import('./drawing/datacity/drawDataCity.js').then(
+            (m) => m.dataCityDrawing,
+        ),
     figure: () =>
         import('./drawing/figure/drawFigure.js').then((m) => m.figureDrawing),
 }
