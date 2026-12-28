@@ -141,6 +141,37 @@ The sample pairs ideas from philosophy and psychology with everyday practices. F
 
 `a` and `b` are positions in the first and second deck, from 0. `texts`, `questions`, `group` and `year` are optional. Without pairs, all draws are chance.
 
+## Outliers
+
+`/threejs/outliers` shows which items of a collection are least like the others. The crowd lies in the middle, and the further out something is, the less it has in common with the rest. Directions are groups.
+
+- The lanterns are the outliers, coloured by what is known about them. Click a kind in the list to see only those.
+- Click a lantern, or its name in the list, for the details and lines to its closest relatives. Those may be on the other side, since only the distance from the middle has a meaning.
+- Names that would cover a lonelier one are hidden. Zoom in to see them.
+
+The sample compares the modules of Python's standard library by their documentation. It is made with `python tools/python_modules_outliers.py data/python_outliers.json`. For your own data, save a file such as `data/notes_outliers_local.json`:
+
+```json
+{
+  "version": 1,
+  "title": "My notes",
+  "kinds": [
+    {"id": "alone", "label": "Alone", "note": "Nothing like it anywhere.", "color": "#ff9f43"},
+    {"id": "elsewhere", "label": "Company elsewhere"}
+  ],
+  "groups": [{"id": "essays", "label": "Essays"}],
+  "items": [
+    {"id": "a", "label": "On Walking", "group": "essays", "near": 0.7},
+    {"id": "b", "label": "Making Jam", "group": "essays", "year": 2009, "near": 0.3, "kind": "elsewhere",
+     "text": "A passage.",
+     "relatives": [{"item": "a", "weight": 0.35}],
+     "company": [{"label": "Preserving fruit", "place": "Cooking", "weight": 0.6}]}
+  ]
+}
+```
+
+`near` is how much an item is like its closest others, from 0 to 1. Only outliers have a `kind`. `relatives` are other items of the file, and `company` is anything outside it.
+
 ## Coverage
 
 `/threejs/coverage` shows how much there is on each topic of a taxonomy. Every topic has a plot of the same size, so the empty ones stay visible. Topics are grouped into districts by their parent.
