@@ -94,6 +94,10 @@ const THREEJS_DRAWINGS = {
         import('./drawing/pairings/drawPairings.js').then(
             (m) => m.pairingsDrawing,
         ),
+    outliers: () =>
+        import('./drawing/outliers/drawOutliers.js').then(
+            (m) => m.outliersDrawing,
+        ),
     figure: () =>
         import('./drawing/figure/drawFigure.js').then((m) => m.figureDrawing),
 }

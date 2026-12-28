@@ -482,6 +482,13 @@ ANIMATIONS_DICT = {
             'custom_meta': dict(),
             'category': 'Special'
         },
+    'outliers':
+        {
+            'name': 'Outliers',
+            'data_sources': ['python_outliers'],
+            'custom_meta': dict(),
+            'category': 'Quantitative'
+        },
     'coverage':
         {
             'name': 'Coverage',
