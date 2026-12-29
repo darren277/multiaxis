@@ -1,0 +1,1469 @@
+{
+ "version": 1,
+ "title": "Python's standard library",
+ "kinds": [
+  {
+   "id": "alone",
+   "label": "Alone",
+   "note": "Hardly shares its words with any other module."
+  },
+  {
+   "id": "elsewhere",
+   "label": "Company elsewhere",
+   "note": "Its closest relative is in another group.",
+   "color": "#56b4e9"
+  }
+ ],
+ "groups": [
+  {
+   "id": "Text",
+   "label": "Text"
+  },
+  {
+   "id": "Data types",
+   "label": "Data types"
+  },
+  {
+   "id": "Numbers",
+   "label": "Numbers"
+  },
+  {
+   "id": "Functions",
+   "label": "Functions"
+  },
+  {
+   "id": "Files",
+   "label": "Files"
+  },
+  {
+   "id": "Storing data",
+   "label": "Storing data"
+  },
+  {
+   "id": "Compression",
+   "label": "Compression"
+  },
+  {
+   "id": "Security",
+   "label": "Security"
+  },
+  {
+   "id": "Running at once",
+   "label": "Running at once"
+  },
+  {
+   "id": "Internet",
+   "label": "Internet"
+  },
+  {
+   "id": "Programs",
+   "label": "Programs"
+  },
+  {
+   "id": "Development",
+   "label": "Development"
+  },
+  {
+   "id": "Python itself",
+   "label": "Python itself"
+  },
+  {
+   "id": "Just for fun",
+   "label": "Just for fun"
+  }
+ ],
+ "items": [
+  {
+   "id": "string",
+   "label": "string",
+   "group": "Text",
+   "near": 0.22
+  },
+  {
+   "id": "re",
+   "label": "re",
+   "group": "Text",
+   "near": 0.272
+  },
+  {
+   "id": "difflib",
+   "label": "difflib",
+   "group": "Text",
+   "near": 0.151
+  },
+  {
+   "id": "textwrap",
+   "label": "textwrap",
+   "group": "Text",
+   "near": 0.09,
+   "kind": "alone",
+   "text": "Text wrapping and filling.",
+   "relatives": [
+    {
+     "item": "re",
+     "weight": 0.094
+    },
+    {
+     "item": "unittest",
+     "weight": 0.09
+    },
+    {
+     "item": "pydoc",
+     "weight": 0.087
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "unicodedata",
+   "label": "unicodedata",
+   "group": "Text",
+   "near": 0.19
+  },
+  {
+   "id": "stringprep",
+   "label": "stringprep",
+   "group": "Text",
+   "near": 0.145
+  },
+  {
+   "id": "codecs",
+   "label": "codecs",
+   "group": "Text",
+   "near": 0.165
+  },
+  {
+   "id": "gettext",
+   "label": "gettext",
+   "group": "Text",
+   "near": 0.119,
+   "kind": "alone",
+   "text": "Internationalization and localization support.",
+   "relatives": [
+    {
+     "item": "locale",
+     "weight": 0.167
+    },
+    {
+     "item": "pdb",
+     "weight": 0.097
+    },
+    {
+     "item": "fnmatch",
+     "weight": 0.092
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "locale",
+   "label": "locale",
+   "group": "Text",
+   "near": 0.136,
+   "kind": "alone",
+   "text": "Locale support module.",
+   "relatives": [
+    {
+     "item": "gettext",
+     "weight": 0.167
+    },
+    {
+     "item": "socket",
+     "weight": 0.125
+    },
+    {
+     "item": "calendar",
+     "weight": 0.117
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "datetime",
+   "label": "datetime",
+   "group": "Data types",
+   "near": 0.316
+  },
+  {
+   "id": "zoneinfo",
+   "label": "zoneinfo",
+   "group": "Data types",
+   "near": 0.178
+  },
+  {
+   "id": "calendar",
+   "label": "calendar",
+   "group": "Data types",
+   "near": 0.228
+  },
+  {
+   "id": "collections",
+   "label": "collections",
+   "group": "Data types",
+   "near": 0.149
+  },
+  {
+   "id": "heapq",
+   "label": "heapq",
+   "group": "Data types",
+   "near": 0.184
+  },
+  {
+   "id": "bisect",
+   "label": "bisect",
+   "group": "Data types",
+   "near": 0.179
+  },
+  {
+   "id": "array",
+   "label": "array",
+   "group": "Data types",
+   "near": 0.159
+  },
+  {
+   "id": "weakref",
+   "label": "weakref",
+   "group": "Data types",
+   "near": 0.126,
+   "kind": "elsewhere",
+   "text": "Weak reference support for Python.",
+   "relatives": [
+    {
+     "item": "builtins",
+     "weight": 0.144
+    },
+    {
+     "item": "collections",
+     "weight": 0.117
+    },
+    {
+     "item": "html.parser",
+     "weight": 0.117
+    }
+   ],
+   "company": [
+    {
+     "label": "builtins",
+     "place": "Python itself",
+     "weight": 0.144
+    }
+   ]
+  },
+  {
+   "id": "types",
+   "label": "types",
+   "group": "Data types",
+   "near": 0.126,
+   "kind": "alone",
+   "text": "Define names for built-in types that aren't directly accessible as a builtin.",
+   "relatives": [
+    {
+     "item": "enum",
+     "weight": 0.136
+    },
+    {
+     "item": "inspect",
+     "weight": 0.124
+    },
+    {
+     "item": "dataclasses",
+     "weight": 0.119
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "copy",
+   "label": "copy",
+   "group": "Data types",
+   "near": 0.142
+  },
+  {
+   "id": "pprint",
+   "label": "pprint",
+   "group": "Data types",
+   "near": 0.172
+  },
+  {
+   "id": "reprlib",
+   "label": "reprlib",
+   "group": "Data types",
+   "near": 0.177
+  },
+  {
+   "id": "enum",
+   "label": "enum",
+   "group": "Data types",
+   "near": 0.133,
+   "kind": "alone",
+   "relatives": [
+    {
+     "item": "reprlib",
+     "weight": 0.143
+    },
+    {
+     "item": "types",
+     "weight": 0.136
+    },
+    {
+     "item": "calendar",
+     "weight": 0.12
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "struct",
+   "label": "struct",
+   "group": "Data types",
+   "near": 0.19
+  },
+  {
+   "id": "numbers",
+   "label": "numbers",
+   "group": "Numbers",
+   "near": 0.165
+  },
+  {
+   "id": "math",
+   "label": "math",
+   "group": "Numbers",
+   "near": 0.291
+  },
+  {
+   "id": "cmath",
+   "label": "cmath",
+   "group": "Numbers",
+   "near": 0.289
+  },
+  {
+   "id": "decimal",
+   "label": "decimal",
+   "group": "Numbers",
+   "near": 0.149
+  },
+  {
+   "id": "random",
+   "label": "random",
+   "group": "Numbers",
+   "near": 0.195
+  },
+  {
+   "id": "statistics",
+   "label": "statistics",
+   "group": "Numbers",
+   "near": 0.173
+  },
+  {
+   "id": "colorsys",
+   "label": "colorsys",
+   "group": "Numbers",
+   "near": 0.144
+  },
+  {
+   "id": "itertools",
+   "label": "itertools",
+   "group": "Functions",
+   "near": 0.17
+  },
+  {
+   "id": "functools",
+   "label": "functools",
+   "group": "Functions",
+   "near": 0.156
+  },
+  {
+   "id": "operator",
+   "label": "operator",
+   "group": "Functions",
+   "near": 0.115,
+   "kind": "alone",
+   "text": "Operator interface.",
+   "relatives": [
+    {
+     "item": "ast",
+     "weight": 0.129
+    },
+    {
+     "item": "bisect",
+     "weight": 0.117
+    },
+    {
+     "item": "re",
+     "weight": 0.098
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "contextlib",
+   "label": "contextlib",
+   "group": "Functions",
+   "near": 0.191
+  },
+  {
+   "id": "abc",
+   "label": "abc",
+   "group": "Functions",
+   "near": 0.183
+  },
+  {
+   "id": "dataclasses",
+   "label": "dataclasses",
+   "group": "Functions",
+   "near": 0.115,
+   "kind": "alone",
+   "relatives": [
+    {
+     "item": "types",
+     "weight": 0.119
+    },
+    {
+     "item": "collections",
+     "weight": 0.119
+    },
+    {
+     "item": "csv",
+     "weight": 0.108
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "pathlib",
+   "label": "pathlib",
+   "group": "Files",
+   "near": 0.136,
+   "kind": "alone",
+   "text": "Object-oriented filesystem paths.",
+   "relatives": [
+    {
+     "item": "os",
+     "weight": 0.17
+    },
+    {
+     "item": "concurrent.futures",
+     "weight": 0.128
+    },
+    {
+     "item": "platform",
+     "weight": 0.111
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "os",
+   "label": "os",
+   "group": "Files",
+   "near": 0.161
+  },
+  {
+   "id": "stat",
+   "label": "stat",
+   "group": "Files",
+   "near": 0.122,
+   "kind": "alone",
+   "text": "Constants/functions for interpreting results of os.stat() and os.lstat().",
+   "relatives": [
+    {
+     "item": "os",
+     "weight": 0.165
+    },
+    {
+     "item": "builtins",
+     "weight": 0.106
+    },
+    {
+     "item": "struct",
+     "weight": 0.096
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "filecmp",
+   "label": "filecmp",
+   "group": "Files",
+   "near": 0.154
+  },
+  {
+   "id": "tempfile",
+   "label": "tempfile",
+   "group": "Files",
+   "near": 0.162
+  },
+  {
+   "id": "glob",
+   "label": "glob",
+   "group": "Files",
+   "near": 0.287
+  },
+  {
+   "id": "fnmatch",
+   "label": "fnmatch",
+   "group": "Files",
+   "near": 0.323
+  },
+  {
+   "id": "linecache",
+   "label": "linecache",
+   "group": "Files",
+   "near": 0.17
+  },
+  {
+   "id": "shutil",
+   "label": "shutil",
+   "group": "Files",
+   "near": 0.186
+  },
+  {
+   "id": "fileinput",
+   "label": "fileinput",
+   "group": "Files",
+   "near": 0.177
+  },
+  {
+   "id": "io",
+   "label": "io",
+   "group": "Files",
+   "near": 0.17
+  },
+  {
+   "id": "pickle",
+   "label": "pickle",
+   "group": "Storing data",
+   "near": 0.207
+  },
+  {
+   "id": "copyreg",
+   "label": "copyreg",
+   "group": "Storing data",
+   "near": 0.188
+  },
+  {
+   "id": "shelve",
+   "label": "shelve",
+   "group": "Storing data",
+   "near": 0.233
+  },
+  {
+   "id": "marshal",
+   "label": "marshal",
+   "group": "Storing data",
+   "near": 0.204
+  },
+  {
+   "id": "dbm",
+   "label": "dbm",
+   "group": "Storing data",
+   "near": 0.22
+  },
+  {
+   "id": "sqlite3",
+   "label": "sqlite3",
+   "group": "Storing data",
+   "near": 0.156
+  },
+  {
+   "id": "csv",
+   "label": "csv",
+   "group": "Storing data",
+   "near": 0.124,
+   "kind": "elsewhere",
+   "text": "CSV parsing and writing.",
+   "relatives": [
+    {
+     "item": "urllib.parse",
+     "weight": 0.143
+    },
+    {
+     "item": "configparser",
+     "weight": 0.115
+    },
+    {
+     "item": "io",
+     "weight": 0.115
+    }
+   ],
+   "company": [
+    {
+     "label": "urllib.parse",
+     "place": "Internet",
+     "weight": 0.143
+    }
+   ]
+  },
+  {
+   "id": "configparser",
+   "label": "configparser",
+   "group": "Storing data",
+   "near": 0.205
+  },
+  {
+   "id": "plistlib",
+   "label": "plistlib",
+   "group": "Storing data",
+   "near": 0.238
+  },
+  {
+   "id": "json",
+   "label": "json",
+   "group": "Storing data",
+   "near": 0.199
+  },
+  {
+   "id": "zlib",
+   "label": "zlib",
+   "group": "Compression",
+   "near": 0.302
+  },
+  {
+   "id": "gzip",
+   "label": "gzip",
+   "group": "Compression",
+   "near": 0.318
+  },
+  {
+   "id": "bz2",
+   "label": "bz2",
+   "group": "Compression",
+   "near": 0.502
+  },
+  {
+   "id": "lzma",
+   "label": "lzma",
+   "group": "Compression",
+   "near": 0.482
+  },
+  {
+   "id": "zipfile",
+   "label": "zipfile",
+   "group": "Compression",
+   "near": 0.213
+  },
+  {
+   "id": "tarfile",
+   "label": "tarfile",
+   "group": "Compression",
+   "near": 0.185
+  },
+  {
+   "id": "hashlib",
+   "label": "hashlib",
+   "group": "Security",
+   "near": 0.157
+  },
+  {
+   "id": "hmac",
+   "label": "hmac",
+   "group": "Security",
+   "near": 0.105,
+   "kind": "alone",
+   "text": "HMAC (Keyed-Hashing for Message Authentication) module.",
+   "relatives": [
+    {
+     "item": "hashlib",
+     "weight": 0.137
+    },
+    {
+     "item": "smtplib",
+     "weight": 0.095
+    },
+    {
+     "item": "urllib.request",
+     "weight": 0.081
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "secrets",
+   "label": "secrets",
+   "group": "Security",
+   "near": 0.17
+  },
+  {
+   "id": "getpass",
+   "label": "getpass",
+   "group": "Security",
+   "near": 0.084,
+   "kind": "alone",
+   "text": "Utilities to get a password and/or the current user name.",
+   "relatives": [
+    {
+     "item": "curses",
+     "weight": 0.092
+    },
+    {
+     "item": "site",
+     "weight": 0.08
+    },
+    {
+     "item": "hashlib",
+     "weight": 0.08
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "threading",
+   "label": "threading",
+   "group": "Running at once",
+   "near": 0.172
+  },
+  {
+   "id": "multiprocessing",
+   "label": "multiprocessing",
+   "group": "Running at once",
+   "near": 0.236
+  },
+  {
+   "id": "concurrent.futures",
+   "label": "concurrent.futures",
+   "group": "Running at once",
+   "near": 0.183
+  },
+  {
+   "id": "subprocess",
+   "label": "subprocess",
+   "group": "Running at once",
+   "near": 0.196
+  },
+  {
+   "id": "sched",
+   "label": "sched",
+   "group": "Running at once",
+   "near": 0.168
+  },
+  {
+   "id": "queue",
+   "label": "queue",
+   "group": "Running at once",
+   "near": 0.189
+  },
+  {
+   "id": "asyncio",
+   "label": "asyncio",
+   "group": "Running at once",
+   "near": 0.275
+  },
+  {
+   "id": "signal",
+   "label": "signal",
+   "group": "Running at once",
+   "near": 0.19
+  },
+  {
+   "id": "socket",
+   "label": "socket",
+   "group": "Internet",
+   "near": 0.234
+  },
+  {
+   "id": "ssl",
+   "label": "ssl",
+   "group": "Internet",
+   "near": 0.201
+  },
+  {
+   "id": "select",
+   "label": "select",
+   "group": "Internet",
+   "near": 0.167
+  },
+  {
+   "id": "selectors",
+   "label": "selectors",
+   "group": "Internet",
+   "near": 0.128,
+   "kind": "alone",
+   "text": "Selectors module.",
+   "relatives": [
+    {
+     "item": "select",
+     "weight": 0.215
+    },
+    {
+     "item": "xml.dom",
+     "weight": 0.084
+    },
+    {
+     "item": "itertools",
+     "weight": 0.084
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "email",
+   "label": "email",
+   "group": "Internet",
+   "near": 0.148
+  },
+  {
+   "id": "mimetypes",
+   "label": "mimetypes",
+   "group": "Internet",
+   "near": 0.148
+  },
+  {
+   "id": "base64",
+   "label": "base64",
+   "group": "Internet",
+   "near": 0.251
+  },
+  {
+   "id": "binascii",
+   "label": "binascii",
+   "group": "Internet",
+   "near": 0.296
+  },
+  {
+   "id": "quopri",
+   "label": "quopri",
+   "group": "Internet",
+   "near": 0.251
+  },
+  {
+   "id": "html",
+   "label": "html",
+   "group": "Internet",
+   "near": 0.364
+  },
+  {
+   "id": "html.parser",
+   "label": "html.parser",
+   "group": "Internet",
+   "near": 0.359
+  },
+  {
+   "id": "xml.etree.ElementTree",
+   "label": "xml.etree.ElementTree",
+   "group": "Internet",
+   "near": 0.2
+  },
+  {
+   "id": "xml.dom",
+   "label": "xml.dom",
+   "group": "Internet",
+   "near": 0.203
+  },
+  {
+   "id": "xml.sax",
+   "label": "xml.sax",
+   "group": "Internet",
+   "near": 0.213
+  },
+  {
+   "id": "webbrowser",
+   "label": "webbrowser",
+   "group": "Internet",
+   "near": 0.133,
+   "kind": "elsewhere",
+   "text": "Interfaces for launching and remotely controlling web browsers.",
+   "relatives": [
+    {
+     "item": "pydoc",
+     "weight": 0.197
+    },
+    {
+     "item": "http.client",
+     "weight": 0.114
+    },
+    {
+     "item": "threading",
+     "weight": 0.087
+    }
+   ],
+   "company": [
+    {
+     "label": "pydoc",
+     "place": "Development",
+     "weight": 0.197
+    }
+   ]
+  },
+  {
+   "id": "wsgiref",
+   "label": "wsgiref",
+   "group": "Internet",
+   "near": 0.156
+  },
+  {
+   "id": "urllib.request",
+   "label": "urllib.request",
+   "group": "Internet",
+   "near": 0.318
+  },
+  {
+   "id": "urllib.parse",
+   "label": "urllib.parse",
+   "group": "Internet",
+   "near": 0.285
+  },
+  {
+   "id": "http.client",
+   "label": "http.client",
+   "group": "Internet",
+   "near": 0.192
+  },
+  {
+   "id": "http.server",
+   "label": "http.server",
+   "group": "Internet",
+   "near": 0.209
+  },
+  {
+   "id": "http.cookies",
+   "label": "http.cookies",
+   "group": "Internet",
+   "near": 0.136,
+   "kind": "elsewhere",
+   "text": "Here's a sample session to show how to use this module. At the moment, this is the only documentation.",
+   "relatives": [
+    {
+     "item": "pydoc",
+     "weight": 0.147
+    },
+    {
+     "item": "sys",
+     "weight": 0.134
+    },
+    {
+     "item": "plistlib",
+     "weight": 0.127
+    }
+   ],
+   "company": [
+    {
+     "label": "pydoc",
+     "place": "Development",
+     "weight": 0.147
+    }
+   ]
+  },
+  {
+   "id": "ftplib",
+   "label": "ftplib",
+   "group": "Internet",
+   "near": 0.219
+  },
+  {
+   "id": "poplib",
+   "label": "poplib",
+   "group": "Internet",
+   "near": 0.208
+  },
+  {
+   "id": "imaplib",
+   "label": "imaplib",
+   "group": "Internet",
+   "near": 0.212
+  },
+  {
+   "id": "smtplib",
+   "label": "smtplib",
+   "group": "Internet",
+   "near": 0.23
+  },
+  {
+   "id": "uuid",
+   "label": "uuid",
+   "group": "Internet",
+   "near": 0.193
+  },
+  {
+   "id": "socketserver",
+   "label": "socketserver",
+   "group": "Internet",
+   "near": 0.223
+  },
+  {
+   "id": "xmlrpc.client",
+   "label": "xmlrpc.client",
+   "group": "Internet",
+   "near": 0.198
+  },
+  {
+   "id": "ipaddress",
+   "label": "ipaddress",
+   "group": "Internet",
+   "near": 0.202
+  },
+  {
+   "id": "argparse",
+   "label": "argparse",
+   "group": "Programs",
+   "near": 0.221
+  },
+  {
+   "id": "optparse",
+   "label": "optparse",
+   "group": "Programs",
+   "near": 0.326
+  },
+  {
+   "id": "getopt",
+   "label": "getopt",
+   "group": "Programs",
+   "near": 0.231
+  },
+  {
+   "id": "logging",
+   "label": "logging",
+   "group": "Programs",
+   "near": 0.176
+  },
+  {
+   "id": "cmd",
+   "label": "cmd",
+   "group": "Programs",
+   "near": 0.122,
+   "kind": "alone",
+   "text": "A generic class to build line-oriented command interpreters.",
+   "relatives": [
+    {
+     "item": "code",
+     "weight": 0.127
+    },
+    {
+     "item": "re",
+     "weight": 0.12
+    },
+    {
+     "item": "shlex",
+     "weight": 0.12
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "shlex",
+   "label": "shlex",
+   "group": "Programs",
+   "near": 0.133,
+   "kind": "elsewhere",
+   "text": "A lexical analyzer class for simple shell-like syntaxes.",
+   "relatives": [
+    {
+     "item": "subprocess",
+     "weight": 0.158
+    },
+    {
+     "item": "fnmatch",
+     "weight": 0.122
+    },
+    {
+     "item": "cmd",
+     "weight": 0.12
+    }
+   ],
+   "company": [
+    {
+     "label": "subprocess",
+     "place": "Running at once",
+     "weight": 0.158
+    }
+   ]
+  },
+  {
+   "id": "curses",
+   "label": "curses",
+   "group": "Programs",
+   "near": 0.169
+  },
+  {
+   "id": "platform",
+   "label": "platform",
+   "group": "Programs",
+   "near": 0.132,
+   "kind": "elsewhere",
+   "text": "This module tries to retrieve as much platform-identifying data as possible. It makes this information available via function APIs.",
+   "relatives": [
+    {
+     "item": "sys",
+     "weight": 0.143
+    },
+    {
+     "item": "email",
+     "weight": 0.131
+    },
+    {
+     "item": "os",
+     "weight": 0.122
+    }
+   ],
+   "company": [
+    {
+     "label": "sys",
+     "place": "Python itself",
+     "weight": 0.143
+    }
+   ]
+  },
+  {
+   "id": "errno",
+   "label": "errno",
+   "group": "Programs",
+   "near": 0.12,
+   "kind": "alone",
+   "text": "This module makes available standard errno system symbols.",
+   "relatives": [
+    {
+     "item": "unicodedata",
+     "weight": 0.128
+    },
+    {
+     "item": "keyword",
+     "weight": 0.126
+    },
+    {
+     "item": "mimetypes",
+     "weight": 0.107
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "ctypes",
+   "label": "ctypes",
+   "group": "Programs",
+   "near": 0.22
+  },
+  {
+   "id": "time",
+   "label": "time",
+   "group": "Programs",
+   "near": 0.299
+  },
+  {
+   "id": "typing",
+   "label": "typing",
+   "group": "Development",
+   "near": 0.18
+  },
+  {
+   "id": "pydoc",
+   "label": "pydoc",
+   "group": "Development",
+   "near": 0.179
+  },
+  {
+   "id": "doctest",
+   "label": "doctest",
+   "group": "Development",
+   "near": 0.18
+  },
+  {
+   "id": "unittest",
+   "label": "unittest",
+   "group": "Development",
+   "near": 0.176
+  },
+  {
+   "id": "bdb",
+   "label": "bdb",
+   "group": "Development",
+   "near": 0.157
+  },
+  {
+   "id": "faulthandler",
+   "label": "faulthandler",
+   "group": "Development",
+   "near": 0.209
+  },
+  {
+   "id": "pdb",
+   "label": "pdb",
+   "group": "Development",
+   "near": 0.239
+  },
+  {
+   "id": "timeit",
+   "label": "timeit",
+   "group": "Development",
+   "near": 0.164
+  },
+  {
+   "id": "trace",
+   "label": "trace",
+   "group": "Development",
+   "near": 0.163
+  },
+  {
+   "id": "tracemalloc",
+   "label": "tracemalloc",
+   "group": "Development",
+   "near": 0.198
+  },
+  {
+   "id": "venv",
+   "label": "venv",
+   "group": "Development",
+   "near": 0.102,
+   "kind": "alone",
+   "text": "Virtual environment (venv) package for Python. Based on PEP 405.",
+   "relatives": [
+    {
+     "item": "curses",
+     "weight": 0.124
+    },
+    {
+     "item": "signal",
+     "weight": 0.104
+    },
+    {
+     "item": "os",
+     "weight": 0.077
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "cProfile",
+   "label": "cProfile",
+   "group": "Development",
+   "near": 0.145
+  },
+  {
+   "id": "pstats",
+   "label": "pstats",
+   "group": "Development",
+   "near": 0.137
+  },
+  {
+   "id": "sys",
+   "label": "sys",
+   "group": "Python itself",
+   "near": 0.191
+  },
+  {
+   "id": "sysconfig",
+   "label": "sysconfig",
+   "group": "Python itself",
+   "near": 0.159
+  },
+  {
+   "id": "builtins",
+   "label": "builtins",
+   "group": "Python itself",
+   "near": 0.222
+  },
+  {
+   "id": "warnings",
+   "label": "warnings",
+   "group": "Python itself",
+   "near": 0.132,
+   "kind": "elsewhere",
+   "text": "Python part of the warnings subsystem.",
+   "relatives": [
+    {
+     "item": "bisect",
+     "weight": 0.151
+    },
+    {
+     "item": "decimal",
+     "weight": 0.124
+    },
+    {
+     "item": "zoneinfo",
+     "weight": 0.12
+    }
+   ],
+   "company": [
+    {
+     "label": "bisect",
+     "place": "Data types",
+     "weight": 0.151
+    }
+   ]
+  },
+  {
+   "id": "atexit",
+   "label": "atexit",
+   "group": "Python itself",
+   "near": 0.201
+  },
+  {
+   "id": "traceback",
+   "label": "traceback",
+   "group": "Python itself",
+   "near": 0.234
+  },
+  {
+   "id": "gc",
+   "label": "gc",
+   "group": "Python itself",
+   "near": 0.113,
+   "kind": "alone",
+   "text": "This module provides access to the garbage collector for reference cycles.",
+   "relatives": [
+    {
+     "item": "pdb",
+     "weight": 0.133
+    },
+    {
+     "item": "sys",
+     "weight": 0.107
+    },
+    {
+     "item": "faulthandler",
+     "weight": 0.097
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "inspect",
+   "label": "inspect",
+   "group": "Python itself",
+   "near": 0.224
+  },
+  {
+   "id": "site",
+   "label": "site",
+   "group": "Python itself",
+   "near": 0.174
+  },
+  {
+   "id": "code",
+   "label": "code",
+   "group": "Python itself",
+   "near": 0.142
+  },
+  {
+   "id": "codeop",
+   "label": "codeop",
+   "group": "Python itself",
+   "near": 0.163
+  },
+  {
+   "id": "zipimport",
+   "label": "zipimport",
+   "group": "Python itself",
+   "near": 0.206
+  },
+  {
+   "id": "pkgutil",
+   "label": "pkgutil",
+   "group": "Python itself",
+   "near": 0.189
+  },
+  {
+   "id": "runpy",
+   "label": "runpy",
+   "group": "Python itself",
+   "near": 0.117,
+   "kind": "alone",
+   "text": "runpy.py - locating and running Python code using the module namespace",
+   "relatives": [
+    {
+     "item": "doctest",
+     "weight": 0.13
+    },
+    {
+     "item": "subprocess",
+     "weight": 0.112
+    },
+    {
+     "item": "pathlib",
+     "weight": 0.11
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "importlib",
+   "label": "importlib",
+   "group": "Python itself",
+   "near": 0.172
+  },
+  {
+   "id": "ast",
+   "label": "ast",
+   "group": "Python itself",
+   "near": 0.206
+  },
+  {
+   "id": "keyword",
+   "label": "keyword",
+   "group": "Python itself",
+   "near": 0.137
+  },
+  {
+   "id": "tokenize",
+   "label": "tokenize",
+   "group": "Python itself",
+   "near": 0.151
+  },
+  {
+   "id": "tabnanny",
+   "label": "tabnanny",
+   "group": "Python itself",
+   "near": 0.098,
+   "kind": "alone",
+   "text": "The Tab Nanny despises ambiguous indentation. She knows no mercy.",
+   "relatives": [
+    {
+     "item": "platform",
+     "weight": 0.112
+    },
+    {
+     "item": "http.server",
+     "weight": 0.097
+    },
+    {
+     "item": "optparse",
+     "weight": 0.086
+    }
+   ],
+   "company": []
+  },
+  {
+   "id": "pyclbr",
+   "label": "pyclbr",
+   "group": "Python itself",
+   "near": 0.16
+  },
+  {
+   "id": "py_compile",
+   "label": "py_compile",
+   "group": "Python itself",
+   "near": 0.217
+  },
+  {
+   "id": "compileall",
+   "label": "compileall",
+   "group": "Python itself",
+   "near": 0.229
+  },
+  {
+   "id": "dis",
+   "label": "dis",
+   "group": "Python itself",
+   "near": 0.146
+  },
+  {
+   "id": "pickletools",
+   "label": "pickletools",
+   "group": "Python itself",
+   "near": 0.167
+  },
+  {
+   "id": "this",
+   "label": "this",
+   "group": "Just for fun",
+   "near": 0.0,
+   "kind": "alone",
+   "relatives": [],
+   "company": []
+  },
+  {
+   "id": "wave",
+   "label": "wave",
+   "group": "Just for fun",
+   "near": 0.144
+  }
+ ]
+}

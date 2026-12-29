@@ -37,8 +37,6 @@ s3-data:
 	aws s3 cp data/cayley.json s3://$(BUCKET_NAME)/scripts/threejs/data/cayley.json
 	aws s3 cp data/clustering.json s3://$(BUCKET_NAME)/scripts/threejs/data/clustering.json
 	aws s3 cp data/data.json s3://$(BUCKET_NAME)/scripts/threejs/data/data.json
-	aws s3 cp data/experimental.json s3://$(BUCKET_NAME)/scripts/threejs/data/experimental.json
-	aws s3 cp data/experimental_1.json s3://$(BUCKET_NAME)/scripts/threejs/data/experimental_1.json
 	aws s3 cp data/familytree.json s3://$(BUCKET_NAME)/scripts/threejs/data/familytree.json
 	aws s3 cp data/force.json s3://$(BUCKET_NAME)/scripts/threejs/data/force.json
 	aws s3 cp data/force3d.json s3://$(BUCKET_NAME)/scripts/threejs/data/force3d.json
@@ -48,7 +46,15 @@ s3-data:
 	aws s3 cp data/network.json s3://$(BUCKET_NAME)/scripts/threejs/data/network.json
 	aws s3 cp data/periodic.json s3://$(BUCKET_NAME)/scripts/threejs/data/periodic.json
 	aws s3 cp data/philpapers.json s3://$(BUCKET_NAME)/scripts/threejs/data/philpapers.json
-
+	aws s3 cp data/books_force3d.json s3://$(BUCKET_NAME)/scripts/threejs/data/books_force3d.json
+	aws s3 cp data/books_multiaxis.json s3://$(BUCKET_NAME)/scripts/threejs/data/books_multiaxis.json
+	aws s3 cp data/books_adventure.json s3://$(BUCKET_NAME)/scripts/threejs/data/books_adventure.json
+	aws s3 cp data/philpapers_coverage.json s3://$(BUCKET_NAME)/scripts/threejs/data/philpapers_coverage.json
+	aws s3 cp data/books_conceptmap.json s3://$(BUCKET_NAME)/scripts/threejs/data/books_conceptmap.json
+	aws s3 cp data/npm_river.json s3://$(BUCKET_NAME)/scripts/threejs/data/npm_river.json
+	aws s3 cp data/ideas_pairings.json s3://$(BUCKET_NAME)/scripts/threejs/data/ideas_pairings.json
+	aws s3 cp data/python_outliers.json s3://$(BUCKET_NAME)/scripts/threejs/data/python_outliers.json
+	aws s3 cp data/npm_city.json s3://$(BUCKET_NAME)/scripts/threejs/data/npm_city.json
 
 s3-all: s3 s3-config s3-drawing s3-data s3-textures
 

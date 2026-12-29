@@ -28,9 +28,7 @@ const vector = new THREE.Vector3() // reuse this
  */
 export function updateLabelPosition(
     anchor:
-        | THREE.Object3D
-        | THREE.Vector3
-        | { x: number; y: number; z: number },
+        THREE.Object3D | THREE.Vector3 | { x: number; y: number; z: number },
     labelEl: HTMLElement,
     camera: THREE.Camera,
     renderer: THREE.WebGLRenderer,
@@ -217,7 +215,7 @@ export function buildAdventureSteps(
         steps[item.id] = {
             id: item.id,
             camera: { position: vantage.position, lookAt: vantage.lookAt },
-            text: item.caption,
+            text: item.overlay ?? item.caption,
             choices: Array.isArray(item.choices)
                 ? Object.fromEntries(
                       item.choices.map((choice: string, idx: number) => [
@@ -390,6 +388,10 @@ export async function drawAdventure(
     //threejsDrawing.data.currentStepId = `view_${data.sceneItems[0].id}`;
     const firstStepId = data.sceneItems[0].id
     threejsDrawing.data.currentStepId = firstStepId
+    threejsDrawing.data.visited = []
+    const overlayText = document.getElementById('overlayText')
+    if (overlayText && data.sceneItems[0].overlay)
+        overlayText.innerHTML = data.sceneItems[0].overlay
 
     // Set the initial camera position and lookAt to match the first slide perfectly.
     // This ensures the view is "straight on" from the very beginning, overriding any defaults.
@@ -445,6 +447,15 @@ const adventureDrawing = {
 
             e.preventDefault()
 
+            // Backspace retraces the steps taken so far.
+            if (e.key === 'Backspace') {
+                const previous = data.visited?.pop()
+                if (!previous) return
+                data.currentStepId = previous
+                goToStep(tweenGroup, camera, previous, adventureSteps, controls)
+                return
+            }
+
             // COMMENT OUT FOLLOWING LINE FOR DEBUG VIA CLICK CONTROL HELPER...
             const nextStepId = onAdventureKeyDown(
                 tweenGroup,
@@ -455,6 +466,7 @@ const adventureDrawing = {
                 currentStepId,
             )
             if (!nextStepId) return
+            data.visited?.push(currentStepId)
             data.currentStepId = nextStepId
         },
         click: (e: MouseEvent, other: EventListenerContext) => {
@@ -477,10 +489,12 @@ const adventureDrawing = {
                 ? label
                 : label.closest('.caption-label-3d')
 
-            if (!rootLabel || !(rootLabel as HTMLElement).dataset.direction)
-                return
-
-            const direction = (rootLabel as HTMLElement).dataset.direction
+            // The direction can also sit on a part of the caption, so that one
+            // card can offer several ways on.
+            const direction = (
+                label.closest('[data-direction]') as HTMLElement | null
+            )?.dataset.direction
+            if (!rootLabel || !direction) return
 
             const stepData = data.adventureSteps[data.currentStepId]
             if (!stepData || !stepData.choices) return
@@ -490,6 +504,7 @@ const adventureDrawing = {
                 stepData.choices[direction as keyof typeof stepData.choices]
             if (!nextStepId) return
 
+            data.visited?.push(data.currentStepId)
             data.currentStepId = nextStepId
             goToStep(
                 tweenGroup,

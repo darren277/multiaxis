@@ -1,0 +1,268 @@
+{
+ "sceneItems": [
+  {
+   "id": "sense-and-sensibility",
+   "position": {
+    "x": 0,
+    "y": 0,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #56b4e9\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">Sense and Sensibility</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Manners<br>By Jane Austen. The word count is approximate.<br>Published: 1811<br>Length: 119,000 words<br>Chapters: 50</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#56b4e9\">Closest, same author</span><br>Pride and Prejudice</span></div><div data-direction=\"left\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">←</span><span><span style=\"font-size:29px;color:#e69f00\">In another group</span><br>Jane Eyre</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#2fc79a\">Leap</span><br>A Christmas Carol</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "pride-and-prejudice",
+    "left": "jane-eyre",
+    "down": "a-christmas-carol"
+   }
+  },
+  {
+   "id": "pride-and-prejudice",
+   "position": {
+    "x": 28,
+    "y": 0,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #56b4e9\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">Pride and Prejudice</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Manners<br>By Jane Austen. The word count is approximate.<br>Published: 1813<br>Length: 122,000 words<br>Chapters: 61</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#56b4e9\">Closest, same author</span><br>Sense and Sensibility</span></div><div data-direction=\"right\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">→</span><span><span style=\"font-size:29px;color:#56b4e9\">Also close, same author</span><br>Emma</span></div><div data-direction=\"left\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">←</span><span><span style=\"font-size:29px;color:#e69f00\">In another group</span><br>Jane Eyre</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#2fc79a\">Leap</span><br>A Tale of Two Cities</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "sense-and-sensibility",
+    "right": "emma",
+    "left": "jane-eyre",
+    "down": "a-tale-of-two-cities"
+   }
+  },
+  {
+   "id": "emma",
+   "position": {
+    "x": 56,
+    "y": 0,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #56b4e9\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">Emma</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Manners<br>By Jane Austen. The word count is approximate.<br>Published: 1815<br>Length: 158,000 words<br>Chapters: 55</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#56b4e9\">Closest, same author</span><br>Pride and Prejudice</span></div><div data-direction=\"left\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">←</span><span><span style=\"font-size:29px;color:#e69f00\">In another group</span><br>Jane Eyre</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#2fc79a\">Leap</span><br>Great Expectations</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "pride-and-prejudice",
+    "left": "jane-eyre",
+    "down": "great-expectations"
+   }
+  },
+  {
+   "id": "frankenstein",
+   "position": {
+    "x": 0,
+    "y": -40,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #e69f00\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">Frankenstein</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Gothic<br>By Mary Shelley. The word count is approximate.<br>Published: 1818<br>Length: 75,000 words<br>Chapters: 24</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#e69f00\">Closest, gothic monster</span><br>Dracula</span></div><div data-direction=\"right\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">→</span><span><span style=\"font-size:29px;color:#d98bc0\">Also close, science gone wrong</span><br>The War of the Worlds</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#f0e442\">Leap</span><br>Moby-Dick</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "dracula",
+    "right": "the-war-of-the-worlds",
+    "down": "moby-dick"
+   }
+  },
+  {
+   "id": "jane-eyre",
+   "position": {
+    "x": 28,
+    "y": -40,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #e69f00\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">Jane Eyre</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Gothic<br>By Charlotte Brontë. The word count is approximate.<br>Published: 1847<br>Length: 184,000 words<br>Chapters: 38</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#e69f00\">Closest, Brontë sisters</span><br>Wuthering Heights</span></div><div data-direction=\"right\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">→</span><span><span style=\"font-size:29px;color:#56b4e9\">Also close, courtship and class</span><br>Pride and Prejudice</span></div><div data-direction=\"left\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">←</span><span><span style=\"font-size:29px;color:#2fc79a\">In another group</span><br>Great Expectations</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#f0e442\">Leap</span><br>The Adventures of Tom Sawyer</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "wuthering-heights",
+    "right": "pride-and-prejudice",
+    "left": "great-expectations",
+    "down": "the-adventures-of-tom-sawyer"
+   }
+  },
+  {
+   "id": "wuthering-heights",
+   "position": {
+    "x": 56,
+    "y": -40,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #e69f00\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">Wuthering Heights</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Gothic<br>By Emily Brontë. The word count is approximate.<br>Published: 1847<br>Length: 116,000 words<br>Chapters: 34</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#e69f00\">Closest, Brontë sisters</span><br>Jane Eyre</span></div><div data-direction=\"left\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">←</span><span><span style=\"font-size:29px;color:#56b4e9\">In another group</span><br>Pride and Prejudice</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#f0e442\">Leap</span><br>Adventures of Huckleberry Finn</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "jane-eyre",
+    "left": "pride-and-prejudice",
+    "down": "adventures-of-huckleberry-finn"
+   }
+  },
+  {
+   "id": "dracula",
+   "position": {
+    "x": 84,
+    "y": -40,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #e69f00\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">Dracula</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Gothic<br>By Bram Stoker. The word count is approximate.<br>Published: 1897<br>Length: 161,000 words<br>Chapters: 27</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#e69f00\">Closest, gothic monster</span><br>Frankenstein</span></div><div data-direction=\"right\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">→</span><span><span style=\"font-size:29px;color:#d98bc0\">Also close, invasion of England</span><br>The War of the Worlds</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#f0e442\">Leap</span><br>Treasure Island</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "frankenstein",
+    "right": "the-war-of-the-worlds",
+    "down": "treasure-island"
+   }
+  },
+  {
+   "id": "a-christmas-carol",
+   "position": {
+    "x": 0,
+    "y": -80,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #2fc79a\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">A Christmas Carol</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Society<br>By Charles Dickens. The word count is approximate.<br>Published: 1843<br>Length: 28,000 words<br>Chapters: 5</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#2fc79a\">Closest, same author</span><br>A Tale of Two Cities</span></div><div data-direction=\"left\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">←</span><span><span style=\"font-size:29px;color:#e69f00\">In another group</span><br>Jane Eyre</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#d98bc0\">Leap</span><br>Alice&#39;s Adventures in Wonderland</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "a-tale-of-two-cities",
+    "left": "jane-eyre",
+    "down": "alices-adventures-in-wonderland"
+   }
+  },
+  {
+   "id": "a-tale-of-two-cities",
+   "position": {
+    "x": 28,
+    "y": -80,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #2fc79a\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">A Tale of Two Cities</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Society<br>By Charles Dickens. The word count is approximate.<br>Published: 1859<br>Length: 136,000 words<br>Chapters: 45</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#2fc79a\">Closest, same author</span><br>A Christmas Carol</span></div><div data-direction=\"right\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">→</span><span><span style=\"font-size:29px;color:#2fc79a\">Also close, same author</span><br>Great Expectations</span></div><div data-direction=\"left\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">←</span><span><span style=\"font-size:29px;color:#e69f00\">In another group</span><br>Jane Eyre</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#d98bc0\">Leap</span><br>The War of the Worlds</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "a-christmas-carol",
+    "right": "great-expectations",
+    "left": "jane-eyre",
+    "down": "the-war-of-the-worlds"
+   }
+  },
+  {
+   "id": "great-expectations",
+   "position": {
+    "x": 56,
+    "y": -80,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #2fc79a\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">Great Expectations</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Society<br>By Charles Dickens. The word count is approximate.<br>Published: 1861<br>Length: 185,000 words<br>Chapters: 59</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#2fc79a\">Closest, same author</span><br>A Tale of Two Cities</span></div><div data-direction=\"right\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">→</span><span><span style=\"font-size:29px;color:#e69f00\">Also close, orphan growing up</span><br>Jane Eyre</span></div><div data-direction=\"left\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">←</span><span><span style=\"font-size:29px;color:#f0e442\">In another group</span><br>Adventures of Huckleberry Finn</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#56b4e9\">Leap</span><br>Sense and Sensibility</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "a-tale-of-two-cities",
+    "right": "jane-eyre",
+    "left": "adventures-of-huckleberry-finn",
+    "down": "sense-and-sensibility"
+   }
+  },
+  {
+   "id": "moby-dick",
+   "position": {
+    "x": 0,
+    "y": -120,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #f0e442\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">Moby-Dick</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Adventure<br>By Herman Melville. The word count is approximate.<br>Published: 1851<br>Length: 209,000 words<br>Chapters: 135</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#f0e442\">Closest, life at sea</span><br>Treasure Island</span></div><div data-direction=\"left\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">←</span><span><span style=\"font-size:29px;color:#d98bc0\">In another group</span><br>Alice&#39;s Adventures in Wonderland</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#56b4e9\">Leap</span><br>Pride and Prejudice</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "treasure-island",
+    "left": "alices-adventures-in-wonderland",
+    "down": "pride-and-prejudice"
+   }
+  },
+  {
+   "id": "the-adventures-of-tom-sawyer",
+   "position": {
+    "x": 28,
+    "y": -120,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #f0e442\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">The Adventures of Tom Sawyer</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Adventure<br>By Mark Twain. The word count is approximate.<br>Published: 1876<br>Length: 71,000 words<br>Chapters: 35</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#f0e442\">Closest, same author</span><br>Adventures of Huckleberry Finn</span></div><div data-direction=\"right\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">→</span><span><span style=\"font-size:29px;color:#f0e442\">Also close, boys on an adventure</span><br>Treasure Island</span></div><div data-direction=\"left\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">←</span><span><span style=\"font-size:29px;color:#d98bc0\">In another group</span><br>Alice&#39;s Adventures in Wonderland</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#56b4e9\">Leap</span><br>Emma</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "adventures-of-huckleberry-finn",
+    "right": "treasure-island",
+    "left": "alices-adventures-in-wonderland",
+    "down": "emma"
+   }
+  },
+  {
+   "id": "adventures-of-huckleberry-finn",
+   "position": {
+    "x": 56,
+    "y": -120,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #f0e442\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">Adventures of Huckleberry Finn</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Adventure<br>By Mark Twain. The word count is approximate.<br>Published: 1884<br>Length: 110,000 words<br>Chapters: 43</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#f0e442\">Closest, same author</span><br>The Adventures of Tom Sawyer</span></div><div data-direction=\"right\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">→</span><span><span style=\"font-size:29px;color:#2fc79a\">Also close, boyhood and conscience</span><br>Great Expectations</span></div><div data-direction=\"left\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">←</span><span><span style=\"font-size:29px;color:#d98bc0\">In another group</span><br>Alice&#39;s Adventures in Wonderland</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#e69f00\">Leap</span><br>Frankenstein</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "the-adventures-of-tom-sawyer",
+    "right": "great-expectations",
+    "left": "alices-adventures-in-wonderland",
+    "down": "frankenstein"
+   }
+  },
+  {
+   "id": "treasure-island",
+   "position": {
+    "x": 84,
+    "y": -120,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #f0e442\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">Treasure Island</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Adventure<br>By Robert Louis Stevenson. The word count is approximate.<br>Published: 1883<br>Length: 67,000 words<br>Chapters: 34</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#f0e442\">Closest, life at sea</span><br>Moby-Dick</span></div><div data-direction=\"right\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">→</span><span><span style=\"font-size:29px;color:#f0e442\">Also close, boys on an adventure</span><br>The Adventures of Tom Sawyer</span></div><div data-direction=\"left\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">←</span><span><span style=\"font-size:29px;color:#d98bc0\">In another group</span><br>Alice&#39;s Adventures in Wonderland</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#e69f00\">Leap</span><br>Jane Eyre</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "moby-dick",
+    "right": "the-adventures-of-tom-sawyer",
+    "left": "alices-adventures-in-wonderland",
+    "down": "jane-eyre"
+   }
+  },
+  {
+   "id": "alices-adventures-in-wonderland",
+   "position": {
+    "x": 0,
+    "y": -160,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #d98bc0\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">Alice&#39;s Adventures in Wonderland</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Fantasy and science fiction<br>By Lewis Carroll. The word count is approximate.<br>Published: 1865<br>Length: 27,000 words<br>Chapters: 12</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#f0e442\">Closest, childhood</span><br>The Adventures of Tom Sawyer</span></div><div data-direction=\"left\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">←</span><span><span style=\"font-size:29px;color:#f0e442\">In another group</span><br>Adventures of Huckleberry Finn</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#e69f00\">Leap</span><br>Wuthering Heights</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "the-adventures-of-tom-sawyer",
+    "left": "adventures-of-huckleberry-finn",
+    "down": "wuthering-heights"
+   }
+  },
+  {
+   "id": "the-war-of-the-worlds",
+   "position": {
+    "x": 28,
+    "y": -160,
+    "z": -10
+   },
+   "image": "NO_IMAGE",
+   "caption": "<div style=\"width:1500px;padding:36px 48px;box-sizing:border-box;text-align:left;font-size:38px;line-height:1.35;overflow-wrap:anywhere;background:#132033;border-radius:12px;border-top:12px solid #d98bc0\"><div style=\"font-size:62px;font-weight:600;line-height:1.2\">The War of the Worlds</div><div style=\"margin:18px 0 26px;font-size:32px;color:#b9c8da\">Fantasy and science fiction<br>By H. G. Wells. The word count is approximate.<br>Published: 1898<br>Length: 60,000 words<br>Chapters: 27</div><div data-direction=\"up\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↑</span><span><span style=\"font-size:29px;color:#e69f00\">Closest, science gone wrong</span><br>Frankenstein</span></div><div data-direction=\"right\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">→</span><span><span style=\"font-size:29px;color:#e69f00\">Also close, invasion of England</span><br>Dracula</span></div><div data-direction=\"down\" style=\"display:flex;gap:28px;padding:14px 18px;cursor:pointer;border-top:1px solid #31445c\"><span style=\"flex:0 0 56px;text-align:center;font-size:50px\">↓</span><span><span style=\"font-size:29px;color:#e69f00\">Leap</span><br>Dracula</span></div></div>",
+   "overlay": "Arrow keys or a click to move on · Backspace to go back",
+   "choices": {
+    "up": "frankenstein",
+    "right": "dracula",
+    "down": "dracula"
+   }
+  }
+ ],
+ "otherItems": []
+}

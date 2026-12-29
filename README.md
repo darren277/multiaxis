@@ -50,6 +50,184 @@ In Complex or Library, search by title, author, Dewey number or LCC call number.
 
 The camera moves to the current shelf and highlights the book. After changing arrangements, use **Go to book** in the details panel to revisit it. Close the panel to clear the highlight.
 
+## Collection maps
+
+One file about your own collection (notes, books, papers) can feed several scenes. Describe it as a collection map, then convert it:
+
+```
+node tools/convert-map.mjs my-map.json --axes words,grade,year
+```
+
+This writes one data file each for **Force3D** (neighbours and bridges), **Multiaxis** (three measures of your choice), **Library** (a bookcase per group under **Arrange by → Physical**), **Adventure** (walk from item to item), **Concept Map** (three arrangements of the same points) and **Infographics** (a timeline). The names end in `_local.json`, which git ignores, and the local server lists all but the Library file under **Choose data**. Load that one with **Open JSON** in Library. Add `--public` for data you want to commit. [data/books-map.json](data/books-map.json) is a complete example, converted with `--public`. Its library file isn't kept, since Library has its own sample.
+
+```json
+{
+  "version": 1,
+  "dimensions": [
+    {"id": "words", "label": "Length", "unit": "words", "scale": "log"},
+    {"id": "tone", "label": "Calm to drive", "low": "calm", "high": "drive"}
+  ],
+  "groups": [{"id": "essays", "label": "Essays"}],
+  "items": [{"id": "a", "label": "On Walking", "group": "essays", "values": {"words": 5200, "tone": 0.1}}],
+  "links": [{"source": "a", "target": "b", "kind": "similar"}]
+}
+```
+
+- Multiaxis needs three dimensions. Items without a value on a chosen axis are left out of that chart only.
+- `low` and `high` name the two ends of a scale that has no natural numbers. `unit` can be anything. `year` and `words` also fill those fields in Library.
+- Items keep their order on the shelves, so put related ones next to each other. Links of the kind `copy` are drawn in amber.
+- In Adventure, ↑ and → lead to the two closest items, ← to the nearest in another group and ↓ leaps elsewhere. ↓ alone visits everything. Backspace goes back.
+- The timeline uses the first dimension with `"unit": "year"`. Items of the same group and year share a card. With `--public` it is saved in `data/infographics/`, which is deployed as a whole. Private ones never go there.
+- Optional for an item: `author`, `description` and `source`. All text is escaped before it reaches a page.
+
+## Concept Map
+
+`/threejs/conceptmap` shows a collection as points that travel between three arrangements: by similarity, by group and by two axes. **Height** can show a third measure. It reads a collection map (see above) as it is.
+
+- Click a point for its details and lines to its closest relatives. Click a relative in the list to go there. Amber lines are copies.
+- **Out of place** lights up items whose closest relatives are mostly in one other group. A group marked `"unsorted": true` is never suggested. Change the arrangement to watch where they go.
+- Search lights up every item whose title contains the words.
+- A flat picture of many-sided data always loses something. If the map has `"layouts": {"similarity": {"kept": 0.6, "positions": {"a": [1.5, 2]}}}`, those positions are used, and `kept` tells how many of the closest relatives are still neighbours. The lines always show the real ones. Without positions, the scene arranges the items by their links.
+
+## River
+
+`/threejs/river` shows how much attention topics got over the years. Every topic is a stream that widens and narrows. Streams of one branch lie together and share a colour.
+
+- Click a branch to see its topics on their own, and click a topic for the details of that year. **Whole river** goes back.
+- **Amount** shows how much there was. **Share** gives every month the same width, so that quiet periods can be compared with busy ones. A nearly empty month stays narrow.
+- The width is the amount per year, smoothed over about a year. Tooltips and details give the real count of a calendar year.
+
+The sample shows releases on npm, made with `node tools/npm-releases-river.mjs data/npm_river.json 2024-12`. For your own data, save a file such as `data/notes_river_local.json`:
+
+```json
+{
+  "version": 1,
+  "title": "What I read",
+  "start": "2015-01",
+  "measures": [{"id": "days", "label": "Days with something read"}],
+  "topics": [
+    {"id": "arts", "label": "Arts", "parent": null},
+    {"id": "arts/music", "label": "Music", "parent": "arts",
+     "series": {"days": [0, 2, 5]},
+     "years": {"2015": [{"label": "Jazz", "days": 6}]}}
+  ]
+}
+```
+
+Each series has one number per month from `start`, and all are equally long. `years` is optional.
+
+## Pairings
+
+`/threejs/pairings` deals one card from each of two decks and asks a question about them, to find connections you weren't looking for.
+
+- **Draw a pair** (Space or →) deals the next two, and **← Back** returns to earlier ones. No pair comes back before all have been seen.
+- **Related pairs** come from the file's `pairs`. Click it to switch to **Pure chance**, which combines any two cards.
+- **Keep** (K) saves a pair in this browser. **Kept** lists them, and copies them as Markdown for your notes.
+
+The sample pairs ideas from philosophy and psychology with everyday practices. For your own data, save a file such as `data/notes_pairings_local.json`:
+
+```json
+{
+  "version": 1,
+  "title": "Then × Now",
+  "decks": [
+    {"label": "Then", "cards": [{"title": "On Habit", "text": "A passage.", "group": "Essays", "year": 2009}]},
+    {"label": "Now", "cards": [{"title": "Morning routine", "text": "Another passage."}]}
+  ],
+  "pairs": [{"a": 0, "b": 0, "texts": ["The passages that meet", "can differ from the cards' own"]}],
+  "questions": ["Where would these two disagree?"]
+}
+```
+
+`a` and `b` are positions in the first and second deck, from 0. `texts`, `questions`, `group` and `year` are optional. Without pairs, all draws are chance.
+
+## Outliers
+
+`/threejs/outliers` shows which items of a collection are least like the others. The crowd lies in the middle, and the further out something is, the less it has in common with the rest. Directions are groups.
+
+- The lanterns are the outliers, coloured by what is known about them. Click a kind in the list to see only those.
+- Click a lantern, or its name in the list, for the details and lines to its closest relatives. Those may be on the other side, since only the distance from the middle has a meaning.
+- Names that would cover a lonelier one are hidden. Zoom in to see them.
+
+The sample compares the modules of Python's standard library by their documentation. It is made with `python tools/python_modules_outliers.py data/python_outliers.json`. For your own data, save a file such as `data/notes_outliers_local.json`:
+
+```json
+{
+  "version": 1,
+  "title": "My notes",
+  "kinds": [
+    {"id": "alone", "label": "Alone", "note": "Nothing like it anywhere.", "color": "#ff9f43"},
+    {"id": "elsewhere", "label": "Company elsewhere"}
+  ],
+  "groups": [{"id": "essays", "label": "Essays"}],
+  "items": [
+    {"id": "a", "label": "On Walking", "group": "essays", "near": 0.7},
+    {"id": "b", "label": "Making Jam", "group": "essays", "year": 2009, "near": 0.3, "kind": "elsewhere",
+     "text": "A passage.",
+     "relatives": [{"item": "a", "weight": 0.35}],
+     "company": [{"label": "Preserving fruit", "place": "Cooking", "weight": 0.6}]}
+  ]
+}
+```
+
+`near` is how much an item is like its closest others, from 0 to 1. Only outliers have a `kind`. `relatives` are other items of the file, and `company` is anything outside it.
+
+## DataCity
+
+`/threejs/datacity` shows a collection as a city that grew over the years. It is generated from the data. Districts and blocks are your own groups, and every building holds a number of things.
+
+- Drag the slider or press ▶ to watch the city grow. Below it are the buildings that grew most in that year. Click one to go there.
+- Taller and wider buildings hold more. Heights are compressed, so ten times as much is a little over twice as tall.
+- **Lit windows** are the share that was added in the last three years. A dark building hasn't been added to since.
+- Click a building for its history and some of its contents. **Walk to this building** puts you at its door, and **Walk** at the largest one. While walking, Q and E change the year, and a click shows the building in front of you.
+
+The sample shows npm: a block per library and a building per major version, which grows with every release. It is made with `node tools/npm-releases-city.mjs data/npm_city.json 2024`. For your own data, save a file such as `data/notes_datacity_local.json`:
+
+```json
+{
+  "version": 1,
+  "title": "My notes",
+  "unit": "notes",
+  "start": 2019,
+  "end": 2021,
+  "districts": [{"id": "arts", "label": "Arts"}],
+  "blocks": [{"id": "music", "label": "Music", "district": "arts"}],
+  "buildings": [
+    {"id": "jazz", "label": "Jazz", "block": "music", "amounts": [3, 0, 12],
+     "examples": [{"label": "Kind of Blue", "year": 2019}]}
+  ]
+}
+```
+
+`amounts` has one number per year, from `start` to `end`: what was added in that year. `examples` is optional.
+
+## Coverage
+
+`/threejs/coverage` shows how much there is on each topic of a taxonomy. Every topic has a plot of the same size, so the empty ones stay visible. Topics are grouped into districts by their parent.
+
+- A block's height is its amount, on a square root scale: a tenth of the amount is a third of the height. Switch to the number of subtopics to see breadth, which one large collection can't inflate.
+- Click a block to split it into its parts.
+- A pale cube on a block is something unsorted that probably belongs there. A stone has no clear topic. Click one to see its closest topics, or click the name of a heap to see where the whole heap could belong. A heap that points in many directions may be a topic the taxonomy lacks.
+
+The sample is made from the PhilPapers categories with `node tools/tree-to-coverage.mjs data/philpapers.json data/philpapers_coverage.json "PhilPapers categories"`. For your own data, save a file such as `data/notes_coverage_local.json`. Git ignores it and the local server lists it under **Choose data**.
+
+```json
+{
+  "version": 1,
+  "title": "My notes",
+  "unit": "files",
+  "topics": [
+    {"id": "arts", "label": "Arts", "parent": null},
+    {"id": "arts/music", "label": "Music", "parent": "arts", "amount": 120, "parts": [{"label": "Jazz", "amount": 80}]}
+  ],
+  "suggested": [{"id": "n1", "label": "Chord charts", "topic": "arts/music"}],
+  "unplaced": [{"id": "n2", "label": "Old concert tickets", "maybe": ["arts/music"], "pile": "tickets"}],
+  "piles": [{"id": "tickets", "label": "Tickets", "amount": 1}]
+}
+```
+
+Everything except `version` and `topics` is optional.
+
 ## Navigation editor
 
 Open `/threejs/town?nav=edit&controls=walking` or substitute `farm`, `complex` or `city`. Use the editor's scene selector to keep editing as you change scenes.

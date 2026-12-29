@@ -80,6 +80,28 @@ const THREEJS_DRAWINGS = {
         ),
     anatomy: () =>
         import('./drawing/drawAnatomy.js').then((m) => m.anatomyDrawing),
+    coverage: () =>
+        import('./drawing/coverage/drawCoverage.js').then(
+            (m) => m.coverageDrawing,
+        ),
+    conceptmap: () =>
+        import('./drawing/conceptmap/drawConceptMap.js').then(
+            (m) => m.conceptMapDrawing,
+        ),
+    river: () =>
+        import('./drawing/river/drawRiver.js').then((m) => m.riverDrawing),
+    pairings: () =>
+        import('./drawing/pairings/drawPairings.js').then(
+            (m) => m.pairingsDrawing,
+        ),
+    outliers: () =>
+        import('./drawing/outliers/drawOutliers.js').then(
+            (m) => m.outliersDrawing,
+        ),
+    datacity: () =>
+        import('./drawing/datacity/drawDataCity.js').then(
+            (m) => m.dataCityDrawing,
+        ),
     figure: () =>
         import('./drawing/figure/drawFigure.js').then((m) => m.figureDrawing),
 }

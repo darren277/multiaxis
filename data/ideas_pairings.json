@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "title": "Ideas × Practice",
+  "decks": [
+    {
+      "label": "Idea",
+      "cards": [
+        {
+          "title": "Habituation",
+          "group": "Learning",
+          "text": "A response to something harmless fades when it keeps coming back. The senses are built to report change, so whatever stays the same slowly drops out of notice, however important it was at first."
+        },
+        {
+          "title": "The Ship of Theseus",
+          "group": "Metaphysics",
+          "text": "If every plank of a ship is replaced over the years, is it still the same ship? The puzzle asks whether a thing is its material, its shape, its history, or only what we agree to call it."
+        },
+        {
+          "title": "The golden mean",
+          "group": "Ethics",
+          "text": "For Aristotle, a virtue lies between two faults. Courage sits between cowardice and recklessness, and finding it takes judgement in each case, because the middle is not in the same place for everyone."
+        },
+        {
+          "title": "The testing effect",
+          "group": "Memory",
+          "text": "Trying to recall something strengthens the memory more than reading it again does. The effort that makes a test feel worse than rereading is the very thing that does the work."
+        },
+        {
+          "title": "Occam's razor",
+          "group": "Epistemology",
+          "text": "When two explanations account for the same facts, prefer the one that assumes less. The simpler one isn't always true, but it is easier to test and has fewer places to hide a mistake."
+        },
+        {
+          "title": "The bystander effect",
+          "group": "Social psychology",
+          "text": "People are less likely to help in an emergency when others are present. Everyone waits for a sign from someone else, and each takes the calm of the rest as proof that nothing is wrong."
+        },
+        {
+          "title": "Working memory",
+          "group": "Cognition",
+          "text": "Only a few items can be held in mind and worked on at once. Whatever exceeds that is dropped without warning, which is why a long instruction falls apart halfway through."
+        },
+        {
+          "title": "The dichotomy of control",
+          "group": "Stoicism",
+          "text": "Some things are up to us, such as our judgements and actions, and others are not, such as reputation and luck. Peace comes from putting effort into the first kind and accepting the second."
+        },
+        {
+          "title": "Loss aversion",
+          "group": "Judgement",
+          "text": "Losing something hurts more than gaining the same thing pleases. People will therefore take odd risks to avoid a loss, and hold on to things that they would never buy today."
+        },
+        {
+          "title": "The veil of ignorance",
+          "group": "Political philosophy",
+          "text": "Rawls asked which rules people would choose for a society if they didn't know who they would be in it. Not knowing your own place forces you to care about the worst one."
+        },
+        {
+          "title": "Flow",
+          "group": "Motivation",
+          "text": "People lose track of time when a task is just hard enough for their skill. Too easy and attention wanders; too hard and worry takes over. Clear goals and quick feedback hold the balance."
+        },
+        {
+          "title": "Falsifiability",
+          "group": "Philosophy of science",
+          "text": "For Popper, a claim is scientific only if some observation could prove it wrong. A theory that fits every possible outcome explains none of them."
+        }
+      ]
+    },
+    {
+      "label": "Practice",
+      "cards": [
+        {
+          "title": "Alert fatigue",
+          "group": "Operations",
+          "text": "When monitoring sends hundreds of warnings a day, the people on call stop reading them. Teams cut every alert that needs no action, so that the ones left are noticed again."
+        },
+        {
+          "title": "Rewriting code piece by piece",
+          "group": "Software",
+          "text": "Instead of replacing an old system in one go, new parts are put around it and take over one function at a time. One day nothing of the original is left, and nobody saw it stop."
+        },
+        {
+          "title": "Seasoning to taste",
+          "group": "Cooking",
+          "text": "Add salt in small amounts and taste each time. The right quantity depends on the dish, the salt and the eater, so a recipe can only bring you close."
+        },
+        {
+          "title": "Spaced flashcards",
+          "group": "Study",
+          "text": "A flashcard asks before it tells. Cards you miss return tomorrow and those you know return next month, so most of the time is spent where remembering is hard."
+        },
+        {
+          "title": "Changing one thing at a time",
+          "group": "Debugging",
+          "text": "When something breaks, undo the most recent change first and alter a single thing per try. Exotic causes are rare, and two changes at once tell you nothing about either."
+        },
+        {
+          "title": "Naming one owner",
+          "group": "Meetings",
+          "text": "A task given to the team is done by nobody. Good meetings end with one name beside each action, even when several people will help with it."
+        },
+        {
+          "title": "The packing checklist",
+          "group": "Travel",
+          "text": "Write the list once, when you are calm, and use it every time. It keeps passports and chargers out of your head at the moment when your head is full."
+        },
+        {
+          "title": "Process goals",
+          "group": "Training",
+          "text": "A runner can't decide to win, since that depends on who else turns up. She can decide to run four times a week, and measures herself by that."
+        },
+        {
+          "title": "The one-year box",
+          "group": "Decluttering",
+          "text": "Put doubtful things in a box with a date on it. If you haven't opened it in a year, give it away unopened: looking inside makes everything seem worth keeping."
+        },
+        {
+          "title": "You cut, I choose",
+          "group": "Sharing",
+          "text": "One child cuts the cake and the other picks first. The one with the knife suddenly becomes very careful about making the pieces equal."
+        },
+        {
+          "title": "Difficulty that adapts",
+          "group": "Game design",
+          "text": "Many games quietly watch how a player is doing and send fewer or more enemies. Done well, nobody notices, and every player says that the game was just hard enough."
+        },
+        {
+          "title": "Writing down what would change your mind",
+          "group": "Decisions",
+          "text": "Before starting a project, note which result would make you stop. Without that note, any outcome can be read as a reason to go on."
+        }
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "a": 0,
+      "b": 0
+    },
+    {
+      "a": 1,
+      "b": 1
+    },
+    {
+      "a": 2,
+      "b": 2
+    },
+    {
+      "a": 3,
+      "b": 3
+    },
+    {
+      "a": 4,
+      "b": 4
+    },
+    {
+      "a": 5,
+      "b": 5
+    },
+    {
+      "a": 6,
+      "b": 6
+    },
+    {
+      "a": 7,
+      "b": 7
+    },
+    {
+      "a": 8,
+      "b": 8
+    },
+    {
+      "a": 9,
+      "b": 9
+    },
+    {
+      "a": 10,
+      "b": 10
+    },
+    {
+      "a": 11,
+      "b": 11
+    }
+  ]
+}

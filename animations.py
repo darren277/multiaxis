@@ -321,7 +321,7 @@ ANIMATIONS_DICT = {
     'multiaxis':
         {
             'name': 'Multiaxis',
-            'data_sources': ['data', 'experimental', 'experimental_1'],
+            'data_sources': ['data', 'books_multiaxis', 'experimental', 'experimental_1'],
             'custom_meta': dict(),
             'category': 'Quantitative'
         },
@@ -341,7 +341,7 @@ ANIMATIONS_DICT = {
     'adventure':
         {
             'name': 'Adventure',
-            'data_sources': ['adventure1', 'adventure2', 'forest'],
+            'data_sources': ['adventure1', 'adventure2', 'forest', 'books_adventure'],
             'custom_meta': dict(),
             'category': 'Special'
         },
@@ -457,7 +457,50 @@ ANIMATIONS_DICT = {
     'force3d':
         {
             'name': 'Force3D',
-            'data_sources': ['force3d', 'philpapers', 'math'],
+            'data_sources': ['force3d', 'books_force3d', 'philpapers', 'math'],
+            'custom_meta': dict(),
+            'category': 'Quantitative'
+        },
+    'conceptmap':
+        {
+            'name': 'ConceptMap',
+            'data_sources': ['books_conceptmap'],
+            'custom_meta': dict(),
+            'category': 'Quantitative'
+        },
+    'river':
+        {
+            'name': 'River',
+            'data_sources': ['npm_river'],
+            'custom_meta': dict(),
+            'category': 'Quantitative'
+        },
+    'pairings':
+        {
+            'name': 'Pairings',
+            'data_sources': ['ideas_pairings'],
+            'custom_meta': dict(),
+            'category': 'Special'
+        },
+    'outliers':
+        {
+            'name': 'Outliers',
+            'data_sources': ['python_outliers'],
+            'custom_meta': dict(),
+            'category': 'Quantitative'
+        },
+    'datacity':
+        {
+            'name': 'DataCity',
+            'walking_controls': True,
+            'data_sources': ['npm_city'],
+            'custom_meta': dict(),
+            'category': 'World Building'
+        },
+    'coverage':
+        {
+            'name': 'Coverage',
+            'data_sources': ['philpapers_coverage'],
             'custom_meta': dict(),
             'category': 'Quantitative'
         },

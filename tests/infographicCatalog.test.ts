@@ -43,6 +43,12 @@ it('discovers new charts, sorts titles and rejects mismatched identifiers before
         expect(catalog()).toEqual(charts)
         writeFileSync(join(directory, 'wrong.json'), JSON.stringify(anatomy))
         expect(build).toThrow(/Invalid definition/)
+        rmSync(join(directory, 'wrong.json'))
+        writeFileSync(
+            join(directory, 'notes_local.json'),
+            JSON.stringify(anatomy),
+        )
+        expect(build).toThrow(/looks private/)
         expect(catalog()).toEqual(charts)
     } finally {
         rmSync(cwd, { recursive: true, force: true })

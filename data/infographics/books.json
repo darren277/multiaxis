@@ -1,0 +1,241 @@
+{
+ "version": 1,
+ "id": "books",
+ "layout": "timeline",
+ "title": "Sixteen public-domain novels",
+ "intro": {
+  "text": "Published by year, one lane per group. Lines join related items. Start at the fullest card.",
+  "start": "c1-r3"
+ },
+ "axes": {
+  "x": {
+   "field": "group",
+   "label": "Group",
+   "spacing": 9,
+   "values": [
+    "Manners",
+    "Gothic",
+    "Society",
+    "Adventure",
+    "Fantasy and science fiction"
+   ]
+  },
+  "y": {
+   "field": "year",
+   "label": "Year",
+   "origin": 1800,
+   "step": 5,
+   "spacing": 3.5
+  },
+  "z": {
+   "field": "period",
+   "label": "Period",
+   "spacing": 60,
+   "starts": [
+    1800,
+    1850
+   ],
+   "values": [
+    "1800–1849",
+    "1850–1899"
+   ],
+   "colors": [
+    "#67dfcc",
+    "#8dcaff"
+   ]
+  }
+ },
+ "entities": [
+  {
+   "id": "c1-r3",
+   "title": "2 items",
+   "description": "Sense and Sensibility (1811) · Pride and Prejudice (1813)",
+   "coordinates": {
+    "group": "Manners",
+    "year": 1811
+   }
+  },
+  {
+   "id": "c1-r4",
+   "title": "Emma",
+   "description": "Emma · Manners · By Jane Austen. The word count is approximate. · Published: 1815 · Length: 158,000 words · Chapters: 55",
+   "coordinates": {
+    "group": "Manners",
+    "year": 1815
+   }
+  },
+  {
+   "id": "c2-r4",
+   "title": "Frankenstein",
+   "description": "Frankenstein · Gothic · By Mary Shelley. The word count is approximate. · Published: 1818 · Length: 75,000 words · Chapters: 24",
+   "coordinates": {
+    "group": "Gothic",
+    "year": 1818
+   }
+  },
+  {
+   "id": "c2-r10",
+   "title": "2 items",
+   "description": "Jane Eyre (1847) · Wuthering Heights (1847)",
+   "coordinates": {
+    "group": "Gothic",
+    "year": 1847
+   }
+  },
+  {
+   "id": "c2-r20",
+   "title": "Dracula",
+   "description": "Dracula · Gothic · By Bram Stoker. The word count is approximate. · Published: 1897 · Length: 161,000 words · Chapters: 27",
+   "coordinates": {
+    "group": "Gothic",
+    "year": 1897
+   }
+  },
+  {
+   "id": "c3-r9",
+   "title": "A Christmas Carol",
+   "description": "A Christmas Carol · Society · By Charles Dickens. The word count is approximate. · Published: 1843 · Length: 28,000 words · Chapters: 5",
+   "coordinates": {
+    "group": "Society",
+    "year": 1843
+   }
+  },
+  {
+   "id": "c3-r12",
+   "title": "A Tale of Two Cities",
+   "description": "A Tale of Two Cities · Society · By Charles Dickens. The word count is approximate. · Published: 1859 · Length: 136,000 words · Chapters: 45",
+   "coordinates": {
+    "group": "Society",
+    "year": 1859
+   }
+  },
+  {
+   "id": "c3-r13",
+   "title": "Great Expectations",
+   "description": "Great Expectations · Society · By Charles Dickens. The word count is approximate. · Published: 1861 · Length: 185,000 words · Chapters: 59",
+   "coordinates": {
+    "group": "Society",
+    "year": 1861
+   }
+  },
+  {
+   "id": "c4-r11",
+   "title": "Moby-Dick",
+   "description": "Moby-Dick · Adventure · By Herman Melville. The word count is approximate. · Published: 1851 · Length: 209,000 words · Chapters: 135",
+   "coordinates": {
+    "group": "Adventure",
+    "year": 1851
+   }
+  },
+  {
+   "id": "c4-r16",
+   "title": "The Adventures of Tom S…",
+   "description": "The Adventures of Tom Sawyer · Adventure · By Mark Twain. The word count is approximate. · Published: 1876 · Length: 71,000 words · Chapters: 35",
+   "coordinates": {
+    "group": "Adventure",
+    "year": 1876
+   }
+  },
+  {
+   "id": "c4-r17",
+   "title": "2 items",
+   "description": "Adventures of Huckleberry Finn (1884) · Treasure Island (1883)",
+   "coordinates": {
+    "group": "Adventure",
+    "year": 1883
+   }
+  },
+  {
+   "id": "c5-r14",
+   "title": "Alice's Adventures in W…",
+   "description": "Alice's Adventures in Wonderland · Fantasy and science fiction · By Lewis Carroll. The word count is approximate. · Published: 1865 · Length: 27,000 words · Chapters: 12",
+   "coordinates": {
+    "group": "Fantasy and science fiction",
+    "year": 1865
+   }
+  },
+  {
+   "id": "c5-r20",
+   "title": "The War of the Worlds",
+   "description": "The War of the Worlds · Fantasy and science fiction · By H. G. Wells. The word count is approximate. · Published: 1898 · Length: 60,000 words · Chapters: 27",
+   "coordinates": {
+    "group": "Fantasy and science fiction",
+    "year": 1898
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": "c1-r3",
+   "to": "c1-r4",
+   "kind": "comparison",
+   "relation": "Pride and Prejudice / Emma (same author)"
+  },
+  {
+   "from": "c3-r12",
+   "to": "c3-r9",
+   "kind": "comparison",
+   "relation": "A Christmas Carol / A Tale of Two Cities (same author)"
+  },
+  {
+   "from": "c3-r12",
+   "to": "c3-r13",
+   "kind": "comparison",
+   "relation": "A Tale of Two Cities / Great Expectations (same author)"
+  },
+  {
+   "from": "c4-r16",
+   "to": "c4-r17",
+   "kind": "comparison",
+   "relation": "2 links, first The Adventures of Tom Sawyer / Adventures of Huckleberry Finn (same author)"
+  },
+  {
+   "from": "c2-r20",
+   "to": "c2-r4",
+   "kind": "comparison",
+   "relation": "Frankenstein / Dracula (gothic monster)"
+  },
+  {
+   "from": "c2-r4",
+   "to": "c5-r20",
+   "kind": "comparison",
+   "relation": "Frankenstein / The War of the Worlds (science gone wrong)"
+  },
+  {
+   "from": "c4-r11",
+   "to": "c4-r17",
+   "kind": "comparison",
+   "relation": "Moby-Dick / Treasure Island (life at sea)"
+  },
+  {
+   "from": "c1-r3",
+   "to": "c2-r10",
+   "kind": "comparison",
+   "relation": "Pride and Prejudice / Jane Eyre (courtship and class)"
+  },
+  {
+   "from": "c2-r10",
+   "to": "c3-r13",
+   "kind": "comparison",
+   "relation": "Jane Eyre / Great Expectations (orphan growing up)"
+  },
+  {
+   "from": "c3-r13",
+   "to": "c4-r17",
+   "kind": "comparison",
+   "relation": "Great Expectations / Adventures of Huckleberry Finn (boyhood and conscience)"
+  },
+  {
+   "from": "c2-r20",
+   "to": "c5-r20",
+   "kind": "comparison",
+   "relation": "Dracula / The War of the Worlds (invasion of England)"
+  },
+  {
+   "from": "c4-r16",
+   "to": "c5-r14",
+   "kind": "comparison",
+   "relation": "Alice's Adventures in Wonderland / The Adventures of Tom Sawyer (childhood)"
+  }
+ ]
+}

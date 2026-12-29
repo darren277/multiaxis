@@ -71,18 +71,22 @@ export async function loadInfographic(
     id: string,
     scene: T.Scene,
     context: Context,
+    file?: string, // a definition outside data/infographics, such as a private one
 ) {
     try {
-        if (!validId(id))
+        if (!file && !validId(id))
             throw Error(
                 'Use a lowercase identifier with letters, digits and hyphens.',
             )
-        const response = await fetch('./data/infographics/' + id + '.json')
+        const response = await fetch(
+            file ?? './data/infographics/' + id + '.json',
+        )
         if (!response.ok)
             throw Error(
                 'Unable to load ' + id + ' (HTTP ' + response.status + ')',
             )
-        const chart = compileDefinition(await response.json(), id)
+        const input = await response.json()
+        const chart = compileDefinition(input, file ? input.id : id)
         return presentChart(chart, scene, context)
     } catch (error) {
         element(
@@ -243,7 +247,13 @@ export function presentChart(
     items.forEach((i) => {
         const card = geo
             ? pin(z.colors[i.plane])
-            : label(i.title, z.colors[i.plane], cardW, cardH, rowLabel(i))
+            : label(
+                  i.caption ?? i.title,
+                  z.colors[i.plane],
+                  cardW,
+                  cardH,
+                  rowLabel(i),
+              )
         card.position.copy(position(i))
         card.renderOrder = 2
         scene.add(card)
@@ -265,6 +275,9 @@ export function presentChart(
         bend.y += y.spacing * (a.row === b.row ? 0.86 : 0.4)
         bend.z += y.spacing * 0.6
         if (timeline && a.col === b.col) bend.x += x.spacing * 0.8
+        if (link.inverse) {
+            bend.y += y.spacing * (0.32 + 0.48 * Math.abs(a.plane - b.plane))
+        }
         const points =
             tree || timeline
                 ? new T.QuadraticBezierCurve3(start, bend, end).getPoints(36)
@@ -283,7 +296,28 @@ export function presentChart(
             }),
         )
         scene.add(line)
-        return { a, b, line, link }
+        if (link.inverse) {
+            const head = new T.Mesh(
+                new T.ConeGeometry(0.31, 0.92, 12),
+                new T.MeshBasicMaterial({
+                    color: comparisonColor,
+                    transparent: true,
+                    depthWrite: false,
+                }),
+            )
+            const mid = Math.floor(points.length / 2)
+            head.position.copy(points[mid])
+            head.quaternion.setFromUnitVectors(
+                new T.Vector3(0, 1, 0),
+                points[mid + 1]
+                    .clone()
+                    .sub(points[mid - 1])
+                    .normalize(),
+            )
+            line.add(head)
+            return { a, b, line, link, head }
+        }
+        return { a, b, line, link, head: undefined }
     })
     const panel =
         'position:absolute;left:50%;transform:translateX(-50%);z-index:50;max-width:95%;width:max-content;text-align:center;color:#eaf2fc;background:#101e31ed;font:14px/1.4 system-ui;border:1px solid #30445c;border-radius:12px;padding:8px 13px;box-sizing:border-box;'
@@ -318,12 +352,13 @@ export function presentChart(
             }
         }
         hint.style.display = 'none'
-        for (const { a, b, line } of links) {
+        for (const { a, b, line, head } of links) {
             line.material.opacity = !item
                 ? 0.45
                 : a === item || b === item
                   ? 1
                   : 0.07
+            if (head) head.material.opacity = item ? line.material.opacity : 1
         }
     }
     const top = element(host, 'div', '', panel + 'top:6px')
@@ -497,7 +532,9 @@ export function presentChart(
                 change({ ...view, kind: 'overview' }),
             )
         }
-        if (timeline && kind !== 'entity') {
+        // The filter only helps when there are two kinds of links.
+        const kinds = new Set(d.links.map((link) => link.kind))
+        if (timeline && kind !== 'entity' && kinds.size > 1) {
             const modes = element(top, 'div')
             for (const mode of ['all', 'influence', 'comparison'] as const) {
                 const control = button(
@@ -523,7 +560,7 @@ export function presentChart(
             for (const mode of ['Both', 'Hierarchy', 'Cross-fields'] as const) {
                 const control = button(
                     modes,
-                    mode,
+                    mode === 'Cross-fields' ? (d.linkLabel ?? mode) : mode,
                     () => {
                         filter = mode
                         visibility()
@@ -615,7 +652,11 @@ export function presentChart(
                               ' — ' +
                               link.relation
                         : geo || tree
-                          ? link.relation + ' · ' + other.title
+                          ? (item === a
+                                ? link.relation
+                                : (link.inverse ?? link.relation)) +
+                            ' · ' +
+                            other.title
                           : item === a
                             ? link.relation + ' → ' + b.title
                             : a.title + ' → ' + link.relation + ' ' + b.title,
@@ -675,9 +716,18 @@ export function presentChart(
                 bottom,
                 'div',
                 timeline
-                    ? 'Click a card · ↑ ↓ Follow a discipline · ← → Find contemporaries · PgUp / PgDn Change century · Home Show all'
+                    ? 'Click a card · ↑ ↓ Follow a ' +
+                          x.label.toLowerCase() +
+                          ' · ← → Find contemporaries · PgUp / PgDn Change ' +
+                          z.label.toLowerCase() +
+                          ' · Home Show all'
                     : tree
-                      ? 'Home · All planes   ·   ↑ ↓ Follow hierarchy   ·   ← → Change subject   ·   PgUp / PgDn Change approach   ·   Gold links compare fields'
+                      ? 'Home · All planes   ·   ↑ ↓ Follow hierarchy   ·   ← → Change ' +
+                        x.label.toLowerCase() +
+                        '   ·   PgUp / PgDn Change ' +
+                        z.label.toLowerCase() +
+                        '   ·   Gold links · ' +
+                        (d.linkLabel ?? 'Compare fields')
                       : geo
                         ? 'Click a site · Arrows move geographically · PgUp / PgDn change period · Home shows all'
                         : 'Click to focus   ·   Arrows to move   ·   PgUp / PgDn for planes   ·   Esc to step out   ·   Drag to orbit',
@@ -834,12 +884,18 @@ export function presentChart(
             if (tree) {
                 const neighbors = links
                     .filter((l) => l.a === i || l.b === i)
-                    .map((l) => (l.a === i ? l.b : l.a).title)
+                    .map(({ a, b, link }) => {
+                        const relation =
+                            a === i
+                                ? link.relation
+                                : (link.inverse ?? link.relation)
+                        return relation + ' · ' + (a === i ? b : a).title
+                    })
                 if (neighbors.length)
                     element(
                         hint,
                         'div',
-                        'Compare · ' + neighbors.join(', '),
+                        neighbors.join('  •  '),
                         'color:' + comparisonColor,
                     )
             }

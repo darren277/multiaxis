@@ -1,0 +1,202 @@
+{
+ "options": {
+  "linkLabels": false,
+  "legend": [
+   {
+    "label": "Manners",
+    "color": "#56b4e9"
+   },
+   {
+    "label": "Gothic",
+    "color": "#e69f00"
+   },
+   {
+    "label": "Society",
+    "color": "#2fc79a"
+   },
+   {
+    "label": "Adventure",
+    "color": "#f0e442"
+   },
+   {
+    "label": "Fantasy and science fiction",
+    "color": "#d98bc0"
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "id": 1,
+   "name": "Sense and Sensibility",
+   "color": "#56b4e9",
+   "tooltip": "Sense and Sensibility<br>Manners<br>By Jane Austen. The word count is approximate.<br>Published: 1811<br>Length: 119,000 words<br>Chapters: 50"
+  },
+  {
+   "id": 2,
+   "name": "Pride and Prejudice",
+   "color": "#56b4e9",
+   "tooltip": "Pride and Prejudice<br>Manners<br>By Jane Austen. The word count is approximate.<br>Published: 1813<br>Length: 122,000 words<br>Chapters: 61"
+  },
+  {
+   "id": 3,
+   "name": "Emma",
+   "color": "#56b4e9",
+   "tooltip": "Emma<br>Manners<br>By Jane Austen. The word count is approximate.<br>Published: 1815<br>Length: 158,000 words<br>Chapters: 55"
+  },
+  {
+   "id": 4,
+   "name": "Frankenstein",
+   "color": "#e69f00",
+   "tooltip": "Frankenstein<br>Gothic<br>By Mary Shelley. The word count is approximate.<br>Published: 1818<br>Length: 75,000 words<br>Chapters: 24"
+  },
+  {
+   "id": 5,
+   "name": "Jane Eyre",
+   "color": "#e69f00",
+   "tooltip": "Jane Eyre<br>Gothic<br>By Charlotte Brontë. The word count is approximate.<br>Published: 1847<br>Length: 184,000 words<br>Chapters: 38"
+  },
+  {
+   "id": 6,
+   "name": "Wuthering Heights",
+   "color": "#e69f00",
+   "tooltip": "Wuthering Heights<br>Gothic<br>By Emily Brontë. The word count is approximate.<br>Published: 1847<br>Length: 116,000 words<br>Chapters: 34"
+  },
+  {
+   "id": 7,
+   "name": "Dracula",
+   "color": "#e69f00",
+   "tooltip": "Dracula<br>Gothic<br>By Bram Stoker. The word count is approximate.<br>Published: 1897<br>Length: 161,000 words<br>Chapters: 27"
+  },
+  {
+   "id": 8,
+   "name": "A Christmas Carol",
+   "color": "#2fc79a",
+   "tooltip": "A Christmas Carol<br>Society<br>By Charles Dickens. The word count is approximate.<br>Published: 1843<br>Length: 28,000 words<br>Chapters: 5"
+  },
+  {
+   "id": 9,
+   "name": "A Tale of Two Cities",
+   "color": "#2fc79a",
+   "tooltip": "A Tale of Two Cities<br>Society<br>By Charles Dickens. The word count is approximate.<br>Published: 1859<br>Length: 136,000 words<br>Chapters: 45"
+  },
+  {
+   "id": 10,
+   "name": "Great Expectations",
+   "color": "#2fc79a",
+   "tooltip": "Great Expectations<br>Society<br>By Charles Dickens. The word count is approximate.<br>Published: 1861<br>Length: 185,000 words<br>Chapters: 59"
+  },
+  {
+   "id": 11,
+   "name": "Moby-Dick",
+   "color": "#f0e442",
+   "tooltip": "Moby-Dick<br>Adventure<br>By Herman Melville. The word count is approximate.<br>Published: 1851<br>Length: 209,000 words<br>Chapters: 135"
+  },
+  {
+   "id": 12,
+   "name": "The Adventures of Tom Sawyer",
+   "color": "#f0e442",
+   "tooltip": "The Adventures of Tom Sawyer<br>Adventure<br>By Mark Twain. The word count is approximate.<br>Published: 1876<br>Length: 71,000 words<br>Chapters: 35"
+  },
+  {
+   "id": 13,
+   "name": "Adventures of Huckleberry Finn",
+   "color": "#f0e442",
+   "tooltip": "Adventures of Huckleberry Finn<br>Adventure<br>By Mark Twain. The word count is approximate.<br>Published: 1884<br>Length: 110,000 words<br>Chapters: 43"
+  },
+  {
+   "id": 14,
+   "name": "Treasure Island",
+   "color": "#f0e442",
+   "tooltip": "Treasure Island<br>Adventure<br>By Robert Louis Stevenson. The word count is approximate.<br>Published: 1883<br>Length: 67,000 words<br>Chapters: 34"
+  },
+  {
+   "id": 15,
+   "name": "Alice's Adventures in Wonderland",
+   "color": "#d98bc0",
+   "tooltip": "Alice&#39;s Adventures in Wonderland<br>Fantasy and science fiction<br>By Lewis Carroll. The word count is approximate.<br>Published: 1865<br>Length: 27,000 words<br>Chapters: 12"
+  },
+  {
+   "id": 16,
+   "name": "The War of the Worlds",
+   "color": "#d98bc0",
+   "tooltip": "The War of the Worlds<br>Fantasy and science fiction<br>By H. G. Wells. The word count is approximate.<br>Published: 1898<br>Length: 60,000 words<br>Chapters: 27"
+  }
+ ],
+ "links": [
+  {
+   "source": 1,
+   "target": 2,
+   "relation": "same author"
+  },
+  {
+   "source": 2,
+   "target": 3,
+   "relation": "same author"
+  },
+  {
+   "source": 8,
+   "target": 9,
+   "relation": "same author"
+  },
+  {
+   "source": 9,
+   "target": 10,
+   "relation": "same author"
+  },
+  {
+   "source": 12,
+   "target": 13,
+   "relation": "same author"
+  },
+  {
+   "source": 4,
+   "target": 7,
+   "relation": "gothic monster"
+  },
+  {
+   "source": 5,
+   "target": 6,
+   "relation": "Brontë sisters"
+  },
+  {
+   "source": 4,
+   "target": 16,
+   "relation": "science gone wrong"
+  },
+  {
+   "source": 11,
+   "target": 14,
+   "relation": "life at sea"
+  },
+  {
+   "source": 14,
+   "target": 12,
+   "relation": "boys on an adventure"
+  },
+  {
+   "source": 2,
+   "target": 5,
+   "relation": "courtship and class"
+  },
+  {
+   "source": 5,
+   "target": 10,
+   "relation": "orphan growing up"
+  },
+  {
+   "source": 10,
+   "target": 13,
+   "relation": "boyhood and conscience"
+  },
+  {
+   "source": 7,
+   "target": 16,
+   "relation": "invasion of England"
+  },
+  {
+   "source": 15,
+   "target": 12,
+   "relation": "childhood"
+  }
+ ]
+}

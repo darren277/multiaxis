@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import SpriteText from 'three-spritetext'
 import ForceGraph3D, { ForceGraph3DInstance } from '3d-force-graph'
 import { ThreeJSDrawing } from '../types'
+import { mountLegend } from './reusables/legend'
 
 function drawForce3dGraph(
     scene: THREE.Scene,
@@ -56,7 +57,7 @@ function drawForce3dGraph(
     }
 
     Graph.graphData(data)
-        .nodeLabel('id')
+        .nodeLabel((node: any) => node.tooltip ?? String(node.id))
         .nodeAutoColorBy('group')
         .nodeThreeObject((node: any) => {
             // Example: create text labels via three-spritetext
@@ -67,7 +68,13 @@ function drawForce3dGraph(
             return sprite
         })
         .linkThreeObjectExtend(true)
-        .linkThreeObject((link: any) => {
+
+    mountLegend(data.options?.legend)
+
+    // A label on every link is unreadable in larger graphs, so data can opt out
+    // with "options": { "linkLabels": false }.
+    if (data.options?.linkLabels !== false) {
+        Graph.linkThreeObject((link: any) => {
             // If you want custom link labels as well
             //const sprite = new SpriteText(`${link.source.id} > ${link.target.id}`);
             const sprite = new SpriteText(
@@ -76,8 +83,7 @@ function drawForce3dGraph(
             sprite.color = 'lightgrey'
             sprite.textHeight = 1.5
             return sprite
-        })
-        .linkPositionUpdate(
+        }).linkPositionUpdate(
             (
                 sprite,
                 {
@@ -101,6 +107,7 @@ function drawForce3dGraph(
                 )
             },
         )
+    }
 
     // Adjust the force layout (spread nodes a bit)
     const chargeForce = Graph.d3Force('charge')

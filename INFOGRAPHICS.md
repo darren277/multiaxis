@@ -129,3 +129,9 @@ The website's `templates/threejs.html` reads the catalog on the Infographics pag
 
 For a single-file snapshot, run `node build-infographics.mjs`. Open `dist/infographics.html` and choose History of Computing. This build embeds the definitions available at build time. Regenerate it to include edits. The HTTP viewer always requests the selected definition at runtime.
 
+ 
+## Anthropology and directed hierarchy links
+
+Open [Anthropology](http://127.0.0.1:8188/infographics.html?id=anthropology) or [Design a study](http://127.0.0.1:8188/infographics.html?id=anthropology&entity=objective-l1-3-b). Gold arrows run from prerequisites to dependent items. Select Requires to step back, or Prerequisite for to move forward. Home shows connections across modules.
+
+Hierarchy charts may supply a nonempty linkLabel for the relationship filter and an optional caption per card. Full titles remain in details. Adding an inverse label makes a hierarchy link directional. For example, {"from":"a","relation":"Prerequisite for","to":"b","inverse":"Requires"} draws an arrow toward b and shows Requires when b is selected. Omit inverse for symmetric comparisons.
